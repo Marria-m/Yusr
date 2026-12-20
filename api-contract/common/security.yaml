@@ -1,0 +1,21 @@
+# JWT with refresh. The role is a claim inside the token (parent | specialist | admin).
+# Admin type (A | B) is a second claim; operations state which type they need in x-roles.
+parentJwt:
+  type: http
+  scheme: bearer
+  bearerFormat: JWT
+  description: Parent access token.
+specialistJwt:
+  type: http
+  scheme: bearer
+  bearerFormat: JWT
+  description: Specialist access token. Child data also needs an Active consent link.
+adminJwt:
+  type: http
+  scheme: bearer
+  bearerFormat: JWT
+  description: Admin access token (type A or B in the `adminType` claim).
+deviceToken:
+  type: http
+  scheme: bearer
+  description: Child device token returned by POST /v1/device-links (C1).

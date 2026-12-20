@@ -1,0 +1,39 @@
+openapi: 3.0.3
+info:
+  title: Yusr API
+  version: 1.0.0-draft
+  description: |
+    Contract-first API for Yusr. This file is the single source of truth for the
+    backend (.NET) and the mobile app (Flutter). Edit the files under `paths/` and
+    `schemas/`; never edit `dist/openapi.yaml` by hand (it is generated).
+  contact:
+    name: Yusr team
+servers:
+  - url: http://localhost:5000
+    description: Local backend
+  - url: http://localhost:4010
+    description: Prism mock server
+tags:
+  - { name: Auth,       description: "Registration, login, device linking (Person 1)" }
+  - { name: Parent,     description: "Parent zone (Person 1)" }
+  - { name: Child,      description: "Child profile and settings (Person 1)" }
+  - { name: Specialist, description: "Specialist area, plans, notes, consent (Person 1)" }
+  - { name: Stories,    description: "Library, uploads, reviews (Person 2)" }
+  - { name: Sessions,   description: "Reading sessions and analysis (Person 2)" }
+  - { name: Games,      description: "Games and rewards (Person 2)" }
+  - { name: Admin,      description: "Admin back-office (Person 2)" }
+  - { name: Sync,       description: "Offline synchronisation (Person 2)" }
+
+# Every operation must declare `security` explicitly (use [] for public endpoints).
+paths:
+  /v1/device-links:
+    $ref: paths/accounts/device-links.yaml
+  /v1/stories/{storyId}/reviews:
+    $ref: paths/content/story-reviews.yaml
+
+components:
+  securitySchemes:
+    parentJwt:     { $ref: common/security.yaml#/parentJwt }
+    specialistJwt: { $ref: common/security.yaml#/specialistJwt }
+    adminJwt:      { $ref: common/security.yaml#/adminJwt }
+    deviceToken:   { $ref: common/security.yaml#/deviceToken }

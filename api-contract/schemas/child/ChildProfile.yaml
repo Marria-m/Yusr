@@ -1,0 +1,14 @@
+type: object
+required: [id, alias, age, companion, createdAt]
+properties:
+  id:            { type: string, format: uuid }
+  alias:         { type: string, example: Salma }
+  age:           { type: integer, minimum: 6, maximum: 10 }
+  picture:       { type: string }
+  companion:     { $ref: ./Companion.yaml }
+  startingLevel: { type: integer }
+  isLevelProvisional: { type: boolean }
+  favouriteTopics:
+    type: array
+    items: { type: string }
+  createdAt:     { type: string, format: date-time }

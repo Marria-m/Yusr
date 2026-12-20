@@ -1,0 +1,8 @@
+type: object
+required: [id, storyVersionId, decision, decidedAt]
+properties:
+  id:             { type: string, format: uuid }
+  storyVersionId: { type: string, format: uuid }
+  decision:       { $ref: ./ReviewDecision.yaml }
+  note:           { type: string }
+  decidedAt:      { type: string, format: date-time }

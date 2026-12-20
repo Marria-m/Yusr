@@ -1,0 +1,294 @@
+openapi: 3.0.3
+info:
+  title: Yusr API
+  version: 1.0.0-draft
+  description: |
+    Contract-first API for Yusr. This file is the single source of truth for the
+    backend (.NET) and the mobile app (Flutter). Edit the files under `paths/` and
+    `schemas/`; never edit `dist/openapi.yaml` by hand (it is generated).
+  contact:
+    name: Yusr team
+servers:
+  - url: http://localhost:5000
+    description: Local backend
+  - url: http://localhost:4010
+    description: Prism mock server
+tags:
+  - name: Auth
+    description: Registration, login, device linking (Person 1)
+  - name: Parent
+    description: Parent zone (Person 1)
+  - name: Child
+    description: Child profile and settings (Person 1)
+  - name: Specialist
+    description: Specialist area, plans, notes, consent (Person 1)
+  - name: Stories
+    description: Library, uploads, reviews (Person 2)
+  - name: Sessions
+    description: Reading sessions and analysis (Person 2)
+  - name: Games
+    description: Games and rewards (Person 2)
+  - name: Admin
+    description: Admin back-office (Person 2)
+  - name: Sync
+    description: Offline synchronisation (Person 2)
+paths:
+  /v1/device-links:
+    post:
+      tags:
+        - Auth
+      summary: Link a child's device using the QR code or PIN
+      description: 'Used by the child app after the parent shows the QR code or PIN. Rate-limited: repeated wrong codes lock the link (429).'
+      operationId: linkChildDevice
+      x-uc: C1
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                qrToken:
+                  type: string
+                pin:
+                  type: string
+              oneOf:
+                - required:
+                    - qrToken
+                - required:
+                    - pin
+      responses:
+        '201':
+          description: Device linked
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - deviceToken
+                  - childProfile
+                properties:
+                  deviceToken:
+                    type: string
+                  childProfile:
+                    $ref: '#/components/schemas/ChildProfile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /v1/stories/{storyId}/reviews:
+    parameters:
+      - name: storyId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags:
+        - Stories
+      summary: Parent reviews an AI-generated story
+      description: Records the parent's decision on the story's current pending version. Only the parent who owns the child can review.
+      operationId: reviewStory
+      x-uc: P7
+      security:
+        - parentJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - decision
+              properties:
+                decision:
+                  $ref: '#/components/schemas/ReviewDecision'
+                note:
+                  type: string
+                editedText:
+                  type: string
+                  description: Required when decision is EditedAndApproved.
+      responses:
+        '201':
+          description: Review recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoryReview'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+components:
+  securitySchemes:
+    parentJwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Parent access token.
+    specialistJwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Specialist access token. Child data also needs an Active consent link.
+    adminJwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Admin access token (type A or B in the `adminType` claim).
+    deviceToken:
+      type: http
+      scheme: bearer
+      description: Child device token returned by POST /v1/device-links (C1).
+  schemas:
+    Companion:
+      type: string
+      enum:
+        - Boy
+        - Girl
+    ChildProfile:
+      type: object
+      required:
+        - id
+        - alias
+        - age
+        - companion
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        alias:
+          type: string
+          example: Salma
+        age:
+          type: integer
+          minimum: 6
+          maximum: 10
+        picture:
+          type: string
+        companion:
+          $ref: '#/components/schemas/Companion'
+        startingLevel:
+          type: integer
+        isLevelProvisional:
+          type: boolean
+        favouriteTopics:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+    Problem:
+      type: object
+      required:
+        - type
+        - title
+        - status
+      properties:
+        type:
+          type: string
+          description: URI or short code identifying the error kind.
+          example: https://yusr.app/errors/invalid-code
+        title:
+          type: string
+          example: Invalid code
+        status:
+          type: integer
+          example: 401
+        detail:
+          type: string
+          example: The QR code or PIN is wrong or expired.
+        instance:
+          type: string
+        errors:
+          type: array
+          description: Field-level validation errors (400 only).
+          items:
+            type: object
+            required:
+              - field
+              - message
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+    ReviewDecision:
+      type: string
+      enum:
+        - Approved
+        - EditedAndApproved
+        - Rejected
+    StoryReview:
+      type: object
+      required:
+        - id
+        - storyVersionId
+        - decision
+        - decidedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        storyVersionId:
+          type: string
+          format: uuid
+        decision:
+          $ref: '#/components/schemas/ReviewDecision'
+        note:
+          type: string
+        decidedAt:
+          type: string
+          format: date-time
+  responses:
+    Unauthorized:
+      description: Missing, invalid or expired credentials
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    TooManyRequests:
+      description: Too many attempts (rate limit or lockout)
+      headers:
+        Retry-After:
+          description: Seconds to wait before retrying
+          schema:
+            type: integer
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    BadRequest:
+      description: Validation failed
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Forbidden:
+      description: Authenticated but not allowed (wrong role, or no active consent link)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: Resource not found
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Conflict:
+      description: State conflict (for example the item was already reviewed)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'

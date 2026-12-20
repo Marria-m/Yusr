@@ -1,0 +1,40 @@
+# Seed example (UC P7). Owner: Person 2.
+# The review is recorded against the story's current pending version
+# (StoryReview belongs to StoryVersion in the class diagram).
+parameters:
+  - name: storyId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+post:
+  tags: [Stories]
+  summary: Parent reviews an AI-generated story
+  description: "Records the parent's decision on the story's current pending version. Only the parent who owns the child can review."
+  operationId: reviewStory
+  x-uc: P7
+  security:
+    - parentJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [decision]
+          properties:
+            decision: { $ref: ../../schemas/content/ReviewDecision.yaml }
+            note:     { type: string }
+            editedText:
+              type: string
+              description: Required when decision is EditedAndApproved.
+  responses:
+    "201":
+      description: Review recorded
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/content/StoryReview.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }

@@ -1,0 +1,33 @@
+# Seed example (UC C1). Owner: Person 1.
+post:
+  tags: [Auth]
+  summary: Link a child's device using the QR code or PIN
+  description: "Used by the child app after the parent shows the QR code or PIN. Rate-limited: repeated wrong codes lock the link (429)."
+  operationId: linkChildDevice
+  x-uc: C1
+  security: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            qrToken: { type: string }
+            pin:     { type: string }
+          oneOf:
+            - required: [qrToken]
+            - required: [pin]
+  responses:
+    "201":
+      description: Device linked
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [deviceToken, childProfile]
+            properties:
+              deviceToken:  { type: string }
+              childProfile: { $ref: ../../schemas/child/ChildProfile.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "429": { $ref: ../../common/responses.yaml#/TooManyRequests }
