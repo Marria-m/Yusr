@@ -1,7 +1,7 @@
 get:
   tags: [Admin]
   summary: List model evaluation reports
-  description: Returns evaluation reports with accuracy and per-error-type metrics.
+  description: Returns evaluation reports with accuracy, WER, CER, PER, latency, cost, and per-label metrics.
   operationId: listEvaluationReports
   x-uc: A7
   security:
@@ -40,12 +40,16 @@ post:
       application/json:
         schema:
           type: object
-          required: [modelVersionId, sampleSize, overallAccuracy, wordErrorRate, errorMetrics]
+          required: [modelVersionId, sampleSize, overallAccuracy, wordErrorRate, cer, per, latencyMs, costUsd, errorMetrics]
           properties:
             modelVersionId:  { type: string, format: uuid }
             sampleSize:      { type: integer, minimum: 1 }
             overallAccuracy: { type: number, format: float, minimum: 0, maximum: 1 }
             wordErrorRate:   { type: number, format: float, minimum: 0, maximum: 1 }
+            cer:             { type: number, format: float, minimum: 0, maximum: 1 }
+            per:             { type: number, format: float, minimum: 0, maximum: 1 }
+            latencyMs:       { type: number, format: float, minimum: 0 }
+            costUsd:         { type: number, format: float, minimum: 0 }
             errorMetrics:
               type: array
               items: { $ref: ../../schemas/admin/ErrorTypeMetric.yaml }

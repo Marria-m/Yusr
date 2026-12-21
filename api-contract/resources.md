@@ -33,7 +33,7 @@ Fill this **before** writing endpoints. One row per class that needs an API. Rul
 | InitialAnalysis | Specialist Care | Person 1 | S7 |  |  |  | TODO |
 | OutsideReport | Specialist Care | Person 1 | S7 |  |  |  | TODO |
 | SpecialistNote | Specialist Care | Person 1 | S9, P8, P9 |  |  |  | TODO |
-| Story | Content | Person 2 | C8, P6, P7 | `/v1/stories`, `/v1/stories/{storyId}` | GET, POST, PATCH, DELETE | DeviceToken (GET), Parent, Specialist (GET), Admin | DONE |
+| Story | Content | Person 2 | C8, P6, P7 | `/v1/stories`, `/v1/stories/{storyId}` | GET, POST, PATCH, DELETE | DeviceToken (GET), Parent (GET, DELETE), Specialist (GET), Admin | DONE |
 | StoryVersion | Content | Person 2 | A3, C9, P7 | `/v1/stories/{storyId}/versions`, `/v1/stories/{storyId}/versions/{versionId}` | GET, POST | DeviceToken (GET by ID), Parent, Admin | DONE |
 | StoryReview | Content | Person 2 | P7, A3 | `/v1/stories/{storyId}/reviews` | GET, POST | Parent, Admin (GET) | DONE |
 | MaterialUpload | Content | Person 2 | P6 | `/v1/material-uploads`, `/v1/material-uploads/{uploadId}` | GET, POST, DELETE | Parent | DONE |
@@ -53,14 +53,14 @@ Fill this **before** writing endpoints. One row per class that needs an API. Rul
 | MoodCheckIn | Reading & Learning | Person 2 | C11, P8 | `/v1/children/{childId}/mood-check-ins` | GET, POST | DeviceToken, Parent (GET), Specialist (GET) | DONE |
 | Game | Reading & Learning | Person 2 | C10 | `/v1/games` | GET | DeviceToken, Parent, Specialist, Admin | DONE |
 | GameResult | Reading & Learning | Person 2 | C10 | `/v1/children/{childId}/game-results` | GET, POST | DeviceToken, Parent (GET), Specialist (GET) | DONE |
-| StarAward | Reading & Learning | Person 2 | C7 | `/v1/children/{childId}/stars` | GET, POST | DeviceToken, Parent (GET) | DONE |
+| StarAward | Reading & Learning | Person 2 | C7 | `/v1/children/{childId}/stars` | GET | DeviceToken, Parent | DONE |
 | Streak | Reading & Learning | Person 2 | C12 | `/v1/children/{childId}/streak` | GET | DeviceToken, Parent, Specialist | DONE |
 | AchievementCertificate | Reading & Learning | Person 2 | P14 | `/v1/children/{childId}/certificates` | GET | DeviceToken, Parent | DONE |
 | AuditLog | Platform & Governance | Person 2 | A1, A4, S6, A9 | `/v1/admin/audit-logs` | GET | Admin | DONE |
 | FlaggedItem | Platform & Governance | Person 2 | A3, P6, P7 | `/v1/admin/flagged-items`, `/v1/admin/flagged-items/{flaggedItemId}` | GET, PATCH | Admin | DONE |
 | FeatureFlag | Platform & Governance | Person 2 | A5 | `/v1/admin/feature-flags`, `/v1/admin/feature-flags/{flagKey}` | GET, PATCH | Admin | DONE |
 | GamePack | Platform & Governance | Person 2 | A5 | `/v1/admin/game-packs`, `/v1/admin/game-packs/{packId}` | GET, PATCH | Admin | DONE |
-| ModelVersion | Platform & Governance | Person 2 | A6 | `/v1/admin/models`, `/v1/admin/models/{modelId}/activate` | GET, POST | Admin | DONE |
+| ModelVersion | Platform & Governance | Person 2 | A6 | `/v1/admin/models`, `/v1/admin/models/{modelId}/activate`, `/v1/admin/models/{modelId}/rollback` | GET, POST | Admin | DONE |
 | EvaluationReport | Platform & Governance | Person 2 | A7 | `/v1/admin/evaluation-reports` | GET, POST | Admin | DONE |
 | ErrorTypeMetric | Platform & Governance | Person 2 | A7 | (embedded in `EvaluationReport`) | — | Admin | DONE |
 | DecisionEngine | Platform & Governance | Person 2 | C1, C2, C10 |  |  |  | N/A (Internal service) |

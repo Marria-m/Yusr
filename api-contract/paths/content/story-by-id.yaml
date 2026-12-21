@@ -27,12 +27,11 @@ get:
 
 patch:
   tags: [Stories]
-  summary: Update a story
-  description: Updates story metadata or moderation status.
+  summary: Update a story (Admin only)
+  description: Updates story metadata or moderation status. Parents must go through POST /v1/stories/{storyId}/reviews instead of changing status directly.
   operationId: updateStory
-  x-uc: P7, A3
+  x-uc: A3
   security:
-    - parentJwt: []
     - adminJwt: []
   requestBody:
     required: true

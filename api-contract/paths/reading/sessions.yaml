@@ -48,7 +48,9 @@ post:
             childId:         { type: string, format: uuid }
             storyId:         { type: string, format: uuid }
             storyVersionId:  { type: string, format: uuid }
+            status:          { $ref: ../../schemas/reading/ReadingSessionStatus.yaml }
             reducedAnalysis: { type: boolean, default: false }
+            isOffline:       { type: boolean, default: false }
             startedAt:       { type: string, format: date-time }
             endedAt:         { type: string, format: date-time }
   responses:

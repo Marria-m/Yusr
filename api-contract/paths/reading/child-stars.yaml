@@ -7,7 +7,7 @@ parameters:
 get:
   tags: [Games]
   summary: List child star awards
-  description: Returns star awards earned by the child.
+  description: Returns star awards granted by the system to the child after reading/session analysis.
   operationId: listChildStars
   x-uc: C7
   security:
@@ -29,36 +29,6 @@ get:
                 type: array
                 items: { $ref: ../../schemas/reading/StarAward.yaml }
               meta: { $ref: ../../common/PageMeta.yaml }
-    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
-    "403": { $ref: ../../common/responses.yaml#/Forbidden }
-    "404": { $ref: ../../common/responses.yaml#/NotFound }
-
-post:
-  tags: [Games]
-  summary: Award stars to a child
-  description: Grants stars to a child for completing a page, story, game, or streak milestone.
-  operationId: awardChildStars
-  x-uc: C7
-  security:
-    - deviceToken: []
-  requestBody:
-    required: true
-    content:
-      application/json:
-        schema:
-          type: object
-          required: [source, stars]
-          properties:
-            source: { $ref: ../../schemas/reading/StarSource.yaml }
-            stars:  { type: integer, minimum: 1 }
-            reason: { type: string }
-  responses:
-    "201":
-      description: Stars awarded
-      content:
-        application/json:
-          schema: { $ref: ../../schemas/reading/StarAward.yaml }
-    "400": { $ref: ../../common/responses.yaml#/BadRequest }
     "401": { $ref: ../../common/responses.yaml#/Unauthorized }
     "403": { $ref: ../../common/responses.yaml#/Forbidden }
     "404": { $ref: ../../common/responses.yaml#/NotFound }

@@ -24,8 +24,8 @@ get:
 
 patch:
   tags: [Admin]
-  summary: Resolve or dismiss a flagged item
-  description: Updates moderation status and resolution note for a flagged item.
+  summary: Decide on a flagged item
+  description: Records an admin moderation decision (Approve, Edit, or Remove). When decision is Edit, editedText creates a new StoryVersion.
   operationId: resolveFlaggedItem
   x-uc: A3, P6, P7
   security:
@@ -36,13 +36,16 @@ patch:
       application/json:
         schema:
           type: object
-          required: [status]
+          required: [decision]
           properties:
-            status:         { $ref: ../../schemas/admin/FlaggedItemStatus.yaml }
+            decision:       { $ref: ../../schemas/admin/FlaggedItemDecision.yaml }
+            editedText:
+              type: string
+              description: Required when decision is Edit; creates a new StoryVersion.
             resolutionNote: { type: string }
   responses:
     "200":
-      description: Flagged item updated
+      description: Flagged item moderated
       content:
         application/json:
           schema: { $ref: ../../schemas/admin/FlaggedItem.yaml }
@@ -50,3 +53,4 @@ patch:
     "401": { $ref: ../../common/responses.yaml#/Unauthorized }
     "403": { $ref: ../../common/responses.yaml#/Forbidden }
     "404": { $ref: ../../common/responses.yaml#/NotFound }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }

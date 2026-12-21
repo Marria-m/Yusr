@@ -39,8 +39,10 @@ patch:
         schema:
           type: object
           properties:
+            status:          { $ref: ../../schemas/reading/ReadingSessionStatus.yaml }
             endedAt:         { type: string, format: date-time }
             reducedAnalysis: { type: boolean }
+            lastSyncedAt:    { type: string, format: date-time }
             totalPagesRead:  { type: integer, minimum: 0 }
   responses:
     "200":
