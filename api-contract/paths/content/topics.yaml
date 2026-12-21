@@ -1,0 +1,55 @@
+get:
+  tags: [Stories]
+  summary: List reading topics
+  description: Returns available reading topics for story filtering and child onboarding preferences.
+  operationId: listTopics
+  x-uc: C1, C8, C13
+  security:
+    - deviceToken: []
+    - parentJwt: []
+    - specialistJwt: []
+    - adminJwt: []
+  responses:
+    "200":
+      description: List of topics
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/content/Topic.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+
+post:
+  tags: [Admin]
+  summary: Create a reading topic
+  description: Adds a new topic to the platform catalog (Admin only).
+  operationId: createTopic
+  x-uc: A3
+  security:
+    - adminJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [name, slug]
+          properties:
+            name:        { type: string }
+            slug:        { type: string }
+            description: { type: string }
+            iconUrl:     { type: string, format: uri }
+  responses:
+    "201":
+      description: Topic created
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/content/Topic.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }

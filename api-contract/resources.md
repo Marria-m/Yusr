@@ -33,16 +33,16 @@ Fill this **before** writing endpoints. One row per class that needs an API. Rul
 | InitialAnalysis | Specialist Care | Person 1 | S7 |  |  |  | TODO |
 | OutsideReport | Specialist Care | Person 1 | S7 |  |  |  | TODO |
 | SpecialistNote | Specialist Care | Person 1 | S9, P8, P9 |  |  |  | TODO |
-| Story | Content | Person 2 | C8, P6, P7 |  |  |  | TODO |
-| StoryVersion | Content | Person 2 | A3, C9, P7 |  |  |  | TODO |
-| StoryReview | Content | Person 2 | P7, A3 |  |  |  | TODO |
-| MaterialUpload | Content | Person 2 | P6 |  |  |  | TODO |
-| Page | Content | Person 2 | C2, C5 |  |  |  | TODO |
-| Illustration | Content | Person 2 | C5 |  |  |  | TODO |
-| Topic | Content | Person 2 | C1, C8, C13 |  |  |  | TODO |
-| Question | Content | Person 2 | C8 |  |  |  | TODO |
-| DownloadedStory | Content | Person 2 | C9 |  |  |  | TODO |
-| EncouragementMessage | Content | Person 2 | C7, C11 |  |  |  | TODO |
+| Story | Content | Person 2 | C8, P6, P7 | `/v1/stories`, `/v1/stories/{storyId}` | GET, POST, PATCH, DELETE | DeviceToken (GET), Parent, Specialist (GET), Admin | DONE |
+| StoryVersion | Content | Person 2 | A3, C9, P7 | `/v1/stories/{storyId}/versions`, `/v1/stories/{storyId}/versions/{versionId}` | GET, POST | DeviceToken (GET by ID), Parent, Admin | DONE |
+| StoryReview | Content | Person 2 | P7, A3 | `/v1/stories/{storyId}/reviews` | GET, POST | Parent, Admin (GET) | DONE |
+| MaterialUpload | Content | Person 2 | P6 | `/v1/material-uploads`, `/v1/material-uploads/{uploadId}` | GET, POST, DELETE | Parent | DONE |
+| Page | Content | Person 2 | C2, C5 | `/v1/stories/{storyId}/versions/{versionId}/pages` | GET | DeviceToken, Parent, Admin | DONE |
+| Illustration | Content | Person 2 | C5 | `/v1/stories/{storyId}/versions/{versionId}/pages/{pageId}/illustration` | GET, POST | DeviceToken (GET), Parent, Admin (POST) | DONE |
+| Topic | Content | Person 2 | C1, C8, C13 | `/v1/topics` | GET, POST | DeviceToken (GET), Parent (GET), Specialist (GET), Admin | DONE |
+| Question | Content | Person 2 | C8 | `/v1/stories/{storyId}/questions` | GET | DeviceToken, Parent, Specialist | DONE |
+| DownloadedStory | Content | Person 2 | C9 | `/v1/children/{childId}/downloaded-stories`, `/v1/children/{childId}/downloaded-stories/{storyId}` | GET, POST, DELETE | DeviceToken, Parent (GET, DELETE) | DONE |
+| EncouragementMessage | Content | Person 2 | C7, C11 | `/v1/encouragement-messages` | GET | DeviceToken, Parent, Admin | DONE |
 | ReadingSession | Reading & Learning | Person 2 | C2, C9, C11 |  |  |  | TODO |
 | PageProgress | Reading & Learning | Person 2 | C2 |  |  |  | TODO |
 | PageAttempt | Reading & Learning | Person 2 | C2 |  |  |  | TODO |

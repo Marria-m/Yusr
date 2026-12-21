@@ -28,8 +28,34 @@ tags:
 paths:
   /v1/device-links:
     $ref: paths/accounts/device-links.yaml
+  /v1/stories:
+    $ref: paths/content/stories.yaml
+  /v1/stories/{storyId}:
+    $ref: paths/content/story-by-id.yaml
+  /v1/stories/{storyId}/versions:
+    $ref: paths/content/story-versions.yaml
+  /v1/stories/{storyId}/versions/{versionId}:
+    $ref: paths/content/story-version-by-id.yaml
+  /v1/stories/{storyId}/versions/{versionId}/pages:
+    $ref: paths/content/story-pages.yaml
+  /v1/stories/{storyId}/versions/{versionId}/pages/{pageId}/illustration:
+    $ref: paths/content/page-illustration.yaml
   /v1/stories/{storyId}/reviews:
     $ref: paths/content/story-reviews.yaml
+  /v1/stories/{storyId}/questions:
+    $ref: paths/content/story-questions.yaml
+  /v1/material-uploads:
+    $ref: paths/content/material-uploads.yaml
+  /v1/material-uploads/{uploadId}:
+    $ref: paths/content/material-upload-by-id.yaml
+  /v1/topics:
+    $ref: paths/content/topics.yaml
+  /v1/children/{childId}/downloaded-stories:
+    $ref: paths/content/downloaded-stories.yaml
+  /v1/children/{childId}/downloaded-stories/{storyId}:
+    $ref: paths/content/downloaded-story-by-id.yaml
+  /v1/encouragement-messages:
+    $ref: paths/content/encouragement-messages.yaml
 
 components:
   securitySchemes:

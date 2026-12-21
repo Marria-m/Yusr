@@ -77,6 +77,471 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /v1/stories:
+    get:
+      tags:
+        - Stories
+      summary: List stories
+      description: Returns a paginated list of stories filtered by topic, reading level, source, status, or child.
+      operationId: listStories
+      x-uc: C8, P6, P7
+      security:
+        - deviceToken: []
+        - parentJwt: []
+        - specialistJwt: []
+        - adminJwt: []
+      parameters:
+        - name: topicId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: readingLevel
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+        - name: source
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/StorySource'
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/StoryStatus'
+        - name: childId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Paginated list of stories
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - meta
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Story'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags:
+        - Stories
+      summary: Create a story
+      description: Creates a new story (parent-requested AI story or admin-curated ready story).
+      operationId: createStory
+      x-uc: P6
+      security:
+        - parentJwt: []
+        - adminJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+                - source
+                - readingLevel
+                - topicIds
+              properties:
+                title:
+                  type: string
+                summary:
+                  type: string
+                source:
+                  $ref: '#/components/schemas/StorySource'
+                readingLevel:
+                  type: integer
+                  minimum: 1
+                topicIds:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: string
+                    format: uuid
+                childId:
+                  type: string
+                  format: uuid
+                estimatedMinutes:
+                  type: integer
+                  minimum: 1
+                text:
+                  type: string
+      responses:
+        '201':
+          description: Story created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Story'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /v1/stories/{storyId}:
+    parameters:
+      - name: storyId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags:
+        - Stories
+      summary: Get story details
+      description: Returns metadata for a single story.
+      operationId: getStory
+      x-uc: C8, P7
+      security:
+        - deviceToken: []
+        - parentJwt: []
+        - specialistJwt: []
+        - adminJwt: []
+      responses:
+        '200':
+          description: Story details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Story'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags:
+        - Stories
+      summary: Update a story
+      description: Updates story metadata or moderation status.
+      operationId: updateStory
+      x-uc: P7, A3
+      security:
+        - parentJwt: []
+        - adminJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                summary:
+                  type: string
+                status:
+                  $ref: '#/components/schemas/StoryStatus'
+                readingLevel:
+                  type: integer
+                  minimum: 1
+                topicIds:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+      responses:
+        '200':
+          description: Story updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Story'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags:
+        - Stories
+      summary: Delete a story
+      description: Deletes a story owned by the parent or removes it as an admin.
+      operationId: deleteStory
+      x-uc: P6, A3
+      security:
+        - parentJwt: []
+        - adminJwt: []
+      responses:
+        '204':
+          description: Story deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/stories/{storyId}/versions:
+    parameters:
+      - name: storyId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags:
+        - Stories
+      summary: List story versions
+      description: Returns all versions of a story in descending version order.
+      operationId: listStoryVersions
+      x-uc: P7, A3
+      security:
+        - parentJwt: []
+        - adminJwt: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Paginated list of story versions
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - meta
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StoryVersion'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+        - Stories
+      summary: Create a new story version
+      description: Creates a new edited or moderated version of a story.
+      operationId: createStoryVersion
+      x-uc: P7, A3
+      security:
+        - parentJwt: []
+        - adminJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - text
+              properties:
+                text:
+                  type: string
+                status:
+                  $ref: '#/components/schemas/StoryStatus'
+      responses:
+        '201':
+          description: Story version created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoryVersion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/stories/{storyId}/versions/{versionId}:
+    parameters:
+      - name: storyId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: versionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags:
+        - Stories
+      summary: Get a specific story version
+      description: Returns the text and metadata of a specific story version.
+      operationId: getStoryVersion
+      x-uc: C9, P7, A3
+      security:
+        - deviceToken: []
+        - parentJwt: []
+        - adminJwt: []
+      responses:
+        '200':
+          description: Story version details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoryVersion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/stories/{storyId}/versions/{versionId}/pages:
+    parameters:
+      - name: storyId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: versionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags:
+        - Stories
+      summary: List pages of a story version
+      description: Returns ordered pages (with text, optional narration audio, and illustration) for a story version.
+      operationId: listStoryPages
+      x-uc: C2, C5
+      security:
+        - deviceToken: []
+        - parentJwt: []
+        - adminJwt: []
+      responses:
+        '200':
+          description: Ordered list of story pages
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Page'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/stories/{storyId}/versions/{versionId}/pages/{pageId}/illustration:
+    parameters:
+      - name: storyId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: versionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: pageId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags:
+        - Stories
+      summary: Get page illustration
+      description: Returns the illustration for a specific story page.
+      operationId: getPageIllustration
+      x-uc: C5
+      security:
+        - deviceToken: []
+        - parentJwt: []
+      responses:
+        '200':
+          description: Page illustration
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Illustration'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+        - Stories
+      summary: Generate or regenerate page illustration
+      description: Triggers illustration generation for a story page.
+      operationId: regeneratePageIllustration
+      x-uc: C5
+      security:
+        - parentJwt: []
+        - adminJwt: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                promptOverride:
+                  type: string
+      responses:
+        '201':
+          description: Illustration generated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Illustration'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /v1/stories/{storyId}/reviews:
     parameters:
       - name: storyId
@@ -85,6 +550,42 @@ paths:
         schema:
           type: string
           format: uuid
+    get:
+      tags:
+        - Stories
+      summary: List story reviews
+      description: Returns the review history for a story across its versions.
+      operationId: listStoryReviews
+      x-uc: P7, A3
+      security:
+        - parentJwt: []
+        - adminJwt: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Paginated list of story reviews
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - meta
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StoryReview'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
     post:
       tags:
         - Stories
@@ -127,6 +628,393 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+  /v1/stories/{storyId}/questions:
+    parameters:
+      - name: storyId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags:
+        - Stories
+      summary: List comprehension questions for a story
+      description: Returns ordered comprehension questions associated with a story.
+      operationId: listStoryQuestions
+      x-uc: C8
+      security:
+        - deviceToken: []
+        - parentJwt: []
+        - specialistJwt: []
+      responses:
+        '200':
+          description: Ordered list of comprehension questions
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Question'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/material-uploads:
+    get:
+      tags:
+        - Stories
+      summary: List material uploads
+      description: Returns a paginated list of materials uploaded by the parent.
+      operationId: listMaterialUploads
+      x-uc: P6
+      security:
+        - parentJwt: []
+      parameters:
+        - name: childId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Paginated list of material uploads
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - meta
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MaterialUpload'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags:
+        - Stories
+      summary: Upload material to generate a story
+      description: Uploads parent-provided text or document material for safety filtering and story adaptation.
+      operationId: uploadMaterial
+      x-uc: P6
+      security:
+        - parentJwt: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - childId
+                - title
+                - file
+              properties:
+                childId:
+                  type: string
+                  format: uuid
+                title:
+                  type: string
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Material uploaded and queued for processing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaterialUpload'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /v1/material-uploads/{uploadId}:
+    parameters:
+      - name: uploadId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags:
+        - Stories
+      summary: Get material upload status
+      description: Returns the processing status and generated story reference for a material upload.
+      operationId: getMaterialUpload
+      x-uc: P6
+      security:
+        - parentJwt: []
+      responses:
+        '200':
+          description: Material upload details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaterialUpload'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags:
+        - Stories
+      summary: Delete a material upload
+      description: Deletes an uploaded material record belonging to the parent.
+      operationId: deleteMaterialUpload
+      x-uc: P6
+      security:
+        - parentJwt: []
+      responses:
+        '204':
+          description: Material upload deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/topics:
+    get:
+      tags:
+        - Stories
+      summary: List reading topics
+      description: Returns available reading topics for story filtering and child onboarding preferences.
+      operationId: listTopics
+      x-uc: C1, C8, C13
+      security:
+        - deviceToken: []
+        - parentJwt: []
+        - specialistJwt: []
+        - adminJwt: []
+      responses:
+        '200':
+          description: List of topics
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Topic'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags:
+        - Admin
+      summary: Create a reading topic
+      description: Adds a new topic to the platform catalog (Admin only).
+      operationId: createTopic
+      x-uc: A3
+      security:
+        - adminJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - slug
+              properties:
+                name:
+                  type: string
+                slug:
+                  type: string
+                description:
+                  type: string
+                iconUrl:
+                  type: string
+                  format: uri
+      responses:
+        '201':
+          description: Topic created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Topic'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /v1/children/{childId}/downloaded-stories:
+    parameters:
+      - name: childId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags:
+        - Sync
+      summary: List downloaded stories for offline reading
+      description: Returns the list of stories synced for offline access on the child's device.
+      operationId: listDownloadedStories
+      x-uc: C9
+      security:
+        - deviceToken: []
+        - parentJwt: []
+      responses:
+        '200':
+          description: List of downloaded stories
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DownloadedStory'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+        - Sync
+      summary: Record an offline story download
+      description: Registers a story version as downloaded on the child's device for offline reading.
+      operationId: recordDownloadedStory
+      x-uc: C9
+      security:
+        - deviceToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - storyId
+                - storyVersionId
+              properties:
+                storyId:
+                  type: string
+                  format: uuid
+                storyVersionId:
+                  type: string
+                  format: uuid
+      responses:
+        '201':
+          description: Download recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DownloadedStory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/children/{childId}/downloaded-stories/{storyId}:
+    parameters:
+      - name: childId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: storyId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    delete:
+      tags:
+        - Sync
+      summary: Remove a downloaded story
+      description: Removes a story from the child's offline downloaded list.
+      operationId: removeDownloadedStory
+      x-uc: C9
+      security:
+        - deviceToken: []
+        - parentJwt: []
+      responses:
+        '204':
+          description: Downloaded story removed
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/encouragement-messages:
+    get:
+      tags:
+        - Stories
+      summary: List encouragement messages
+      description: Returns child-friendly encouragement messages, optionally filtered by trigger event.
+      operationId: listEncouragementMessages
+      x-uc: C7, C11
+      security:
+        - deviceToken: []
+        - parentJwt: []
+        - adminJwt: []
+      parameters:
+        - name: trigger
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/EncouragementTrigger'
+      responses:
+        '200':
+          description: List of encouragement messages
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/EncouragementMessage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
 components:
   securitySchemes:
     parentJwt:
@@ -223,6 +1111,160 @@ components:
                 type: string
               message:
                 type: string
+    StorySource:
+      type: string
+      enum:
+        - Ready
+        - ParentUploaded
+        - AIGenerated
+    StoryStatus:
+      type: string
+      enum:
+        - Draft
+        - PendingReview
+        - Approved
+        - Rejected
+        - Flagged
+    Story:
+      type: object
+      required:
+        - id
+        - title
+        - source
+        - status
+        - readingLevel
+        - topicIds
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        summary:
+          type: string
+        source:
+          $ref: '#/components/schemas/StorySource'
+        status:
+          $ref: '#/components/schemas/StoryStatus'
+        readingLevel:
+          type: integer
+          minimum: 1
+        topicIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        childId:
+          type: string
+          format: uuid
+          nullable: true
+        currentVersionId:
+          type: string
+          format: uuid
+          nullable: true
+        coverImageUrl:
+          type: string
+          format: uri
+          nullable: true
+        estimatedMinutes:
+          type: integer
+          minimum: 1
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    PageMeta:
+      type: object
+      required:
+        - page
+        - limit
+        - total
+      properties:
+        page:
+          type: integer
+          minimum: 1
+          example: 1
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+          example: 20
+        total:
+          type: integer
+          minimum: 0
+          example: 57
+    StoryVersion:
+      type: object
+      required:
+        - id
+        - storyId
+        - versionNumber
+        - status
+        - text
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        storyId:
+          type: string
+          format: uuid
+        versionNumber:
+          type: integer
+          minimum: 1
+        status:
+          $ref: '#/components/schemas/StoryStatus'
+        text:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    Illustration:
+      type: object
+      required:
+        - id
+        - pageId
+        - imageUrl
+      properties:
+        id:
+          type: string
+          format: uuid
+        pageId:
+          type: string
+          format: uuid
+        imageUrl:
+          type: string
+          format: uri
+        altText:
+          type: string
+    Page:
+      type: object
+      required:
+        - id
+        - storyVersionId
+        - pageNumber
+        - text
+      properties:
+        id:
+          type: string
+          format: uuid
+        storyVersionId:
+          type: string
+          format: uuid
+        pageNumber:
+          type: integer
+          minimum: 1
+        text:
+          type: string
+        audioUrl:
+          type: string
+          format: uri
+          nullable: true
+        illustration:
+          $ref: '#/components/schemas/Illustration'
     ReviewDecision:
       type: string
       enum:
@@ -250,6 +1292,151 @@ components:
         decidedAt:
           type: string
           format: date-time
+    Question:
+      type: object
+      required:
+        - id
+        - storyId
+        - prompt
+        - options
+        - orderIndex
+      properties:
+        id:
+          type: string
+          format: uuid
+        storyId:
+          type: string
+          format: uuid
+        prompt:
+          type: string
+        options:
+          type: array
+          minItems: 2
+          items:
+            type: string
+        orderIndex:
+          type: integer
+          minimum: 0
+    MaterialUploadStatus:
+      type: string
+      enum:
+        - Uploaded
+        - Processing
+        - Completed
+        - Failed
+        - Flagged
+    MaterialUpload:
+      type: object
+      required:
+        - id
+        - childId
+        - title
+        - fileName
+        - contentType
+        - fileSizeBytes
+        - status
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        childId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        fileName:
+          type: string
+        contentType:
+          type: string
+        fileSizeBytes:
+          type: integer
+          minimum: 1
+        status:
+          $ref: '#/components/schemas/MaterialUploadStatus'
+        generatedStoryId:
+          type: string
+          format: uuid
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    Topic:
+      type: object
+      required:
+        - id
+        - name
+        - slug
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+        iconUrl:
+          type: string
+          format: uri
+          nullable: true
+    DownloadedStory:
+      type: object
+      required:
+        - id
+        - childId
+        - storyId
+        - storyVersionId
+        - downloadedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        childId:
+          type: string
+          format: uuid
+        storyId:
+          type: string
+          format: uuid
+        storyVersionId:
+          type: string
+          format: uuid
+        downloadedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+    EncouragementTrigger:
+      type: string
+      enum:
+        - PageComplete
+        - StoryComplete
+        - StreakMilestone
+        - Comeback
+        - EffortPraise
+    EncouragementMessage:
+      type: object
+      required:
+        - id
+        - trigger
+        - text
+      properties:
+        id:
+          type: string
+          format: uuid
+        trigger:
+          $ref: '#/components/schemas/EncouragementTrigger'
+        text:
+          type: string
+        audioUrl:
+          type: string
+          format: uri
+          nullable: true
+        characterName:
+          type: string
   responses:
     Unauthorized:
       description: Missing, invalid or expired credentials
@@ -292,3 +1479,21 @@ components:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+  parameters:
+    Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20

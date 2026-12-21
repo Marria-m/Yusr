@@ -1,0 +1,38 @@
+parameters:
+  - name: uploadId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+
+get:
+  tags: [Stories]
+  summary: Get material upload status
+  description: Returns the processing status and generated story reference for a material upload.
+  operationId: getMaterialUpload
+  x-uc: P6
+  security:
+    - parentJwt: []
+  responses:
+    "200":
+      description: Material upload details
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/content/MaterialUpload.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+
+delete:
+  tags: [Stories]
+  summary: Delete a material upload
+  description: Deletes an uploaded material record belonging to the parent.
+  operationId: deleteMaterialUpload
+  x-uc: P6
+  security:
+    - parentJwt: []
+  responses:
+    "204":
+      description: Material upload deleted
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
