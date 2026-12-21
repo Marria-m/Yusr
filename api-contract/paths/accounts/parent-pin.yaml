@@ -1,0 +1,29 @@
+# Owner: Person 1 (Accounts & Access). UC #P2 (Parent.changeParentPin).
+put:
+  tags: [Parent]
+  summary: Change or reset the Parent PIN
+  description: "Updates the Parent PIN using either currentPin (normal change) or accountPassword (Forgot PIN flow). Rejects weak/repeated PINs (e.g. 1234). Sends a key-event email in Arabic."
+  operationId: changeParentPin
+  x-uc: P2
+  security:
+    - parentJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [newPin]
+          properties:
+            currentPin:      { type: string, pattern: "^[0-9]{4,6}$" }
+            accountPassword: { type: string, format: password }
+            newPin:          { type: string, pattern: "^[0-9]{4,6}$" }
+          oneOf:
+            - required: [currentPin]
+            - required: [accountPassword]
+  responses:
+    "204":
+      description: Parent PIN updated
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "429": { $ref: ../../common/responses.yaml#/TooManyRequests }

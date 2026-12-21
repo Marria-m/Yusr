@@ -1,0 +1,3 @@
+# Data request types (UC #P2, #P12).
+type: string
+enum: [AccountDeletion, ChildDataDeletion, ChildProfileDeletion]

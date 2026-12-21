@@ -1,0 +1,29 @@
+# Owner: Person 1 (Accounts & Access). UC #P2 (User.changeEmail).
+post:
+  tags: [Parent]
+  summary: Request a login email change
+  description: "Checks the current password, validates that newEmail is unused, and sends a verification code to newEmail. Previous email remains active until confirmed."
+  operationId: requestParentEmailChange
+  x-uc: P2
+  security:
+    - parentJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [newEmail, currentPassword]
+          properties:
+            newEmail:        { type: string, format: email }
+            currentPassword: { type: string, format: password }
+  responses:
+    "202":
+      description: Verification code sent to the new email
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/accounts/VerificationChallenge.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }
+    "429": { $ref: ../../common/responses.yaml#/TooManyRequests }

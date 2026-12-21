@@ -1,0 +1,25 @@
+# Owner: Person 1 (Accounts & Access). UC #P10 (resend pending invitation).
+parameters:
+  - name: invitationId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+post:
+  tags: [Parent]
+  summary: Resend a pending second-guardian invitation
+  description: "Sends a new invitation link with a fresh expiry date and invalidates the previous link. Primary guardian only."
+  operationId: resendParentInvitation
+  x-uc: P10
+  security:
+    - parentJwt: []
+  responses:
+    "200":
+      description: Invitation resent
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/accounts/Invitation.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }
+    "429": { $ref: ../../common/responses.yaml#/TooManyRequests }

@@ -1,0 +1,42 @@
+# Owner: Person 1 (Accounts & Access). UC #S3.
+get:
+  tags: [Specialist]
+  summary: View the signed-in specialist's profile
+  description: "Returns profile details, overall verificationStatus, pendingSpecialty (if any), and linkedChildrenCount (no child-identifying data). Accessible to Unverified/Pending specialists so they can track verification status and upload certificates (UC #S2)."
+  operationId: getSpecialistProfile
+  x-uc: S3
+  security:
+    - specialistJwt: []
+  responses:
+    "200":
+      description: Specialist profile
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/accounts/SpecialistProfile.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+patch:
+  tags: [Specialist]
+  summary: Edit specialist email or workplace
+  description: "Updates editable profile fields (email, workplace). Changing phone requires OTP (POST /v1/specialist/me/phone-change) and changing specialty requires admin approval (POST /v1/specialist/me/specialty-change)."
+  operationId: updateSpecialistProfile
+  x-uc: S3
+  security:
+    - specialistJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            email:     { type: string, format: email }
+            workplace: { type: string, nullable: true }
+  responses:
+    "200":
+      description: Updated specialist profile
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/accounts/SpecialistProfile.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }

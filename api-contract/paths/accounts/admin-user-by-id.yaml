@@ -1,0 +1,24 @@
+# Owner: Person 1 (Accounts & Access). UC #A1. Admin Type B only.
+parameters:
+  - name: userId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+get:
+  tags: [Admin]
+  summary: View a user's account details (Admin Type B)
+  description: "Returns account information only (name, email, role, adminType, status). Restricted to Admin Type B."
+  operationId: getAdminUser
+  x-uc: A1
+  x-roles: [admin:B]
+  security:
+    - adminJwt: []
+  responses:
+    "200":
+      description: User account summary
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/accounts/UserSummary.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

@@ -1,0 +1,28 @@
+# Owner: Person 1 (Accounts & Access).
+post:
+  tags: [Auth]
+  summary: Sign in with email and password
+  description: "Authenticates a Parent, Specialist, or Admin account using email and password. Repeated wrong passwords lock the account temporarily (429). Unverified or Pending specialists may sign in only to view their status, edit their profile, and upload licence documents (UC #S2); all child-data and clinical endpoints return 403 until verificationStatus is Verified (Blocked returns 403 on sign-in)."
+  operationId: login
+  x-uc: "P1, S1, A1"
+  security: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [email, password]
+          properties:
+            email:    { type: string, format: email }
+            password: { type: string, format: password }
+  responses:
+    "200":
+      description: Signed in successfully
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/accounts/AuthTokens.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "429": { $ref: ../../common/responses.yaml#/TooManyRequests }

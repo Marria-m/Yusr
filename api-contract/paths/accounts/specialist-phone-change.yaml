@@ -1,0 +1,28 @@
+# Owner: Person 1 (Accounts & Access). UC #S3.
+post:
+  tags: [Specialist]
+  summary: Request a specialist phone number change
+  description: "Validates that newPhone is not already registered and sends an OTP code to newPhone. The old phone stays active until confirmed."
+  operationId: requestSpecialistPhoneChange
+  x-uc: S3
+  security:
+    - specialistJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [newPhone]
+          properties:
+            newPhone: { type: string }
+  responses:
+    "202":
+      description: Verification code sent to the new phone number
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/accounts/VerificationChallenge.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }
+    "429": { $ref: ../../common/responses.yaml#/TooManyRequests }

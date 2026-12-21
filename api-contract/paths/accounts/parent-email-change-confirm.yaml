@@ -1,0 +1,29 @@
+# Owner: Person 1 (Accounts & Access). UC #P2.
+post:
+  tags: [Parent]
+  summary: Confirm login email change with verification code
+  description: "Verifies the code sent to the new email, updates the login email, and sends Arabic confirmation to the new email and notice to the old email."
+  operationId: confirmParentEmailChange
+  x-uc: P2
+  security:
+    - parentJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [newEmail, code]
+          properties:
+            newEmail: { type: string, format: email }
+            code:     { type: string }
+  responses:
+    "200":
+      description: Email changed
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/accounts/ParentProfile.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }
+    "429": { $ref: ../../common/responses.yaml#/TooManyRequests }

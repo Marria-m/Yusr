@@ -1,0 +1,3 @@
+# Same values as the VerificationStatus enum diagram.
+type: string
+enum: [Unverified, Pending, Verified, Blocked]

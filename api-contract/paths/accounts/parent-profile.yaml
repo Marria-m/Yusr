@@ -1,0 +1,41 @@
+# Owner: Person 1 (Accounts & Access). UC #P2.
+get:
+  tags: [Parent]
+  summary: View the signed-in parent's profile and settings
+  description: "Returns parent name, email, read-only role indicator, notification toggle, and account status."
+  operationId: getParentProfile
+  x-uc: P2
+  security:
+    - parentJwt: []
+  responses:
+    "200":
+      description: Parent profile
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/accounts/ParentProfile.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+patch:
+  tags: [Parent]
+  summary: Update parent name or notification preference
+  description: "Updates non-email profile details (name) and/or notificationsEnabled. Key-event emails cannot be disabled."
+  operationId: updateParentProfile
+  x-uc: P2
+  security:
+    - parentJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            name:                 { type: string, minLength: 2, maxLength: 100 }
+            notificationsEnabled: { type: boolean }
+  responses:
+    "200":
+      description: Updated parent profile
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/accounts/ParentProfile.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }

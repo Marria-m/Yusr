@@ -1,0 +1,38 @@
+# Owner: Person 1 (Accounts & Access). UC #A1. Admin Type B only.
+parameters:
+  - name: userId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+patch:
+  tags: [Admin]
+  summary: Assign or change a user's role (Admin Type B)
+  description: "Changes the user's role immediately and records an audit log entry. When role is changed to Specialist, verificationStatus is automatically set to Unverified. Restricted to Admin Type B."
+  operationId: assignUserRole
+  x-uc: A1
+  x-roles: [admin:B]
+  security:
+    - adminJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [role]
+          properties:
+            role: { $ref: ../../schemas/accounts/UserRole.yaml }
+            adminType:
+              allOf:
+                - $ref: ../../schemas/accounts/AdminType.yaml
+              description: Required when role is Admin.
+  responses:
+    "200":
+      description: Role updated
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/accounts/UserSummary.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

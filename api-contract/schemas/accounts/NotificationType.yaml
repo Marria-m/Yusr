@@ -1,0 +1,18 @@
+# Notification event types (UC #P2, #P10, #P12, #S1, #S2, #S8, #S11).
+type: string
+enum:
+  - InvitationAccepted
+  - SpecialistStatusChanged
+  - LicenceReviewed
+  - ConsentRequested
+  - ConsentResponded
+  - ConsentRevoked
+  - ConsentExpired
+  - ProblemReportReplied
+  - PasswordChanged
+  - PinChanged
+  - EmailChanged
+  - DataRequestCreated
+  - DataRequestCancelled
+  - DataExported
+  - GateLockout

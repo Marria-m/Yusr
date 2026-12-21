@@ -1,0 +1,17 @@
+type: object
+required: [id, type, requestedAt, deadline, status]
+properties:
+  id:             { type: string, format: uuid }
+  type:           { $ref: ./DataRequestType.yaml }
+  childProfileId:
+    type: string
+    format: uuid
+    nullable: true
+    description: Present for child-scoped requests (UC #P12); null for account deletion (UC #P2).
+  scope:
+    type: string
+    nullable: true
+    description: Optional description of selected child data when deleting partial data (UC #P12).
+  requestedAt:    { type: string, format: date-time }
+  deadline:       { type: string, format: date }
+  status:         { $ref: ./RequestStatus.yaml }

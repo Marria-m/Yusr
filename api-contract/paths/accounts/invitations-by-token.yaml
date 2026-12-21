@@ -1,0 +1,21 @@
+# Owner: Person 1 (Accounts & Access). UC #P10, #A9.
+parameters:
+  - name: token
+    in: path
+    required: true
+    schema: { type: string }
+get:
+  tags: [Auth]
+  summary: Preview an invitation by token
+  description: "Validates an invitation token (second guardian or admin invite) and returns read-only details such as email, type, adminType, status, and expiry."
+  operationId: previewInvitation
+  x-uc: "P10, A9"
+  security: []
+  responses:
+    "200":
+      description: Invitation details
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/accounts/Invitation.yaml }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }

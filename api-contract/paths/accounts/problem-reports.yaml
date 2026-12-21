@@ -1,0 +1,77 @@
+# Owner: Person 1 (Accounts & Access). UC #P13 (Parent) and #S11 (Specialist).
+get:
+  tags: [Auth]
+  summary: List problem reports submitted by the signed-in user
+  description: "Returns paginated problem reports and feedback submitted by the parent or specialist, including any admin replies."
+  operationId: listProblemReports
+  x-uc: "P13, S11"
+  security:
+    - parentJwt: []
+    - specialistJwt: []
+  parameters:
+    - $ref: ../../common/parameters.yaml#/Page
+    - $ref: ../../common/parameters.yaml#/Limit
+  responses:
+    "200":
+      description: Paginated problem reports
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items, meta]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/accounts/ProblemReport.yaml }
+              meta: { $ref: ../../common/PageMeta.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+post:
+  tags: [Auth]
+  summary: Submit a problem report or feedback
+  description: "Available in Parent Zone (UC #P13) and Specialist Area (UC #S11), never in Child Zone. Accepts an optional screenshot (JPG, JPEG, PNG) and diagnostic logs without audio or child-identifying data. Specialists must explicitly pass logsConsent = true to attach logs. Reports of kind ContentProblem queue the referenced story in the admin flagged queue (UC #A3)."
+  operationId: submitProblemReport
+  x-uc: "P13, S11"
+  security:
+    - parentJwt: []
+    - specialistJwt: []
+  requestBody:
+    required: true
+    content:
+      multipart/form-data:
+        schema:
+          type: object
+          required: [description]
+          properties:
+            kind:
+              allOf:
+                - $ref: ../../schemas/accounts/ReportKind.yaml
+              description: Required for parents (UC #P13).
+            category:
+              type: string
+              description: Used by specialists (UC #S11).
+            description:
+              type: string
+              minLength: 1
+            relatedStoryId:
+              type: string
+              format: uuid
+              description: Story/content ID when kind is ContentProblem.
+            screenshot:
+              type: string
+              format: binary
+              description: Optional screenshot (JPG, JPEG, PNG).
+            diagnosticLogs:
+              type: string
+              description: Optional sanitized technical logs (no audio or child-identifying data).
+            logsConsent:
+              type: boolean
+              description: Explicit specialist consent before sending logs (UC #S11).
+  responses:
+    "201":
+      description: Report submitted
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/accounts/ProblemReport.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }

@@ -1,0 +1,23 @@
+# Owner: Person 1 (Accounts & Access).
+post:
+  tags: [Auth]
+  summary: Sign out and revoke the refresh token
+  description: "Invalidates the provided refresh token so it can no longer be used."
+  operationId: logout
+  x-uc: "P2, S3, A1"
+  security:
+    - parentJwt: []
+    - specialistJwt: []
+    - adminJwt: []
+  requestBody:
+    required: false
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            refreshToken: { type: string }
+  responses:
+    "204":
+      description: Signed out
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }

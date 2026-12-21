@@ -1,0 +1,61 @@
+# Owner: Person 1 (Accounts & Access). UC #A1, #A9. Admin Type B only.
+get:
+  tags: [Admin]
+  summary: List admin invitations (Admin Type B)
+  description: "Returns paginated invitations sent to prospective admins. Restricted to Admin Type B."
+  operationId: listAdminInvitations
+  x-uc: A1
+  x-roles: [admin:B]
+  security:
+    - adminJwt: []
+  parameters:
+    - $ref: ../../common/parameters.yaml#/Page
+    - $ref: ../../common/parameters.yaml#/Limit
+    - name: status
+      in: query
+      required: false
+      schema: { $ref: ../../schemas/accounts/InvitationStatus.yaml }
+  responses:
+    "200":
+      description: Paginated admin invitations
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items, meta]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/accounts/Invitation.yaml }
+              meta: { $ref: ../../common/PageMeta.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+post:
+  tags: [Admin]
+  summary: Invite a new admin (Admin Type B)
+  description: "Creates a pending admin invitation with type A (Content Admin) or B (Release Admin), sends the registration link email, and records an audit log entry. Restricted to Admin Type B."
+  operationId: inviteAdmin
+  x-uc: "A1, A9"
+  x-roles: [admin:B]
+  security:
+    - adminJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [email, adminType]
+          properties:
+            email:     { type: string, format: email }
+            adminType: { $ref: ../../schemas/accounts/AdminType.yaml }
+  responses:
+    "201":
+      description: Admin invitation created and sent
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/accounts/Invitation.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }

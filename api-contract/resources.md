@@ -8,17 +8,17 @@ Fill this **before** writing endpoints. One row per class that needs an API. Rul
 
 | Class | Package | Owner | UCs | Resource path | Methods | Roles allowed | Status |
 |---|---|---|---|---|---|---|---|
-| User | Accounts & Access | Person 1 | P1, P2, S1, A1, A9 |  |  |  | TODO |
-| Parent | Accounts & Access | Person 1 | P1–P5, P10 |  |  |  | TODO |
-| GuardianLink | Accounts & Access | Person 1 | P10, P2 |  |  |  | TODO |
-| Specialist | Accounts & Access | Person 1 | S1, S3 |  |  |  | TODO |
-| Admin | Accounts & Access | Person 1 | A1, A9 |  |  |  | TODO |
-| ParentalConsent | Accounts & Access | Person 1 | P1 |  |  |  | TODO |
-| Invitation | Accounts & Access | Person 1 | P10, A1, A9 |  |  |  | TODO |
-| VerificationCode | Accounts & Access | Person 1 | P1, P2, S1, S3, A9 |  |  |  | TODO |
-| DataRequest | Accounts & Access | Person 1 | P2, P12 |  |  |  | TODO |
-| Notification | Accounts & Access | Person 1 | P10, S2, S8, S11 |  |  |  | TODO |
-| ProblemReport | Accounts & Access | Person 1 | P13, S11 |  |  |  | TODO |
+| User | Accounts & Access | Person 1 | P1, P2, S1, S3, A1, A9 | `/v1/auth/login`, `/v1/auth/refresh`, `/v1/auth/logout`, `/v1/auth/me`, `/v1/auth/me/password`, `/v1/auth/password-reset/request`, `/v1/auth/password-reset/confirm` | POST, GET, PUT | Public (login/refresh/reset), Parent, Specialist, Admin | DONE |
+| Parent | Accounts & Access | Person 1 | P1, P2, P5 | `/v1/auth/register/parent`, `/v1/parent/me`, `/v1/parent/me/email-change`, `/v1/parent/me/email-change/confirm`, `/v1/parent/pin`, `/v1/parent/pin/verify` | GET, POST, PATCH, PUT | Public (register), Parent (deviceToken allowed on `/pin/verify`) | DONE |
+| GuardianLink | Accounts & Access | Person 1 | P10, P2 | `/v1/children/{childId}/guardians`, `/v1/children/{childId}/guardians/{parentId}` | GET, DELETE | Parent (DELETE: Primary only) | DONE |
+| Specialist | Accounts & Access | Person 1 | S1, S3 | `/v1/auth/register/specialist`, `/v1/specialist/me`, `/v1/specialist/me/phone-change`, `/v1/specialist/me/phone-change/confirm`, `/v1/specialist/me/specialty-change` | GET, POST, PATCH | Public (register), Specialist | DONE |
+| Admin | Accounts & Access | Person 1 | A1, A9 | `/v1/auth/register/admin`, `/v1/admin/users`, `/v1/admin/users/{userId}`, `/v1/admin/users/{userId}/suspend`, `/v1/admin/users/{userId}/role` | GET, POST, PATCH | Public (register w/ invite), Admin Type B | DONE |
+| ParentalConsent | Accounts & Access | Person 1 | P1 | `/v1/parent/consents` | POST | Public (with `verificationToken`) | DONE |
+| Invitation | Accounts & Access | Person 1 | P10, A1, A9 | `/v1/parent/invitations`, `/v1/parent/invitations/{invitationId}`, `/v1/parent/invitations/{invitationId}/resend`, `/v1/invitations/{token}`, `/v1/invitations/{token}/accept`, `/v1/admin/invitations` | GET, POST, DELETE | Parent (Primary for create/resend/cancel), Public (preview), Admin Type B | DONE |
+| VerificationCode | Accounts & Access | Person 1 | P1, P2, S1, S3, A9 | `/v1/auth/verification-codes/verify`, `/v1/auth/verification-codes/resend` | POST | Public | DONE |
+| DataRequest | Accounts & Access | Person 1 | P2, P12 | `/v1/parent/me/deletion-request`, `/v1/parent/data-requests` | GET, POST, DELETE | Parent | DONE |
+| Notification | Accounts & Access | Person 1 | P10, S2, S8, S11 | `/v1/notifications`, `/v1/notifications/{notificationId}/read` | GET, PATCH | Parent, Specialist, Admin | DONE |
+| ProblemReport | Accounts & Access | Person 1 | P13, S11 | `/v1/problem-reports` | GET, POST | Parent, Specialist | DONE |
 | ChildProfile | Child Profile & Preferences | Person 1 | C1, P3, P12 |  |  |  | TODO |
 | DeviceLink | Child Profile & Preferences | Person 1 | C1, P3, P12 |  |  |  | TODO |
 | SetupAnswer | Child Profile & Preferences | Person 1 | P3 |  |  |  | TODO |

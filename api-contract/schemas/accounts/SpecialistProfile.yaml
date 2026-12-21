@@ -1,0 +1,21 @@
+# Specialist account view (never exposes passwordHash).
+type: object
+required: [id, name, email, specialty, verificationStatus, status, termsAcceptedAt]
+properties:
+  id:                  { type: string, format: uuid }
+  name:                { type: string }
+  email:               { type: string, format: email }
+  phone:               { type: string, nullable: true }
+  specialty:           { type: string }
+  pendingSpecialty:
+    type: string
+    nullable: true
+    description: Requested specialty awaiting admin approval (UC #S3).
+  workplace:           { type: string, nullable: true }
+  verificationStatus:  { $ref: ./VerificationStatus.yaml }
+  status:              { $ref: ./AccountStatus.yaml }
+  termsAcceptedAt:     { type: string, format: date-time }
+  linkedChildrenCount:
+    type: integer
+    minimum: 0
+    description: Count of children with an Active consent link (no child-identifying data).

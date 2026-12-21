@@ -1,0 +1,35 @@
+# Owner: Person 1 (Accounts & Access). Best-practice action endpoint (never exposes raw codes).
+post:
+  tags: [Auth]
+  summary: Verify an OTP or verification code
+  description: "Verifies a one-time code for registration (email or phone). Wrong or expired codes return 400/401; too many wrong attempts pause verification (429)."
+  operationId: verifyCode
+  x-uc: "P1, S1, A9"
+  security: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [target, purpose, code]
+          properties:
+            target:
+              type: string
+              description: Email address or phone number that received the code.
+            purpose: { $ref: ../../schemas/accounts/CodePurpose.yaml }
+            code:    { type: string }
+  responses:
+    "200":
+      description: Code verified (returns a short-lived verification token for completing onboarding/consent)
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [verified]
+            properties:
+              verified:          { type: boolean, example: true }
+              verificationToken: { type: string, nullable: true }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "429": { $ref: ../../common/responses.yaml#/TooManyRequests }

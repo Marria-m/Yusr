@@ -1,0 +1,31 @@
+# Owner: Person 1 (Accounts & Access). UC #P10.
+parameters:
+  - name: token
+    in: path
+    required: true
+    schema: { type: string }
+post:
+  tags: [Parent]
+  summary: Accept a second-guardian invitation
+  description: "Links the signed-in parent to the invited child(ren) with Second guardian role. The signed-in user's email must match the invitation email."
+  operationId: acceptInvitation
+  x-uc: P10
+  security:
+    - parentJwt: []
+  responses:
+    "200":
+      description: Invitation accepted and guardian links created
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [invitation, links]
+            properties:
+              invitation: { $ref: ../../schemas/accounts/Invitation.yaml }
+              links:
+                type: array
+                items: { $ref: ../../schemas/accounts/GuardianLink.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }

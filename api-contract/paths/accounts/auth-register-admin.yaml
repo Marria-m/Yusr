@@ -1,0 +1,35 @@
+# Owner: Person 1 (Accounts & Access). UC #A9.
+post:
+  tags: [Auth]
+  summary: Register an admin account using an invitation
+  description: "Creates a pending admin account from a valid invitation token. The email and adminType come from the invitation and cannot be changed. Sends an email verification code."
+  operationId: registerAdmin
+  x-uc: A9
+  security: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [invitationToken, name, password]
+          properties:
+            invitationToken: { type: string }
+            name:            { type: string, minLength: 2, maxLength: 100 }
+            password:        { type: string, format: password }
+  responses:
+    "201":
+      description: Pending admin account created and verification email sent
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [userId, adminType, verification]
+            properties:
+              userId:       { type: string, format: uuid }
+              adminType:    { $ref: ../../schemas/accounts/AdminType.yaml }
+              verification: { $ref: ../../schemas/accounts/VerificationChallenge.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }
+    "429": { $ref: ../../common/responses.yaml#/TooManyRequests }

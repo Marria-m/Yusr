@@ -1,0 +1,19 @@
+# Parent account view (never exposes passwordHash or parentPinHash).
+type: object
+required: [id, name, email, status, notificationsEnabled]
+properties:
+  id:                   { type: string, format: uuid }
+  name:                 { type: string }
+  email:                { type: string, format: email }
+  emailVerified:        { type: boolean }
+  phone:                { type: string, nullable: true }
+  role:
+    allOf:
+      - $ref: ./GuardianRole.yaml
+    nullable: true
+    description: Read-only guardian role indicator when viewing a shared child context.
+  status:               { $ref: ./AccountStatus.yaml }
+  notificationsEnabled: { type: boolean }
+  failedPinAttempts:    { type: integer, minimum: 0 }
+  pinLockedUntil:       { type: string, format: date-time, nullable: true }
+  lockedUntil:          { type: string, format: date-time, nullable: true }

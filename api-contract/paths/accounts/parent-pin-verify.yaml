@@ -1,0 +1,31 @@
+# Owner: Person 1 (Accounts & Access). UC #P5 (Parent Zone gate).
+post:
+  tags: [Parent]
+  summary: Verify the Parent PIN to unlock the Parent Zone
+  description: "Validates the Parent PIN at the Child Gate. Repeated failed attempts lock PIN entry temporarily (429) and notify the parent."
+  operationId: verifyParentPin
+  x-uc: P5
+  security:
+    - parentJwt: []
+    - deviceToken: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [pin]
+          properties:
+            pin: { type: string, pattern: "^[0-9]{4,6}$" }
+  responses:
+    "200":
+      description: Parent PIN verified
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [unlocked]
+            properties:
+              unlocked: { type: boolean, example: true }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "429": { $ref: ../../common/responses.yaml#/TooManyRequests }

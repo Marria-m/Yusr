@@ -1,0 +1,32 @@
+# Owner: Person 1 (Accounts & Access). UC #P10, #S2, #S8, #S11.
+get:
+  tags: [Auth]
+  summary: List notifications for the signed-in user
+  description: "Returns paginated in-app notifications ordered newest first."
+  operationId: listNotifications
+  x-uc: "P10, S2, S8, S11"
+  security:
+    - parentJwt: []
+    - specialistJwt: []
+    - adminJwt: []
+  parameters:
+    - $ref: ../../common/parameters.yaml#/Page
+    - $ref: ../../common/parameters.yaml#/Limit
+    - name: isRead
+      in: query
+      required: false
+      schema: { type: boolean }
+  responses:
+    "200":
+      description: Paginated notifications
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items, meta]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/accounts/Notification.yaml }
+              meta: { $ref: ../../common/PageMeta.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
