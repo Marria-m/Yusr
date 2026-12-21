@@ -4323,12 +4323,11 @@ paths:
     post:
       tags:
         - Stories
-      summary: Create a story
-      description: Creates a new story (parent-requested AI story or admin-curated ready story).
+      summary: Create a ready story
+      description: Creates a new admin-curated ready story. Parents create stories by uploading materials via POST /v1/material-uploads.
       operationId: createStory
-      x-uc: P6
+      x-uc: A3
       security:
-        - parentJwt: []
         - adminJwt: []
       requestBody:
         required: true
@@ -4414,12 +4413,11 @@ paths:
     patch:
       tags:
         - Stories
-      summary: Update a story
-      description: Updates story metadata or moderation status.
+      summary: Update a story (Admin only)
+      description: Updates story metadata or moderation status. Parents must go through POST /v1/stories/{storyId}/reviews instead of changing status directly.
       operationId: updateStory
-      x-uc: P7, A3
+      x-uc: A3
       security:
-        - parentJwt: []
         - adminJwt: []
       requestBody:
         required: true
@@ -5267,7 +5265,12 @@ paths:
                 storyVersionId:
                   type: string
                   format: uuid
+                status:
+                  $ref: '#/components/schemas/ReadingSessionStatus'
                 reducedAnalysis:
+                  type: boolean
+                  default: false
+                isOffline:
                   type: boolean
                   default: false
                 startedAt:
@@ -5339,11 +5342,16 @@ paths:
             schema:
               type: object
               properties:
+                status:
+                  $ref: '#/components/schemas/ReadingSessionStatus'
                 endedAt:
                   type: string
                   format: date-time
                 reducedAnalysis:
                   type: boolean
+                lastSyncedAt:
+                  type: string
+                  format: date-time
                 totalPagesRead:
                   type: integer
                   minimum: 0
@@ -5597,9 +5605,9 @@ paths:
       tags:
         - Sessions
       summary: List comprehension answers for a session
-      description: Returns all comprehension question answers recorded during a reading session.
+      description: Returns comprehension answer records for a reading session without exposing pass/fail scores to the child.
       operationId: listComprehensionAnswers
-      x-uc: C8
+      x-uc: C2, C8
       security:
         - deviceToken: []
         - parentJwt: []
@@ -5627,28 +5635,28 @@ paths:
     post:
       tags:
         - Sessions
-      summary: Submit a comprehension answer
-      description: Records the child's answer to a story comprehension question.
+      summary: Submit a voice comprehension answer
+      description: Uploads the child's voice answer for a comprehension question. The server transcribes it, scores meaning internally, deletes the audio, and returns without transcript or pass/fail score.
       operationId: submitComprehensionAnswer
-      x-uc: C8
+      x-uc: C2, C8
       security:
         - deviceToken: []
       requestBody:
         required: true
         content:
-          application/json:
+          multipart/form-data:
             schema:
               type: object
               required:
                 - questionId
-                - selectedOptionIndex
+                - audio
               properties:
                 questionId:
                   type: string
                   format: uuid
-                selectedOptionIndex:
-                  type: integer
-                  minimum: 0
+                audio:
+                  type: string
+                  format: binary
       responses:
         '201':
           description: Comprehension answer recorded
@@ -5865,8 +5873,6 @@ paths:
                   format: uuid
                 mood:
                   $ref: '#/components/schemas/MoodType'
-                note:
-                  type: string
       responses:
         '201':
           description: Mood check-in recorded
@@ -6000,7 +6006,7 @@ paths:
       tags:
         - Games
       summary: List child star awards
-      description: Returns star awards earned by the child.
+      description: Returns star awards granted by the system to the child after reading/session analysis.
       operationId: listChildStars
       x-uc: C7
       security:
@@ -6026,47 +6032,6 @@ paths:
                       $ref: '#/components/schemas/StarAward'
                   meta:
                     $ref: '#/components/schemas/PageMeta'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    post:
-      tags:
-        - Games
-      summary: Award stars to a child
-      description: Grants stars to a child for completing a page, story, game, or streak milestone.
-      operationId: awardChildStars
-      x-uc: C7
-      security:
-        - deviceToken: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - source
-                - stars
-              properties:
-                source:
-                  $ref: '#/components/schemas/StarSource'
-                stars:
-                  type: integer
-                  minimum: 1
-                reason:
-                  type: string
-      responses:
-        '201':
-          description: Stars awarded
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/StarAward'
-        '400':
-          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -6317,8 +6282,8 @@ paths:
     patch:
       tags:
         - Admin
-      summary: Resolve or dismiss a flagged item
-      description: Updates moderation status and resolution note for a flagged item.
+      summary: Decide on a flagged item
+      description: Records an admin moderation decision (Approve, Edit, or Remove). When decision is Edit, editedText creates a new StoryVersion.
       operationId: resolveFlaggedItem
       x-uc: A3, P6, P7
       security:
@@ -6330,15 +6295,18 @@ paths:
             schema:
               type: object
               required:
-                - status
+                - decision
               properties:
-                status:
-                  $ref: '#/components/schemas/FlaggedItemStatus'
+                decision:
+                  $ref: '#/components/schemas/FlaggedItemDecision'
+                editedText:
+                  type: string
+                  description: Required when decision is Edit; creates a new StoryVersion.
                 resolutionNote:
                   type: string
       responses:
         '200':
-          description: Flagged item updated
+          description: Flagged item moderated
           content:
             application/json:
               schema:
@@ -6351,6 +6319,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /v1/admin/feature-flags:
     get:
       tags:
@@ -6461,7 +6431,7 @@ paths:
       tags:
         - Admin
       summary: Update a game pack
-      description: Enables/disables a game pack or updates its included games.
+      description: Enables/disables a game pack, updates its version or included games, and triggers device updates.
       operationId: updateGamePack
       x-uc: A5
       security:
@@ -6473,6 +6443,8 @@ paths:
             schema:
               type: object
               properties:
+                version:
+                  type: string
                 enabled:
                   type: boolean
                 gameIds:
@@ -6580,15 +6552,70 @@ paths:
     post:
       tags:
         - Admin
-      summary: Activate or roll back to a model version
-      description: Promotes the specified model version to Active (and deprecates the previous active version).
+      summary: Activate a model version with rollout percentage
+      description: Promotes the specified model version to Active with a target rollout percentage.
       operationId: activateModelVersion
       x-uc: A6
       security:
         - adminJwt: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                rolloutPercentage:
+                  type: integer
+                  minimum: 1
+                  maximum: 100
+                  default: 100
       responses:
         '200':
           description: Model version activated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelVersion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /v1/admin/models/{modelId}/rollback:
+    parameters:
+      - name: modelId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags:
+        - Admin
+      summary: Roll back a model version
+      description: Rolls back the specified active model version and restores the previous stable version.
+      operationId: rollbackModelVersion
+      x-uc: A6
+      security:
+        - adminJwt: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+      responses:
+        '200':
+          description: Model version rolled back
           content:
             application/json:
               schema:
@@ -6606,7 +6633,7 @@ paths:
       tags:
         - Admin
       summary: List model evaluation reports
-      description: Returns evaluation reports with accuracy and per-error-type metrics.
+      description: Returns evaluation reports with accuracy, WER, CER, PER, latency, cost, and per-label metrics.
       operationId: listEvaluationReports
       x-uc: A7
       security:
@@ -6661,6 +6688,10 @@ paths:
                 - sampleSize
                 - overallAccuracy
                 - wordErrorRate
+                - cer
+                - per
+                - latencyMs
+                - costUsd
                 - errorMetrics
               properties:
                 modelVersionId:
@@ -6679,6 +6710,24 @@ paths:
                   format: float
                   minimum: 0
                   maximum: 1
+                cer:
+                  type: number
+                  format: float
+                  minimum: 0
+                  maximum: 1
+                per:
+                  type: number
+                  format: float
+                  minimum: 0
+                  maximum: 1
+                latencyMs:
+                  type: number
+                  format: float
+                  minimum: 0
+                costUsd:
+                  type: number
+                  format: float
+                  minimum: 0
                 errorMetrics:
                   type: array
                   items:
@@ -8092,7 +8141,6 @@ components:
         - id
         - storyId
         - prompt
-        - options
         - orderIndex
       properties:
         id:
@@ -8103,11 +8151,6 @@ components:
           format: uuid
         prompt:
           type: string
-        options:
-          type: array
-          minItems: 2
-          items:
-            type: string
         orderIndex:
           type: integer
           minimum: 0
@@ -8231,12 +8274,13 @@ components:
           nullable: true
         characterName:
           type: string
-    AnalysisStatus:
+    ReadingSessionStatus:
       type: string
       enum:
-        - Pending
-        - Done
-        - Reduced
+        - InProgress
+        - Paused
+        - Completed
+        - Partial
     ReadingSession:
       type: object
       required:
@@ -8244,8 +8288,9 @@ components:
         - childId
         - storyId
         - storyVersionId
-        - analysisStatus
+        - status
         - reducedAnalysis
+        - isOffline
         - startedAt
       properties:
         id:
@@ -8264,10 +8309,16 @@ components:
         storyVersionId:
           type: string
           format: uuid
-        analysisStatus:
-          $ref: '#/components/schemas/AnalysisStatus'
+        status:
+          $ref: '#/components/schemas/ReadingSessionStatus'
         reducedAnalysis:
           type: boolean
+        isOffline:
+          type: boolean
+        lastSyncedAt:
+          type: string
+          format: date-time
+          nullable: true
         startedAt:
           type: string
           format: date-time
@@ -8321,14 +8372,22 @@ components:
           type: string
           format: date-time
           nullable: true
-    WordErrorType:
+    AnalysisStatus:
       type: string
       enum:
-        - None
+        - Analysed
+        - NotAnalysed
+    WordLabel:
+      type: string
+      enum:
+        - Correct
         - Substitution
         - Omission
         - Insertion
-        - Mispronunciation
+        - Repetition
+        - SelfCorrection
+        - Reversal
+        - Hesitation
     WordResult:
       type: object
       required:
@@ -8336,8 +8395,8 @@ components:
         - pageAttemptId
         - word
         - expectedWord
-        - isCorrect
-        - errorType
+        - label
+        - isUncertain
       properties:
         id:
           type: string
@@ -8349,10 +8408,10 @@ components:
           type: string
         expectedWord:
           type: string
-        isCorrect:
+        label:
+          $ref: '#/components/schemas/WordLabel'
+        isUncertain:
           type: boolean
-        errorType:
-          $ref: '#/components/schemas/WordErrorType'
         confidence:
           type: number
           format: float
@@ -8405,9 +8464,7 @@ components:
         - id
         - sessionId
         - questionId
-        - selectedOptionIndex
-        - isCorrect
-        - answeredAt
+        - recordedAt
       properties:
         id:
           type: string
@@ -8418,12 +8475,7 @@ components:
         questionId:
           type: string
           format: uuid
-        selectedOptionIndex:
-          type: integer
-          minimum: 0
-        isCorrect:
-          type: boolean
-        answeredAt:
+        recordedAt:
           type: string
           format: date-time
     TrickyWord:
@@ -8487,10 +8539,9 @@ components:
       type: string
       enum:
         - Happy
-        - Calm
+        - Okay
         - Tired
-        - Frustrated
-        - Excited
+        - Sad
     MoodCheckIn:
       type: object
       required:
@@ -8511,8 +8562,6 @@ components:
           nullable: true
         mood:
           $ref: '#/components/schemas/MoodType'
-        note:
-          type: string
         recordedAt:
           type: string
           format: date-time
@@ -8559,10 +8608,9 @@ components:
     StarSource:
       type: string
       enum:
-        - StoryPage
-        - StoryComplete
-        - Game
-        - StreakBonus
+        - PageDone
+        - RetriedTrickyWord
+        - SessionDone
     StarAward:
       type: object
       required:
@@ -8718,10 +8766,23 @@ components:
         - StoryVersion
         - MaterialUpload
         - EncouragementMessage
+    FlaggedItemSource:
+      type: string
+      enum:
+        - AIOutput
+        - UserReport
+        - Escalation
+    FlaggedItemDecision:
+      type: string
+      enum:
+        - Approve
+        - Edit
+        - Remove
     FlaggedItem:
       type: object
       required:
         - id
+        - source
         - targetType
         - targetId
         - reason
@@ -8731,6 +8792,8 @@ components:
         id:
           type: string
           format: uuid
+        source:
+          $ref: '#/components/schemas/FlaggedItemSource'
         targetType:
           $ref: '#/components/schemas/FlaggedItemTargetType'
         targetId:
@@ -8740,6 +8803,13 @@ components:
           type: string
         status:
           $ref: '#/components/schemas/FlaggedItemStatus'
+        decision:
+          $ref: '#/components/schemas/FlaggedItemDecision'
+          nullable: true
+        resultingStoryVersionId:
+          type: string
+          format: uuid
+          nullable: true
         reportedByUserId:
           type: string
           format: uuid
@@ -8782,8 +8852,10 @@ components:
         - id
         - name
         - slug
+        - version
         - enabled
         - gameIds
+        - devicesUpdated
         - updatedAt
       properties:
         id:
@@ -8792,6 +8864,8 @@ components:
         name:
           type: string
         slug:
+          type: string
+        version:
           type: string
         description:
           type: string
@@ -8802,6 +8876,9 @@ components:
           items:
             type: string
             format: uuid
+        devicesUpdated:
+          type: integer
+          minimum: 0
         updatedAt:
           type: string
           format: date-time
@@ -8819,6 +8896,7 @@ components:
         - modelName
         - versionTag
         - status
+        - rolloutPercentage
       properties:
         id:
           type: string
@@ -8829,6 +8907,10 @@ components:
           type: string
         status:
           $ref: '#/components/schemas/ModelVersionStatus'
+        rolloutPercentage:
+          type: integer
+          minimum: 0
+          maximum: 100
         deployedAt:
           type: string
           format: date-time
@@ -8838,12 +8920,12 @@ components:
     ErrorTypeMetric:
       type: object
       required:
-        - errorType
+        - label
         - count
         - rate
       properties:
-        errorType:
-          $ref: '#/components/schemas/WordErrorType'
+        label:
+          $ref: '#/components/schemas/WordLabel'
         count:
           type: integer
           minimum: 0
@@ -8860,6 +8942,10 @@ components:
         - sampleSize
         - overallAccuracy
         - wordErrorRate
+        - cer
+        - per
+        - latencyMs
+        - costUsd
         - errorMetrics
         - generatedAt
       properties:
@@ -8882,6 +8968,24 @@ components:
           format: float
           minimum: 0
           maximum: 1
+        cer:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+        per:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+        latencyMs:
+          type: number
+          format: float
+          minimum: 0
+        costUsd:
+          type: number
+          format: float
+          minimum: 0
         errorMetrics:
           type: array
           items:

@@ -1,13 +1,15 @@
 type: object
-required: [id, childId, storyId, storyVersionId, analysisStatus, reducedAnalysis, startedAt]
+required: [id, childId, storyId, storyVersionId, status, reducedAnalysis, isOffline, startedAt]
 properties:
   id:              { type: string, format: uuid }
   clientId:        { type: string, format: uuid, nullable: true }
   childId:         { type: string, format: uuid }
   storyId:         { type: string, format: uuid }
   storyVersionId:  { type: string, format: uuid }
-  analysisStatus:  { $ref: ./AnalysisStatus.yaml }
+  status:          { $ref: ./ReadingSessionStatus.yaml }
   reducedAnalysis: { type: boolean }
+  isOffline:       { type: boolean }
+  lastSyncedAt:    { type: string, format: date-time, nullable: true }
   startedAt:       { type: string, format: date-time }
   endedAt:         { type: string, format: date-time, nullable: true }
   totalPagesRead:  { type: integer, minimum: 0 }

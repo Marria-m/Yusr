@@ -5,5 +5,4 @@ properties:
   childId:    { type: string, format: uuid }
   sessionId:  { type: string, format: uuid, nullable: true }
   mood:       { $ref: ./MoodType.yaml }
-  note:       { type: string }
   recordedAt: { type: string, format: date-time }

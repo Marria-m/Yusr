@@ -33,7 +33,7 @@ Fill this **before** writing endpoints. One row per class that needs an API. Rul
 | InitialAnalysis | Specialist Care | Mariam | S7 | `/v1/children/{childId}/initial-analysis`, `/v1/children/{childId}/initial-analysis/summary` | GET, PUT | Specialist (Active consent), Parent (summary only) | DONE |
 | OutsideReport | Specialist Care | Mariam | S7 | `/v1/children/{childId}/initial-analysis/outside-reports`, `/v1/children/{childId}/initial-analysis/outside-reports/{reportId}` | POST, DELETE | Specialist (Active consent) | DONE |
 | SpecialistNote | Specialist Care | Mariam | S9, P8, P9, P11 | `/v1/children/{childId}/specialist-notes`, `/v1/children/{childId}/specialist-notes/{noteId}`, `/v1/children/{childId}/shared-notes` | GET, POST, PATCH, DELETE | Specialist (Active consent, own notes), Parent (`shared-notes` only) | DONE |
-| Story | Content | Rahma | C8, P6, P7 | `/v1/stories`, `/v1/stories/{storyId}` | GET, POST, PATCH, DELETE | DeviceToken (GET), Parent, Specialist (GET), Admin | DONE |
+| Story | Content | Rahma | C8, P6, P7 | `/v1/stories`, `/v1/stories/{storyId}` | GET, POST, PATCH, DELETE | DeviceToken (GET), Parent (GET, DELETE), Specialist (GET), Admin | DONE |
 | StoryVersion | Content | Rahma | A3, C9, P7 | `/v1/stories/{storyId}/versions`, `/v1/stories/{storyId}/versions/{versionId}` | GET, POST | DeviceToken (GET by ID), Parent, Admin | DONE |
 | StoryReview | Content | Rahma | P7, A3 | `/v1/stories/{storyId}/reviews` | GET, POST | Parent, Admin (GET) | DONE |
 | MaterialUpload | Content | Rahma | P6 | `/v1/material-uploads`, `/v1/material-uploads/{uploadId}` | GET, POST, DELETE | Parent | DONE |
@@ -53,14 +53,14 @@ Fill this **before** writing endpoints. One row per class that needs an API. Rul
 | MoodCheckIn | Reading & Learning | Rahma | C11, P8 | `/v1/children/{childId}/mood-check-ins` | GET, POST | DeviceToken, Parent (GET), Specialist (GET) | DONE |
 | Game | Reading & Learning | Rahma | C10 | `/v1/games` | GET | DeviceToken, Parent, Specialist, Admin | DONE |
 | GameResult | Reading & Learning | Rahma | C10 | `/v1/children/{childId}/game-results` | GET, POST | DeviceToken, Parent (GET), Specialist (GET) | DONE |
-| StarAward | Reading & Learning | Rahma | C7 | `/v1/children/{childId}/stars` | GET, POST | DeviceToken, Parent (GET) | DONE |
+| StarAward | Reading & Learning | Rahma | C7 | `/v1/children/{childId}/stars` | GET | DeviceToken, Parent | DONE |
 | Streak | Reading & Learning | Rahma | C12 | `/v1/children/{childId}/streak` | GET | DeviceToken, Parent, Specialist | DONE |
 | AchievementCertificate | Reading & Learning | Rahma | P14 | `/v1/children/{childId}/certificates` | GET | DeviceToken, Parent | DONE |
 | AuditLog | Platform & Governance | Rahma | A1, A4, S6, A9 | `/v1/admin/audit-logs` | GET | Admin | DONE |
 | FlaggedItem | Platform & Governance | Rahma | A3, P6, P7 | `/v1/admin/flagged-items`, `/v1/admin/flagged-items/{flaggedItemId}` | GET, PATCH | Admin | DONE |
 | FeatureFlag | Platform & Governance | Rahma | A5 | `/v1/admin/feature-flags`, `/v1/admin/feature-flags/{flagKey}` | GET, PATCH | Admin | DONE |
 | GamePack | Platform & Governance | Rahma | A5 | `/v1/admin/game-packs`, `/v1/admin/game-packs/{packId}` | GET, PATCH | Admin | DONE |
-| ModelVersion | Platform & Governance | Rahma | A6 | `/v1/admin/models`, `/v1/admin/models/{modelId}/activate` | GET, POST | Admin | DONE |
+| ModelVersion | Platform & Governance | Rahma | A6 | `/v1/admin/models`, `/v1/admin/models/{modelId}/activate`, `/v1/admin/models/{modelId}/rollback` | GET, POST | Admin | DONE |
 | EvaluationReport | Platform & Governance | Rahma | A7 | `/v1/admin/evaluation-reports` | GET, POST | Admin | DONE |
 | ErrorTypeMetric | Platform & Governance | Rahma | A7 | (embedded in `EvaluationReport`) | — | Admin | DONE |
 | DecisionEngine | Platform & Governance | Rahma | C1, C2, C10 |  |  |  | N/A (Internal service) |

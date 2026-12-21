@@ -1,0 +1,2 @@
+type: string
+enum: [InProgress, Paused, Completed, Partial]

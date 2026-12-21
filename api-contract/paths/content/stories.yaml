@@ -36,12 +36,11 @@ get:
 
 post:
   tags: [Stories]
-  summary: Create a story
-  description: Creates a new story (parent-requested AI story or admin-curated ready story).
+  summary: Create a ready story
+  description: Creates a new admin-curated ready story. Parents create stories by uploading materials via POST /v1/material-uploads.
   operationId: createStory
-  x-uc: P6
+  x-uc: A3
   security:
-    - parentJwt: []
     - adminJwt: []
   requestBody:
     required: true

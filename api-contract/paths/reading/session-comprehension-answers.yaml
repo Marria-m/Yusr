@@ -7,9 +7,9 @@ parameters:
 get:
   tags: [Sessions]
   summary: List comprehension answers for a session
-  description: Returns all comprehension question answers recorded during a reading session.
+  description: Returns comprehension answer records for a reading session without exposing pass/fail scores to the child.
   operationId: listComprehensionAnswers
-  x-uc: C8
+  x-uc: C2, C8
   security:
     - deviceToken: []
     - parentJwt: []
@@ -32,22 +32,22 @@ get:
 
 post:
   tags: [Sessions]
-  summary: Submit a comprehension answer
-  description: Records the child's answer to a story comprehension question.
+  summary: Submit a voice comprehension answer
+  description: Uploads the child's voice answer for a comprehension question. The server transcribes it, scores meaning internally, deletes the audio, and returns without transcript or pass/fail score.
   operationId: submitComprehensionAnswer
-  x-uc: C8
+  x-uc: C2, C8
   security:
     - deviceToken: []
   requestBody:
     required: true
     content:
-      application/json:
+      multipart/form-data:
         schema:
           type: object
-          required: [questionId, selectedOptionIndex]
+          required: [questionId, audio]
           properties:
-            questionId:          { type: string, format: uuid }
-            selectedOptionIndex: { type: integer, minimum: 0 }
+            questionId: { type: string, format: uuid }
+            audio:      { type: string, format: binary }
   responses:
     "201":
       description: Comprehension answer recorded

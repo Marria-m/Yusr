@@ -1,2 +1,2 @@
 type: string
-enum: [StoryPage, StoryComplete, Game, StreakBonus]
+enum: [PageDone, RetriedTrickyWord, SessionDone]
