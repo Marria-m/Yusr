@@ -1,0 +1,56 @@
+get:
+  tags: [Admin]
+  summary: List AI/speech model versions
+  description: Returns registered model versions and their deployment status.
+  operationId: listModelVersions
+  x-uc: A6
+  security:
+    - adminJwt: []
+  parameters:
+    - { $ref: ../../common/parameters.yaml#/Page }
+    - { $ref: ../../common/parameters.yaml#/Limit }
+  responses:
+    "200":
+      description: Paginated list of model versions
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items, meta]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/admin/ModelVersion.yaml }
+              meta: { $ref: ../../common/PageMeta.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+
+post:
+  tags: [Admin]
+  summary: Register a new model version
+  description: Registers a new AI or speech recognition model version in staging.
+  operationId: registerModelVersion
+  x-uc: A6
+  security:
+    - adminJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [modelName, versionTag]
+          properties:
+            modelName:  { type: string }
+            versionTag: { type: string }
+            notes:      { type: string }
+  responses:
+    "201":
+      description: Model version registered
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/admin/ModelVersion.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }

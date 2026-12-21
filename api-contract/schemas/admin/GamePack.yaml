@@ -1,0 +1,12 @@
+type: object
+required: [id, name, slug, enabled, gameIds, updatedAt]
+properties:
+  id:          { type: string, format: uuid }
+  name:        { type: string }
+  slug:        { type: string }
+  description: { type: string }
+  enabled:     { type: boolean }
+  gameIds:
+    type: array
+    items: { type: string, format: uuid }
+  updatedAt:   { type: string, format: date-time }

@@ -1,0 +1,9 @@
+type: object
+required: [id, sessionId, questionId, selectedOptionIndex, isCorrect, answeredAt]
+properties:
+  id:                  { type: string, format: uuid }
+  sessionId:           { type: string, format: uuid }
+  questionId:          { type: string, format: uuid }
+  selectedOptionIndex: { type: integer, minimum: 0 }
+  isCorrect:           { type: boolean }
+  answeredAt:          { type: string, format: date-time }

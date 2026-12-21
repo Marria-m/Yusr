@@ -1,0 +1,65 @@
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+
+get:
+  tags: [Sessions]
+  summary: List child mood check-ins
+  description: Returns mood check-ins recorded by the child. Specialist access requires an active consent link.
+  operationId: listMoodCheckIns
+  x-uc: C11, P8
+  security:
+    - deviceToken: []
+    - parentJwt: []
+    - specialistJwt: []
+  parameters:
+    - { $ref: ../../common/parameters.yaml#/Page }
+    - { $ref: ../../common/parameters.yaml#/Limit }
+  responses:
+    "200":
+      description: Paginated list of mood check-ins
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items, meta]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/reading/MoodCheckIn.yaml }
+              meta: { $ref: ../../common/PageMeta.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+
+post:
+  tags: [Sessions]
+  summary: Record a child mood check-in
+  description: Records how the child is feeling before or after reading.
+  operationId: createMoodCheckIn
+  x-uc: C11
+  security:
+    - deviceToken: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [mood]
+          properties:
+            sessionId: { type: string, format: uuid }
+            mood:      { $ref: ../../schemas/reading/MoodType.yaml }
+            note:      { type: string }
+  responses:
+    "201":
+      description: Mood check-in recorded
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/reading/MoodCheckIn.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

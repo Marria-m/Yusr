@@ -1,0 +1,35 @@
+parameters:
+  - name: sessionId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+  - name: attemptId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+
+get:
+  tags: [Sessions]
+  summary: List word-level results for a page attempt
+  description: Returns per-word speech recognition results for a specific page attempt.
+  operationId: listAttemptWordResults
+  x-uc: C2
+  security:
+    - deviceToken: []
+    - parentJwt: []
+    - specialistJwt: []
+  responses:
+    "200":
+      description: List of word results
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/reading/WordResult.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

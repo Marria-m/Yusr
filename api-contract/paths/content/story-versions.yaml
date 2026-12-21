@@ -1,0 +1,64 @@
+parameters:
+  - name: storyId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+
+get:
+  tags: [Stories]
+  summary: List story versions
+  description: Returns all versions of a story in descending version order.
+  operationId: listStoryVersions
+  x-uc: P7, A3
+  security:
+    - parentJwt: []
+    - adminJwt: []
+  parameters:
+    - { $ref: ../../common/parameters.yaml#/Page }
+    - { $ref: ../../common/parameters.yaml#/Limit }
+  responses:
+    "200":
+      description: Paginated list of story versions
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items, meta]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/content/StoryVersion.yaml }
+              meta: { $ref: ../../common/PageMeta.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+
+post:
+  tags: [Stories]
+  summary: Create a new story version
+  description: Creates a new edited or moderated version of a story.
+  operationId: createStoryVersion
+  x-uc: P7, A3
+  security:
+    - parentJwt: []
+    - adminJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [text]
+          properties:
+            text:   { type: string }
+            status: { $ref: ../../schemas/content/StoryStatus.yaml }
+  responses:
+    "201":
+      description: Story version created
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/content/StoryVersion.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

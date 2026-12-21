@@ -1,0 +1,35 @@
+parameters:
+  - name: storyId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+  - name: versionId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+
+get:
+  tags: [Stories]
+  summary: List pages of a story version
+  description: Returns ordered pages (with text, optional narration audio, and illustration) for a story version.
+  operationId: listStoryPages
+  x-uc: C2, C5
+  security:
+    - deviceToken: []
+    - parentJwt: []
+    - adminJwt: []
+  responses:
+    "200":
+      description: Ordered list of story pages
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/content/Page.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

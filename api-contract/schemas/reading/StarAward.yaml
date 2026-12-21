@@ -1,0 +1,9 @@
+type: object
+required: [id, childId, source, stars, awardedAt]
+properties:
+  id:        { type: string, format: uuid }
+  childId:   { type: string, format: uuid }
+  source:    { $ref: ./StarSource.yaml }
+  stars:     { type: integer, minimum: 1 }
+  reason:    { type: string }
+  awardedAt: { type: string, format: date-time }

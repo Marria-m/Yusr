@@ -1,0 +1,9 @@
+type: object
+required: [id, childId, storyId, storyVersionId, downloadedAt]
+properties:
+  id:             { type: string, format: uuid }
+  childId:        { type: string, format: uuid }
+  storyId:        { type: string, format: uuid }
+  storyVersionId: { type: string, format: uuid }
+  downloadedAt:   { type: string, format: date-time }
+  expiresAt:      { type: string, format: date-time, nullable: true }

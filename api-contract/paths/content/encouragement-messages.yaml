@@ -1,0 +1,26 @@
+get:
+  tags: [Stories]
+  summary: List encouragement messages
+  description: Returns child-friendly encouragement messages, optionally filtered by trigger event.
+  operationId: listEncouragementMessages
+  x-uc: C7, C11
+  security:
+    - deviceToken: []
+    - parentJwt: []
+    - adminJwt: []
+  parameters:
+    - { name: trigger, in: query, required: false, schema: { $ref: ../../schemas/content/EncouragementTrigger.yaml } }
+  responses:
+    "200":
+      description: List of encouragement messages
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/content/EncouragementMessage.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }

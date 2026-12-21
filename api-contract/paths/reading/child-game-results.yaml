@@ -1,0 +1,70 @@
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+
+get:
+  tags: [Games]
+  summary: List child game results
+  description: Returns game results for a child ordered by playedAt descending. Specialist access requires an active consent link.
+  operationId: listChildGameResults
+  x-uc: C10
+  security:
+    - deviceToken: []
+    - parentJwt: []
+    - specialistJwt: []
+  parameters:
+    - { $ref: ../../common/parameters.yaml#/Page }
+    - { $ref: ../../common/parameters.yaml#/Limit }
+  responses:
+    "200":
+      description: Paginated list of game results
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items, meta]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/reading/GameResult.yaml }
+              meta: { $ref: ../../common/PageMeta.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+
+post:
+  tags: [Games, Sync]
+  summary: Submit or sync a game result
+  description: Records a completed game result, supporting offline sync via clientId idempotency.
+  operationId: submitGameResult
+  x-uc: C10
+  security:
+    - deviceToken: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [gameId, score, maxScore, durationSeconds, playedAt]
+          properties:
+            clientId:        { type: string, format: uuid }
+            gameId:          { type: string, format: uuid }
+            sessionId:       { type: string, format: uuid }
+            score:           { type: integer, minimum: 0 }
+            maxScore:        { type: integer, minimum: 1 }
+            durationSeconds: { type: integer, minimum: 0 }
+            playedAt:        { type: string, format: date-time }
+  responses:
+    "201":
+      description: Game result recorded
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/reading/GameResult.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }

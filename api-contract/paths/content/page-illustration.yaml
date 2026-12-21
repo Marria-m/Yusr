@@ -1,0 +1,60 @@
+parameters:
+  - name: storyId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+  - name: versionId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+  - name: pageId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+
+get:
+  tags: [Stories]
+  summary: Get page illustration
+  description: Returns the illustration for a specific story page.
+  operationId: getPageIllustration
+  x-uc: C5
+  security:
+    - deviceToken: []
+    - parentJwt: []
+  responses:
+    "200":
+      description: Page illustration
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/content/Illustration.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+
+post:
+  tags: [Stories]
+  summary: Generate or regenerate page illustration
+  description: Triggers illustration generation for a story page.
+  operationId: regeneratePageIllustration
+  x-uc: C5
+  security:
+    - parentJwt: []
+    - adminJwt: []
+  requestBody:
+    required: false
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            promptOverride: { type: string }
+  responses:
+    "201":
+      description: Illustration generated
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/content/Illustration.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

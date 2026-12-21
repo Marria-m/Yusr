@@ -33,36 +33,36 @@ Fill this **before** writing endpoints. One row per class that needs an API. Rul
 | InitialAnalysis | Specialist Care | Person 1 | S7 | `/v1/children/{childId}/initial-analysis`, `/v1/children/{childId}/initial-analysis/summary` | GET, PUT | Specialist (Active consent), Parent (summary only) | DONE |
 | OutsideReport | Specialist Care | Person 1 | S7 | `/v1/children/{childId}/initial-analysis/outside-reports`, `/v1/children/{childId}/initial-analysis/outside-reports/{reportId}` | POST, DELETE | Specialist (Active consent) | DONE |
 | SpecialistNote | Specialist Care | Person 1 | S9, P8, P9, P11 | `/v1/children/{childId}/specialist-notes`, `/v1/children/{childId}/specialist-notes/{noteId}`, `/v1/children/{childId}/shared-notes` | GET, POST, PATCH, DELETE | Specialist (Active consent, own notes), Parent (`shared-notes` only) | DONE |
-| Story | Content | Person 2 | C8, P6, P7 |  |  |  | TODO |
-| StoryVersion | Content | Person 2 | A3, C9, P7 |  |  |  | TODO |
-| StoryReview | Content | Person 2 | P7, A3 |  |  |  | TODO |
-| MaterialUpload | Content | Person 2 | P6 |  |  |  | TODO |
-| Page | Content | Person 2 | C2, C5 |  |  |  | TODO |
-| Illustration | Content | Person 2 | C5 |  |  |  | TODO |
-| Topic | Content | Person 2 | C1, C8, C13 |  |  |  | TODO |
-| Question | Content | Person 2 | C8 |  |  |  | TODO |
-| DownloadedStory | Content | Person 2 | C9 |  |  |  | TODO |
-| EncouragementMessage | Content | Person 2 | C7, C11 |  |  |  | TODO |
-| ReadingSession | Reading & Learning | Person 2 | C2, C9, C11 |  |  |  | TODO |
-| PageProgress | Reading & Learning | Person 2 | C2 |  |  |  | TODO |
-| PageAttempt | Reading & Learning | Person 2 | C2 |  |  |  | TODO |
-| WordResult | Reading & Learning | Person 2 | C2 |  |  |  | TODO |
-| TrickyWord | Reading & Learning | Person 2 | C2, P8 |  |  |  | TODO |
-| ComprehensionAnswer | Reading & Learning | Person 2 | C8 |  |  |  | TODO |
-| AssessmentResult | Reading & Learning | Person 2 | C1 |  |  |  | TODO |
-| MoodCheckIn | Reading & Learning | Person 2 | C11, P8 |  |  |  | TODO |
-| Game | Reading & Learning | Person 2 | C10 |  |  |  | TODO |
-| GameResult | Reading & Learning | Person 2 | C10 |  |  |  | TODO |
-| StarAward | Reading & Learning | Person 2 | C7 |  |  |  | TODO |
-| Streak | Reading & Learning | Person 2 | C12 |  |  |  | TODO |
-| AchievementCertificate | Reading & Learning | Person 2 | P14 |  |  |  | TODO |
-| AuditLog | Platform & Governance | Person 2 | A1, A4, S6, A9 |  |  |  | TODO |
-| FlaggedItem | Platform & Governance | Person 2 | A3, P6, P7 |  |  |  | TODO |
-| FeatureFlag | Platform & Governance | Person 2 | A5 |  |  |  | TODO |
-| GamePack | Platform & Governance | Person 2 | A5 |  |  |  | TODO |
-| ModelVersion | Platform & Governance | Person 2 | A6 |  |  |  | TODO |
-| EvaluationReport | Platform & Governance | Person 2 | A7 |  |  |  | TODO |
-| ErrorTypeMetric | Platform & Governance | Person 2 | A7 |  |  |  | TODO |
-| DecisionEngine | Platform & Governance | Person 2 | C1, C2, C10 |  |  |  | TODO |
-| SpeechRecognizer | Platform & Governance | Person 2 | C2 |  |  |  | TODO |
-| SafetyFilter | Platform & Governance | Person 2 | C4, C7, C8, P6 |  |  |  | TODO |
+| Story | Content | Person 2 | C8, P6, P7 | `/v1/stories`, `/v1/stories/{storyId}` | GET, POST, PATCH, DELETE | DeviceToken (GET), Parent, Specialist (GET), Admin | DONE |
+| StoryVersion | Content | Person 2 | A3, C9, P7 | `/v1/stories/{storyId}/versions`, `/v1/stories/{storyId}/versions/{versionId}` | GET, POST | DeviceToken (GET by ID), Parent, Admin | DONE |
+| StoryReview | Content | Person 2 | P7, A3 | `/v1/stories/{storyId}/reviews` | GET, POST | Parent, Admin (GET) | DONE |
+| MaterialUpload | Content | Person 2 | P6 | `/v1/material-uploads`, `/v1/material-uploads/{uploadId}` | GET, POST, DELETE | Parent | DONE |
+| Page | Content | Person 2 | C2, C5 | `/v1/stories/{storyId}/versions/{versionId}/pages` | GET | DeviceToken, Parent, Admin | DONE |
+| Illustration | Content | Person 2 | C5 | `/v1/stories/{storyId}/versions/{versionId}/pages/{pageId}/illustration` | GET, POST | DeviceToken (GET), Parent, Admin (POST) | DONE |
+| Topic | Content | Person 2 | C1, C8, C13 | `/v1/topics` | GET, POST | DeviceToken (GET), Parent (GET), Specialist (GET), Admin | DONE |
+| Question | Content | Person 2 | C8 | `/v1/stories/{storyId}/questions` | GET | DeviceToken, Parent, Specialist | DONE |
+| DownloadedStory | Content | Person 2 | C9 | `/v1/children/{childId}/downloaded-stories`, `/v1/children/{childId}/downloaded-stories/{storyId}` | GET, POST, DELETE | DeviceToken, Parent (GET, DELETE) | DONE |
+| EncouragementMessage | Content | Person 2 | C7, C11 | `/v1/encouragement-messages` | GET | DeviceToken, Parent, Admin | DONE |
+| ReadingSession | Reading & Learning | Person 2 | C2, C9, C11 | `/v1/sessions`, `/v1/sessions/{sessionId}` | GET, POST, PATCH | DeviceToken, Parent (GET), Specialist (GET) | DONE |
+| PageProgress | Reading & Learning | Person 2 | C2 | `/v1/sessions/{sessionId}/page-progress` | GET, PUT | DeviceToken, Parent (GET), Specialist (GET) | DONE |
+| PageAttempt | Reading & Learning | Person 2 | C2 | `/v1/sessions/{sessionId}/page-attempts` | GET, POST | DeviceToken, Parent (GET), Specialist (GET) | DONE |
+| WordResult | Reading & Learning | Person 2 | C2 | `/v1/sessions/{sessionId}/page-attempts/{attemptId}/word-results` | GET | DeviceToken, Parent, Specialist | DONE |
+| TrickyWord | Reading & Learning | Person 2 | C2, P8 | `/v1/children/{childId}/tricky-words` | GET | DeviceToken, Parent, Specialist | DONE |
+| ComprehensionAnswer | Reading & Learning | Person 2 | C8 | `/v1/sessions/{sessionId}/comprehension-answers` | GET, POST | DeviceToken, Parent (GET), Specialist (GET) | DONE |
+| AssessmentResult | Reading & Learning | Person 2 | C1 | `/v1/children/{childId}/assessments` | GET, POST | DeviceToken, Parent (GET), Specialist (GET) | DONE |
+| MoodCheckIn | Reading & Learning | Person 2 | C11, P8 | `/v1/children/{childId}/mood-check-ins` | GET, POST | DeviceToken, Parent (GET), Specialist (GET) | DONE |
+| Game | Reading & Learning | Person 2 | C10 | `/v1/games` | GET | DeviceToken, Parent, Specialist, Admin | DONE |
+| GameResult | Reading & Learning | Person 2 | C10 | `/v1/children/{childId}/game-results` | GET, POST | DeviceToken, Parent (GET), Specialist (GET) | DONE |
+| StarAward | Reading & Learning | Person 2 | C7 | `/v1/children/{childId}/stars` | GET, POST | DeviceToken, Parent (GET) | DONE |
+| Streak | Reading & Learning | Person 2 | C12 | `/v1/children/{childId}/streak` | GET | DeviceToken, Parent, Specialist | DONE |
+| AchievementCertificate | Reading & Learning | Person 2 | P14 | `/v1/children/{childId}/certificates` | GET | DeviceToken, Parent | DONE |
+| AuditLog | Platform & Governance | Person 2 | A1, A4, S6, A9 | `/v1/admin/audit-logs` | GET | Admin | DONE |
+| FlaggedItem | Platform & Governance | Person 2 | A3, P6, P7 | `/v1/admin/flagged-items`, `/v1/admin/flagged-items/{flaggedItemId}` | GET, PATCH | Admin | DONE |
+| FeatureFlag | Platform & Governance | Person 2 | A5 | `/v1/admin/feature-flags`, `/v1/admin/feature-flags/{flagKey}` | GET, PATCH | Admin | DONE |
+| GamePack | Platform & Governance | Person 2 | A5 | `/v1/admin/game-packs`, `/v1/admin/game-packs/{packId}` | GET, PATCH | Admin | DONE |
+| ModelVersion | Platform & Governance | Person 2 | A6 | `/v1/admin/models`, `/v1/admin/models/{modelId}/activate` | GET, POST | Admin | DONE |
+| EvaluationReport | Platform & Governance | Person 2 | A7 | `/v1/admin/evaluation-reports` | GET, POST | Admin | DONE |
+| ErrorTypeMetric | Platform & Governance | Person 2 | A7 | (embedded in `EvaluationReport`) | — | Admin | DONE |
+| DecisionEngine | Platform & Governance | Person 2 | C1, C2, C10 |  |  |  | N/A (Internal service) |
+| SpeechRecognizer | Platform & Governance | Person 2 | C2 |  |  |  | N/A (Internal service) |
+| SafetyFilter | Platform & Governance | Person 2 | C4, C7, C8, P6 |  |  |  | N/A (Internal service) |

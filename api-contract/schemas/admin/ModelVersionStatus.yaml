@@ -1,0 +1,2 @@
+type: string
+enum: [Staging, Active, Deprecated, RolledBack]

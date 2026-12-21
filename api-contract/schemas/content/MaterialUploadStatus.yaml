@@ -1,0 +1,2 @@
+type: string
+enum: [Uploaded, Processing, Completed, Failed, Flagged]

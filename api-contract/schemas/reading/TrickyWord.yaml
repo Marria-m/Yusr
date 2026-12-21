@@ -1,0 +1,9 @@
+type: object
+required: [id, childId, word, occurrences, lastSeenAt, mastered]
+properties:
+  id:          { type: string, format: uuid }
+  childId:     { type: string, format: uuid }
+  word:        { type: string }
+  occurrences: { type: integer, minimum: 1 }
+  lastSeenAt:  { type: string, format: date-time }
+  mastered:    { type: boolean }

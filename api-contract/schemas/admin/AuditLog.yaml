@@ -1,0 +1,11 @@
+type: object
+required: [id, actorId, actorRole, action, targetType, createdAt]
+properties:
+  id:         { type: string, format: uuid }
+  actorId:    { type: string, format: uuid }
+  actorRole:  { type: string }
+  action:     { type: string }
+  targetType: { type: string }
+  targetId:   { type: string, format: uuid, nullable: true }
+  details:    { type: string }
+  createdAt:  { type: string, format: date-time }

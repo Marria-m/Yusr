@@ -1,0 +1,36 @@
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+
+get:
+  tags: [Sessions]
+  summary: List tricky words for a child
+  description: Returns words the child has struggled with across reading sessions. Specialist access requires an active consent link.
+  operationId: listChildTrickyWords
+  x-uc: C2, P8
+  security:
+    - deviceToken: []
+    - parentJwt: []
+    - specialistJwt: []
+  parameters:
+    - { name: mastered, in: query, required: false, schema: { type: boolean } }
+    - { $ref: ../../common/parameters.yaml#/Page }
+    - { $ref: ../../common/parameters.yaml#/Limit }
+  responses:
+    "200":
+      description: Paginated list of tricky words
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items, meta]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/reading/TrickyWord.yaml }
+              meta: { $ref: ../../common/PageMeta.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

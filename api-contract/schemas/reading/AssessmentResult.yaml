@@ -1,0 +1,9 @@
+type: object
+required: [id, childId, recommendedLevel, accuracyScore, completedAt]
+properties:
+  id:               { type: string, format: uuid }
+  childId:          { type: string, format: uuid }
+  recommendedLevel: { type: integer, minimum: 1 }
+  accuracyScore:    { type: number, format: float, minimum: 0, maximum: 1 }
+  wordsPerMinute:   { type: number, format: float, minimum: 0, nullable: true }
+  completedAt:      { type: string, format: date-time }

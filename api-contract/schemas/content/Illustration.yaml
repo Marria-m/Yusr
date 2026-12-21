@@ -1,0 +1,7 @@
+type: object
+required: [id, pageId, imageUrl]
+properties:
+  id:       { type: string, format: uuid }
+  pageId:   { type: string, format: uuid }
+  imageUrl: { type: string, format: uri }
+  altText:  { type: string }

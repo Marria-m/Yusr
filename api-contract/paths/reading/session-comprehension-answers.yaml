@@ -1,0 +1,61 @@
+parameters:
+  - name: sessionId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+
+get:
+  tags: [Sessions]
+  summary: List comprehension answers for a session
+  description: Returns all comprehension question answers recorded during a reading session.
+  operationId: listComprehensionAnswers
+  x-uc: C8
+  security:
+    - deviceToken: []
+    - parentJwt: []
+    - specialistJwt: []
+  responses:
+    "200":
+      description: List of comprehension answers
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/reading/ComprehensionAnswer.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+
+post:
+  tags: [Sessions]
+  summary: Submit a comprehension answer
+  description: Records the child's answer to a story comprehension question.
+  operationId: submitComprehensionAnswer
+  x-uc: C8
+  security:
+    - deviceToken: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [questionId, selectedOptionIndex]
+          properties:
+            questionId:          { type: string, format: uuid }
+            selectedOptionIndex: { type: integer, minimum: 0 }
+  responses:
+    "201":
+      description: Comprehension answer recorded
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/reading/ComprehensionAnswer.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }

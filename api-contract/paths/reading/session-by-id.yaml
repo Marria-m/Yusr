@@ -1,0 +1,54 @@
+parameters:
+  - name: sessionId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+
+get:
+  tags: [Sessions]
+  summary: Get reading session details
+  description: Returns a reading session and its current analysis status. Specialist access requires an active consent link.
+  operationId: getReadingSession
+  x-uc: C2, C11
+  security:
+    - deviceToken: []
+    - parentJwt: []
+    - specialistJwt: []
+  responses:
+    "200":
+      description: Reading session details
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/reading/ReadingSession.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+
+patch:
+  tags: [Sessions]
+  summary: Update reading session
+  description: Updates session end time or reduced-analysis flag.
+  operationId: updateReadingSession
+  x-uc: C2, C11
+  security:
+    - deviceToken: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            endedAt:         { type: string, format: date-time }
+            reducedAnalysis: { type: boolean }
+            totalPagesRead:  { type: integer, minimum: 0 }
+  responses:
+    "200":
+      description: Reading session updated
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/reading/ReadingSession.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

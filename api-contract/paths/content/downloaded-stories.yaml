@@ -1,0 +1,59 @@
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+
+get:
+  tags: [Sync]
+  summary: List downloaded stories for offline reading
+  description: Returns the list of stories synced for offline access on the child's device.
+  operationId: listDownloadedStories
+  x-uc: C9
+  security:
+    - deviceToken: []
+    - parentJwt: []
+  responses:
+    "200":
+      description: List of downloaded stories
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/content/DownloadedStory.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+
+post:
+  tags: [Sync]
+  summary: Record an offline story download
+  description: Registers a story version as downloaded on the child's device for offline reading.
+  operationId: recordDownloadedStory
+  x-uc: C9
+  security:
+    - deviceToken: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [storyId, storyVersionId]
+          properties:
+            storyId:        { type: string, format: uuid }
+            storyVersionId: { type: string, format: uuid }
+  responses:
+    "201":
+      description: Download recorded
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/content/DownloadedStory.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

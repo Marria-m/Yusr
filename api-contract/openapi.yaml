@@ -196,8 +196,82 @@ paths:
   /v1/children/{childId}/shared-notes:
     $ref: paths/specialist/child-shared-notes.yaml
   # --- Content (Person 2) ---
+  /v1/stories:
+    $ref: paths/content/stories.yaml
+  /v1/stories/{storyId}:
+    $ref: paths/content/story-by-id.yaml
+  /v1/stories/{storyId}/versions:
+    $ref: paths/content/story-versions.yaml
+  /v1/stories/{storyId}/versions/{versionId}:
+    $ref: paths/content/story-version-by-id.yaml
+  /v1/stories/{storyId}/versions/{versionId}/pages:
+    $ref: paths/content/story-pages.yaml
+  /v1/stories/{storyId}/versions/{versionId}/pages/{pageId}/illustration:
+    $ref: paths/content/page-illustration.yaml
   /v1/stories/{storyId}/reviews:
     $ref: paths/content/story-reviews.yaml
+  /v1/stories/{storyId}/questions:
+    $ref: paths/content/story-questions.yaml
+  /v1/material-uploads:
+    $ref: paths/content/material-uploads.yaml
+  /v1/material-uploads/{uploadId}:
+    $ref: paths/content/material-upload-by-id.yaml
+  /v1/topics:
+    $ref: paths/content/topics.yaml
+  /v1/children/{childId}/downloaded-stories:
+    $ref: paths/content/downloaded-stories.yaml
+  /v1/children/{childId}/downloaded-stories/{storyId}:
+    $ref: paths/content/downloaded-story-by-id.yaml
+  /v1/encouragement-messages:
+    $ref: paths/content/encouragement-messages.yaml
+  /v1/sessions:
+    $ref: paths/reading/sessions.yaml
+  /v1/sessions/{sessionId}:
+    $ref: paths/reading/session-by-id.yaml
+  /v1/sessions/{sessionId}/page-progress:
+    $ref: paths/reading/session-page-progress.yaml
+  /v1/sessions/{sessionId}/page-attempts:
+    $ref: paths/reading/session-page-attempts.yaml
+  /v1/sessions/{sessionId}/page-attempts/{attemptId}/word-results:
+    $ref: paths/reading/session-word-results.yaml
+  /v1/sessions/{sessionId}/comprehension-answers:
+    $ref: paths/reading/session-comprehension-answers.yaml
+  /v1/children/{childId}/tricky-words:
+    $ref: paths/reading/child-tricky-words.yaml
+  /v1/children/{childId}/assessments:
+    $ref: paths/reading/child-assessments.yaml
+  /v1/children/{childId}/mood-check-ins:
+    $ref: paths/reading/child-mood-check-ins.yaml
+  /v1/children/{childId}/game-results:
+    $ref: paths/reading/child-game-results.yaml
+  /v1/children/{childId}/stars:
+    $ref: paths/reading/child-stars.yaml
+  /v1/children/{childId}/streak:
+    $ref: paths/reading/child-streak.yaml
+  /v1/children/{childId}/certificates:
+    $ref: paths/reading/child-certificates.yaml
+  /v1/games:
+    $ref: paths/reading/games.yaml
+  /v1/admin/audit-logs:
+    $ref: paths/admin/audit-logs.yaml
+  /v1/admin/flagged-items:
+    $ref: paths/admin/flagged-items.yaml
+  /v1/admin/flagged-items/{flaggedItemId}:
+    $ref: paths/admin/flagged-item-by-id.yaml
+  /v1/admin/feature-flags:
+    $ref: paths/admin/feature-flags.yaml
+  /v1/admin/feature-flags/{flagKey}:
+    $ref: paths/admin/feature-flag-by-key.yaml
+  /v1/admin/game-packs:
+    $ref: paths/admin/game-packs.yaml
+  /v1/admin/game-packs/{packId}:
+    $ref: paths/admin/game-pack-by-id.yaml
+  /v1/admin/models:
+    $ref: paths/admin/models.yaml
+  /v1/admin/models/{modelId}/activate:
+    $ref: paths/admin/model-activate.yaml
+  /v1/admin/evaluation-reports:
+    $ref: paths/admin/evaluation-reports.yaml
 
 components:
   securitySchemes:

@@ -1,0 +1,29 @@
+get:
+  tags: [Admin]
+  summary: List audit logs
+  description: Returns a paginated list of platform audit log entries (Admin only).
+  operationId: listAuditLogs
+  x-uc: A1, A4, S6, A9
+  security:
+    - adminJwt: []
+  parameters:
+    - { name: actorId, in: query, required: false, schema: { type: string, format: uuid } }
+    - { name: action, in: query, required: false, schema: { type: string } }
+    - { name: targetType, in: query, required: false, schema: { type: string } }
+    - { $ref: ../../common/parameters.yaml#/Page }
+    - { $ref: ../../common/parameters.yaml#/Limit }
+  responses:
+    "200":
+      description: Paginated list of audit logs
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items, meta]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/admin/AuditLog.yaml }
+              meta: { $ref: ../../common/PageMeta.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }

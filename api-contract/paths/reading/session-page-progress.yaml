@@ -1,0 +1,62 @@
+parameters:
+  - name: sessionId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+
+get:
+  tags: [Sessions]
+  summary: List page progress for a session
+  description: Returns per-page progress records for a reading session.
+  operationId: listSessionPageProgress
+  x-uc: C2
+  security:
+    - deviceToken: []
+    - parentJwt: []
+    - specialistJwt: []
+  responses:
+    "200":
+      description: List of page progress records
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/reading/PageProgress.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+
+put:
+  tags: [Sessions]
+  summary: Update page progress in a session
+  description: Creates or updates progress for a specific page within a reading session.
+  operationId: upsertSessionPageProgress
+  x-uc: C2
+  security:
+    - deviceToken: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [pageId, pageNumber, status]
+          properties:
+            pageId:      { type: string, format: uuid }
+            pageNumber:  { type: integer, minimum: 1 }
+            status:      { $ref: ../../schemas/reading/PageProgressStatus.yaml }
+            completedAt: { type: string, format: date-time }
+  responses:
+    "200":
+      description: Page progress updated
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/reading/PageProgress.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

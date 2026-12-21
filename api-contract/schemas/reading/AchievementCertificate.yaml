@@ -1,0 +1,10 @@
+type: object
+required: [id, childId, title, milestoneType, issuedAt]
+properties:
+  id:             { type: string, format: uuid }
+  childId:        { type: string, format: uuid }
+  title:          { type: string }
+  description:    { type: string }
+  milestoneType:  { type: string }
+  issuedAt:       { type: string, format: date-time }
+  certificateUrl: { type: string, format: uri, nullable: true }
