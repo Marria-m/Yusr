@@ -1,0 +1,57 @@
+# Owner: Person 1 (Child Profile & Preferences). UC #P4. Maps to update / enable / disable.
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+  - name: reminderId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+patch:
+  tags: [Child]
+  summary: Update, enable, or disable a reading reminder
+  description: "Modifies reminder time, days of week, or isEnabled state (UC #P4)."
+  operationId: updateChildReadingReminder
+  x-uc: P4
+  security:
+    - parentJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            time:
+              type: string
+              pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+            daysOfWeek:
+              type: array
+              minItems: 1
+              items: { $ref: ../../schemas/child/DayOfWeek.yaml }
+            isEnabled: { type: boolean }
+  responses:
+    "200":
+      description: Updated reading reminder
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/child/ReadingReminder.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+delete:
+  tags: [Child]
+  summary: Delete a reading reminder
+  description: "Removes a scheduled reading reminder from the child's profile (UC #P4)."
+  operationId: deleteChildReadingReminder
+  x-uc: P4
+  security:
+    - parentJwt: []
+  responses:
+    "204":
+      description: Reading reminder deleted
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

@@ -1,0 +1,53 @@
+# Owner: Person 1 (Child Profile & Preferences). UC #P12, #C1, #C13.
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+get:
+  tags: [Child]
+  summary: View a child profile
+  description: "Returns the child profile for the linked parent or the child's own device token."
+  operationId: getChildProfile
+  x-uc: "P12, C1, C13"
+  security:
+    - parentJwt: []
+    - deviceToken: []
+  responses:
+    "200":
+      description: Child profile
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/child/ChildProfile.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+patch:
+  tags: [Child]
+  summary: Edit child alias, picture, or companion
+  description: "Updates alias, picture, or companion without affecting progress or rewards (UC #P12). Also callable by the child app during setup for companion choice (UC #C1)."
+  operationId: updateChildProfile
+  x-uc: "P12, C1"
+  security:
+    - parentJwt: []
+    - deviceToken: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            alias:     { type: string, minLength: 1, maxLength: 50 }
+            picture:   { type: string }
+            companion: { $ref: ../../schemas/child/Companion.yaml }
+  responses:
+    "200":
+      description: Updated child profile
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/child/ChildProfile.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

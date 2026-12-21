@@ -1,0 +1,3 @@
+# Export formats supported for child data export (PDF in UC #P12, CSV requested by team).
+type: string
+enum: [PDF, CSV]

@@ -107,6 +107,39 @@ paths:
     $ref: paths/accounts/admin-user-role.yaml
   /v1/admin/invitations:
     $ref: paths/accounts/admin-invitations.yaml
+  # --- Child Profile & Preferences (Person 1) ---
+  /v1/children:
+    $ref: paths/child/children.yaml
+  /v1/children/{childId}:
+    $ref: paths/child/child-by-id.yaml
+  /v1/children/{childId}/picture:
+    $ref: paths/child/child-picture.yaml
+  /v1/children/{childId}/topics:
+    $ref: paths/child/child-topics.yaml
+  /v1/children/{childId}/starting-level:
+    $ref: paths/child/child-starting-level.yaml
+  /v1/children/{childId}/data-corrections:
+    $ref: paths/child/child-data-corrections.yaml
+  /v1/children/{childId}/export:
+    $ref: paths/child/child-export.yaml
+  /v1/children/{childId}/deletion-request:
+    $ref: paths/child/child-deletion-request.yaml
+  /v1/children/{childId}/device-link:
+    $ref: paths/child/child-device-link.yaml
+  /v1/children/{childId}/device-link/regenerate:
+    $ref: paths/child/child-device-link-regenerate.yaml
+  /v1/children/{childId}/setup-answers:
+    $ref: paths/child/child-setup-answers.yaml
+  /v1/children/{childId}/reading-settings:
+    $ref: paths/child/child-reading-settings.yaml
+  /v1/children/{childId}/reading-settings/reset:
+    $ref: paths/child/child-reading-settings-reset.yaml
+  /v1/children/{childId}/screen-time-limit:
+    $ref: paths/child/child-screen-time-limit.yaml
+  /v1/children/{childId}/reading-reminders:
+    $ref: paths/child/child-reading-reminders.yaml
+  /v1/children/{childId}/reading-reminders/{reminderId}:
+    $ref: paths/child/child-reading-reminder-by-id.yaml
   # --- Content (Person 2) ---
   /v1/stories/{storyId}/reviews:
     $ref: paths/content/story-reviews.yaml

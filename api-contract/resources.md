@@ -19,12 +19,12 @@ Fill this **before** writing endpoints. One row per class that needs an API. Rul
 | DataRequest | Accounts & Access | Person 1 | P2, P12 | `/v1/parent/me/deletion-request`, `/v1/parent/data-requests` | GET, POST, DELETE | Parent | DONE |
 | Notification | Accounts & Access | Person 1 | P10, S2, S8, S11 | `/v1/notifications`, `/v1/notifications/{notificationId}/read` | GET, PATCH | Parent, Specialist, Admin | DONE |
 | ProblemReport | Accounts & Access | Person 1 | P13, S11 | `/v1/problem-reports` | GET, POST | Parent, Specialist | DONE |
-| ChildProfile | Child Profile & Preferences | Person 1 | C1, P3, P12 |  |  |  | TODO |
-| DeviceLink | Child Profile & Preferences | Person 1 | C1, P3, P12 |  |  |  | TODO |
-| SetupAnswer | Child Profile & Preferences | Person 1 | P3 |  |  |  | TODO |
-| ReadingSettings | Child Profile & Preferences | Person 1 | C6, C13, P4 |  |  |  | TODO |
-| ScreenTimeLimit | Child Profile & Preferences | Person 1 | P4 |  |  |  | TODO |
-| ReadingReminder | Child Profile & Preferences | Person 1 | P4 |  |  |  | TODO |
+| ChildProfile | Child Profile & Preferences | Person 1 | C1, C13, P3, P12 | `/v1/children`, `/v1/children/{childId}`, `/v1/children/{childId}/picture`, `/v1/children/{childId}/topics`, `/v1/children/{childId}/starting-level`, `/v1/children/{childId}/data-corrections`, `/v1/children/{childId}/export`, `/v1/children/{childId}/deletion-request` | GET, POST, PATCH, PUT | Parent, DeviceToken (get, patch companion, topics, starting-level) | DONE |
+| DeviceLink | Child Profile & Preferences | Person 1 | C1, P3, P12 | `/v1/device-links`, `/v1/children/{childId}/device-link`, `/v1/children/{childId}/device-link/regenerate` | GET, POST | Public (`/device-links`), Parent (view/regenerate) | DONE |
+| SetupAnswer | Child Profile & Preferences | Person 1 | P3 | `/v1/children/{childId}/setup-answers` | GET, PUT | Parent | DONE |
+| ReadingSettings | Child Profile & Preferences | Person 1 | C6, C13, P4 | `/v1/children/{childId}/reading-settings`, `/v1/children/{childId}/reading-settings/reset` | GET, PATCH, POST | Parent, DeviceToken | DONE |
+| ScreenTimeLimit | Child Profile & Preferences | Person 1 | P4 | `/v1/children/{childId}/screen-time-limit` | GET, PUT, DELETE | Parent (DeviceToken: GET only) | DONE |
+| ReadingReminder | Child Profile & Preferences | Person 1 | P4 | `/v1/children/{childId}/reading-reminders`, `/v1/children/{childId}/reading-reminders/{reminderId}` | GET, POST, PATCH, DELETE | Parent | DONE |
 | LicenceDocument | Specialist Care | Person 1 | S2, A2 |  |  |  | TODO |
 | ConsentLink | Specialist Care | Person 1 | P11, S8, S4 |  |  |  | TODO |
 | ReadingPlan | Specialist Care | Person 1 | S5 |  |  |  | TODO |

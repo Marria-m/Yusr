@@ -1,0 +1,36 @@
+# Owner: Person 1 (Child Profile & Preferences). UC #C1, #C13. Maps to ChildProfile.setFavouriteTopics.
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+put:
+  tags: [Child]
+  summary: Set the child's favourite topics
+  description: "Replaces the child's selected favourite topics used for story recommendations."
+  operationId: setChildFavouriteTopics
+  x-uc: "C1, C13"
+  security:
+    - parentJwt: []
+    - deviceToken: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [favouriteTopics]
+          properties:
+            favouriteTopics:
+              type: array
+              items: { type: string }
+  responses:
+    "200":
+      description: Favourite topics saved
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/child/ChildProfile.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

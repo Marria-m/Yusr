@@ -1,0 +1,61 @@
+# Owner: Person 1 (Child Profile & Preferences). UC #P2, #P3, #P5, #P12.
+get:
+  tags: [Child]
+  summary: List child profiles linked to the signed-in parent
+  description: "Returns all child profiles owned/shared by the authenticated parent (primary or second guardian)."
+  operationId: listChildren
+  x-uc: "P2, P3, P5, P12"
+  security:
+    - parentJwt: []
+  responses:
+    "200":
+      description: List of child profiles
+      content:
+        application/json:
+          schema:
+            type: array
+            items: { $ref: ../../schemas/child/ChildProfile.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+post:
+  tags: [Child]
+  summary: Create a child profile with setup answers
+  description: "Creates an isolated child profile (age 6–10), records initial setup answers, and generates the child's one-time device pairing PIN and QR code (UC #P3). Returns 409 when MAX_CHILD_PROFILES is reached."
+  operationId: createChild
+  x-uc: P3
+  security:
+    - parentJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [alias, age, companion, setupAnswers]
+          properties:
+            alias:     { type: string, minLength: 1, maxLength: 50, example: Salma }
+            age:       { type: integer, minimum: 6, maximum: 10 }
+            picture:   { type: string }
+            companion: { $ref: ../../schemas/child/Companion.yaml }
+            setupAnswers:
+              type: array
+              minItems: 1
+              items:
+                type: object
+                required: [questionId, answer]
+                properties:
+                  questionId: { type: string }
+                  answer:     { type: string }
+  responses:
+    "201":
+      description: Child profile created with pairing credentials
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [childProfile, deviceLink]
+            properties:
+              childProfile: { $ref: ../../schemas/child/ChildProfile.yaml }
+              deviceLink:   { $ref: ../../schemas/child/DeviceLinkCredentials.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }

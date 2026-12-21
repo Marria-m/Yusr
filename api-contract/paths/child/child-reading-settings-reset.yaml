@@ -1,0 +1,24 @@
+# Owner: Person 1 (Child Profile & Preferences). UC #P4, #C13. Maps to ReadingSettings.resetToDefaults().
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+post:
+  tags: [Child]
+  summary: Reset a child's reading settings to defaults
+  description: "Restores all visual reading preferences to their system default values."
+  operationId: resetChildReadingSettings
+  x-uc: "P4, C13"
+  security:
+    - parentJwt: []
+    - deviceToken: []
+  responses:
+    "200":
+      description: Reading settings reset to defaults
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/child/ReadingSettings.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

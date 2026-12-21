@@ -1,0 +1,23 @@
+# Owner: Person 1 (Child Profile & Preferences). UC #P3, #P12.
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+get:
+  tags: [Child]
+  summary: View a child's device link status and QR token
+  description: "Returns the child's current DeviceLink metadata (linked state, lockout, QR token). For security, the plaintext PIN is only returned once on creation or regeneration."
+  operationId: getChildDeviceLink
+  x-uc: "P3, P12"
+  security:
+    - parentJwt: []
+  responses:
+    "200":
+      description: Device link status
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/child/DeviceLink.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

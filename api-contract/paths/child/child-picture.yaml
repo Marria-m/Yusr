@@ -1,0 +1,36 @@
+# Owner: Person 1 (Child Profile & Preferences). UC #P12.
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+put:
+  tags: [Child]
+  summary: Upload a child profile picture
+  description: "Uploads an image file (JPG, JPEG, PNG) as the child's profile picture."
+  operationId: uploadChildPicture
+  x-uc: P12
+  security:
+    - parentJwt: []
+  requestBody:
+    required: true
+    content:
+      multipart/form-data:
+        schema:
+          type: object
+          required: [file]
+          properties:
+            file:
+              type: string
+              format: binary
+              description: Image file (JPG, JPEG, PNG).
+  responses:
+    "200":
+      description: Picture updated
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/child/ChildProfile.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

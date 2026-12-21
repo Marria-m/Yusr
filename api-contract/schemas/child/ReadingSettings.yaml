@@ -1,0 +1,57 @@
+# Per-child visual reading preferences (UC #C6, #C13, #P4). All reading text uses the Maqroo font.
+type: object
+required:
+  - id
+  - fontSize
+  - letterSpacing
+  - wordSpacing
+  - lineSpacing
+  - lineWidth
+  - syllableColorsEnabled
+  - highlightColor
+  - focusModeEnabled
+properties:
+  id:            { type: string, format: uuid }
+  fontSize:
+    type: integer
+    minimum: 14  #hbdahom bsraha msh 3arfa eh el min wel max el tabee3y
+    maximum: 48
+    example: 24
+    description: Text size in logical pixels within the allowed settings range.
+  letterSpacing:
+    type: number
+    format: float
+    minimum: 0
+    maximum: 10
+    example: 1.5
+  wordSpacing:
+    type: number
+    format: float
+    minimum: 0
+    maximum: 20
+    example: 4.0
+  lineSpacing:
+    type: number
+    format: float
+    minimum: 1.0
+    maximum: 3.0
+    example: 1.8
+  lineWidth:
+    type: number
+    format: float
+    minimum: 40
+    maximum: 100
+    example: 80
+    description: Percentage of available reading width (40–100%).
+  syllableColorsEnabled:
+    type: boolean
+    default: true
+    description: Show syllables in alternating colors (at least 3:1 contrast against background).
+  highlightColor:
+    type: string
+    pattern: "^#[0-9A-Fa-f]{6}$"
+    example: "#FFE066"
+    description: Hex color code chosen by child or parent for word/line highlighting.
+  focusModeEnabled:
+    type: boolean
+    default: false

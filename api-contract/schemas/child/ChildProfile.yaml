@@ -6,7 +6,7 @@ properties:
   age:           { type: integer, minimum: 6, maximum: 10 }
   picture:       { type: string }
   companion:     { $ref: ./Companion.yaml }
-  startingLevel: { type: integer }
+  startingLevel: { $ref: ./ReadingLevel.yaml }
   isLevelProvisional: { type: boolean }
   favouriteTopics:
     type: array

@@ -1,0 +1,6 @@
+# Shared reading level type used by ChildProfile, ReadingPlan, and InitialAnalysis.
+# Keeps integer compatibility with the existing ChildProfile schema.
+type: integer
+minimum: 1
+description: Numeric reading level assigned by initial assessment or specialist.
+example: 2
