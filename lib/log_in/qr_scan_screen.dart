@@ -123,7 +123,6 @@ class QrScanScreen extends StatelessWidget {
           // Terms text & Footer
           const TermsFooterText(),
           const SizedBox(height: 15),
-          const YusrLogoFooter(),
           const SizedBox(height: 20),
         ],
       ),

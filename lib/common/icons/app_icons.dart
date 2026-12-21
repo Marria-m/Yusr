@@ -49,6 +49,11 @@ class IconTopLockPainter extends CustomPainter {
 class IconChildPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
+    final dx = (size.width - 24) / 2;
+    final dy = (size.height - 21) / 2;
+    canvas.save();
+    canvas.translate(dx, dy);
+
     final paint = Paint()
       ..color = AppColors.primaryNavy
       ..style = PaintingStyle.stroke
@@ -74,6 +79,7 @@ class IconChildPainter extends CustomPainter {
 
     canvas.drawPath(headPath, paint);
     canvas.drawPath(bodyPath, paint);
+    canvas.restore();
   }
 
   @override
@@ -209,29 +215,6 @@ class IconArrowWhitePainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// [IconArrowGoldPainter] paints a gold directional arrow icon (19x19, #BD8700).
-class IconArrowGoldPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = AppColors.goldArrow
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.425
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    final path = Path()
-      ..moveTo(11.875, 4.75)
-      ..lineTo(7.125, 9.5)
-      ..lineTo(11.875, 14.25);
-
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
 /// [IconQrCodePainter] paints the QR code icon for camera scanning options.
 class IconQrCodePainter extends CustomPainter {
   @override
@@ -282,3 +265,160 @@ class IconPinCodePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
+
+/// [IconYusrLogoPainter] paints the Yusr (يُسر) logo emblem with open book, leaves, arc, and calligraphy.
+class IconYusrLogoPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double w = size.width;
+    final double h = size.height;
+
+    // 1. Top Golden Arc Ring
+    final arcPaint = Paint()
+      ..color = const Color(0xFFC58F00)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.round;
+
+    final arcPath = Path()
+      ..addArc(
+        Rect.fromLTWH(w * 0.18, h * 0.08, w * 0.64, h * 0.62),
+        3.14159 * 1.16,
+        3.14159 * 0.68,
+      );
+    canvas.drawPath(arcPath, arcPaint);
+
+    // 2. Open Book Pages (Bottom)
+    final navyPaint = Paint()..color = const Color(0xFF123665);
+    final bluePaint = Paint()..color = const Color(0xFF348ED5);
+    final goldPaint = Paint()..color = const Color(0xFFC58F00);
+    final lavenderPaint = Paint()..color = const Color(0xFFB68CF8);
+
+    // Spine base
+    final spinePath = Path()
+      ..moveTo(w * 0.5, h * 0.72)
+      ..quadraticBezierTo(w * 0.5, h * 0.95, w * 0.5, h * 0.95)
+      ..close();
+    canvas.drawPath(spinePath, navyPaint);
+
+    // Left Page 1 (Navy Bottom Outer)
+    final leftNavy = Path()
+      ..moveTo(w * 0.5, h * 0.88)
+      ..quadraticBezierTo(w * 0.30, h * 0.70, w * 0.12, h * 0.78)
+      ..quadraticBezierTo(w * 0.30, h * 0.85, w * 0.5, h * 0.96)
+      ..close();
+    canvas.drawPath(leftNavy, navyPaint);
+
+    // Left Page 2 (Lavender Middle)
+    final leftLavender = Path()
+      ..moveTo(w * 0.5, h * 0.82)
+      ..quadraticBezierTo(w * 0.32, h * 0.62, w * 0.16, h * 0.72)
+      ..quadraticBezierTo(w * 0.32, h * 0.78, w * 0.5, h * 0.89)
+      ..close();
+    canvas.drawPath(leftLavender, lavenderPaint);
+
+    // Left Page 3 (Blue Top Inner)
+    final leftBlue = Path()
+      ..moveTo(w * 0.5, h * 0.76)
+      ..quadraticBezierTo(w * 0.34, h * 0.56, w * 0.20, h * 0.65)
+      ..quadraticBezierTo(w * 0.34, h * 0.70, w * 0.5, h * 0.82)
+      ..close();
+    canvas.drawPath(leftBlue, bluePaint);
+
+    // Right Page 1 (Navy Bottom Outer)
+    final rightNavy = Path()
+      ..moveTo(w * 0.5, h * 0.88)
+      ..quadraticBezierTo(w * 0.70, h * 0.70, w * 0.88, h * 0.78)
+      ..quadraticBezierTo(w * 0.70, h * 0.85, w * 0.5, h * 0.96)
+      ..close();
+    canvas.drawPath(rightNavy, navyPaint);
+
+    // Right Page 2 (Lavender Middle)
+    final rightLavender = Path()
+      ..moveTo(w * 0.5, h * 0.82)
+      ..quadraticBezierTo(w * 0.68, h * 0.62, w * 0.84, h * 0.72)
+      ..quadraticBezierTo(w * 0.68, h * 0.78, w * 0.5, h * 0.89)
+      ..close();
+    canvas.drawPath(rightLavender, lavenderPaint);
+
+    // Right Page 3 (Gold Top Inner)
+    final rightGold = Path()
+      ..moveTo(w * 0.5, h * 0.76)
+      ..quadraticBezierTo(w * 0.66, h * 0.56, w * 0.80, h * 0.65)
+      ..quadraticBezierTo(w * 0.66, h * 0.70, w * 0.5, h * 0.82)
+      ..close();
+    canvas.drawPath(rightGold, goldPaint);
+
+    // 4. Center Arabic Calligraphy "يُسر"
+    final textPainter = TextPainter(
+      text: const TextSpan(
+        text: 'يُسْر',
+        style: TextStyle(
+          color: Color(0xFF123665),
+          fontSize: 12,
+          fontWeight: FontWeight.w900,
+          fontFamily: AppTextStyles.fontFamily,
+          height: 1.0,
+        ),
+      ),
+      textDirection: TextDirection.rtl,
+    );
+    textPainter.layout();
+    textPainter.paint(
+      canvas,
+      Offset((w - textPainter.width) / 2, h * 0.26),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// [IconArrowNavyPainter] paints a navy directional arrow icon (19x19, #123665).
+class IconArrowNavyPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = AppColors.primaryNavy
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.425
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final path = Path()
+      ..moveTo(11.875, 4.75)
+      ..lineTo(7.125, 9.5)
+      ..lineTo(11.875, 14.25);
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// [IconUserPainter] paints a user profile icon (19x19, blue #348ED5).
+class IconUserPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = AppColors.primaryBlue
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.425
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    canvas.drawCircle(const Offset(9.5, 6.5), 3, paint);
+
+    final path = Path()
+      ..moveTo(4.5, 15.5)
+      ..cubicTo(4.5, 12.5, 6.75, 11, 9.5, 11)
+      ..cubicTo(12.25, 11, 14.5, 12.5, 14.5, 15.5);
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+

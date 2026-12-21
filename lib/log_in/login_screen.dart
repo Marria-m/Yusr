@@ -4,6 +4,7 @@ import '../common/icons/app_icons.dart';
 import '../common/common_components.dart';
 import 'child_login_screen.dart';
 import 'blank_dashboard_screen.dart';
+import 'signup_role_screen.dart';
 
 /// [LoginScreen] is the primary authentication screen allowing users (Specialists or Parents)
 /// to log in with email and password (Specialist: 1111, Parent: 2222) or navigate to child login.
@@ -25,20 +26,27 @@ class _LoginScreenState extends State<LoginScreen> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) => const BlankDashboardScreen(userRole: 'specialist'),
+          builder: (context) => const BlankDashboardScreen(userRole: 'parent'),
         ),
       );
     } else if (password == '2222') {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) => const BlankDashboardScreen(userRole: 'parent'),
+          builder: (context) => const BlankDashboardScreen(userRole: 'specialist'),
+        ),
+      );
+    } else if (password == '3333') {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const BlankDashboardScreen(userRole: 'admin'),
         ),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('كلمة المرور غير صحيحة. استخدم 1111 للأخصائي أو 2222 لولي الأمر'),
+          content: Text('كلمة المرور غير صحيحة. استخدم 1111 لولي الأمر، 2222 للأخصائي، أو 3333 للمسؤول'),
           backgroundColor: AppColors.primaryNavy,
         ),
       );
@@ -178,7 +186,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 obscureText: _obscurePassword,
                                 textAlign: TextAlign.right,
                                 decoration: const InputDecoration(
-                                  hintText: 'أدخل كلمة المرور (1111 أو 2222)',
+                                  hintText: 'أدخل كلمة المرور ',
                                   hintStyle: AppTextStyles.fieldPlaceholder,
                                   border: InputBorder.none,
                                   isDense: true,
@@ -249,7 +257,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     child: Row(
                       children: [
-                        CustomPaint(size: const Size(19, 19), painter: IconArrowGoldPainter()),
+                        CustomPaint(size: const Size(19, 19), painter: IconArrowNavyPainter()),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(
@@ -281,9 +289,17 @@ class _LoginScreenState extends State<LoginScreen> {
                 // Register Link
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: const [
-                    Text('أنشئ حسابًا جديدًا', style: AppTextStyles.linkText),
-                    Text('ليس لديك حساب؟ ', style: AppTextStyles.description),
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => const SignupRoleScreen()),
+                        );
+                      },
+                      child: const Text('أنشئ حسابًا جديدًا', style: AppTextStyles.linkText),
+                    ),
+                    const Text('ليس لديك حساب؟ ', style: AppTextStyles.description),
                   ],
                 ),
               ],

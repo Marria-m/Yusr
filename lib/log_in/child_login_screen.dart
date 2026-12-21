@@ -35,27 +35,29 @@ class ChildLoginScreen extends StatelessWidget {
                         onTap: () => Navigator.pop(context),
                       ),
                     ),
-                    Container(
-                      width: 62,
-                      height: 62,
-                      alignment: Alignment.center,
-                      decoration: ShapeDecoration(
-                        gradient: AppColors.goldBadgeGradient,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(21),
+                    Center(
+                      child: Container(
+                        width: 62,
+                        height: 62,
+                        alignment: Alignment.center,
+                        decoration: ShapeDecoration(
+                          gradient: AppColors.goldBadgeGradient,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(21),
+                          ),
+                          shadows: const [
+                            BoxShadow(
+                              color: Color(0x23C58F00),
+                              blurRadius: 24,
+                              offset: Offset(0, 10),
+                              spreadRadius: 0,
+                            )
+                          ],
                         ),
-                        shadows: const [
-                          BoxShadow(
-                            color: Color(0x23C58F00),
-                            blurRadius: 24,
-                            offset: Offset(0, 10),
-                            spreadRadius: 0,
-                          )
-                        ],
-                      ),
-                      child: CustomPaint(
-                        size: const Size(32, 32),
-                        painter: IconChildPainter(),
+                        child: CustomPaint(
+                          size: const Size(40, 40),
+                          painter: IconChildPainter(),
+                        ),
                       ),
                     ),
                   ],
@@ -97,7 +99,7 @@ class ChildLoginScreen extends StatelessWidget {
                           ),
                           child: Row(
                             children: [
-                              CustomPaint(size: const Size(19, 19), painter: IconArrowGoldPainter()),
+                              CustomPaint(size: const Size(19, 19), painter: IconArrowNavyPainter()),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Column(
@@ -151,7 +153,7 @@ class ChildLoginScreen extends StatelessWidget {
                           ),
                           child: Row(
                             children: [
-                              CustomPaint(size: const Size(19, 19), painter: IconArrowGoldPainter()),
+                              CustomPaint(size: const Size(19, 19), painter: IconArrowNavyPainter()),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Column(
@@ -216,7 +218,6 @@ class ChildLoginScreen extends StatelessWidget {
           // Terms text & Footer
           const TermsFooterText(),
           const SizedBox(height: 15),
-          const YusrLogoFooter(),
           const SizedBox(height: 20),
         ],
       ),

@@ -19,31 +19,17 @@ class _ParentPinScreenState extends State<ParentPinScreen> {
 
   void _handlePinSubmit() {
     final pin = _pinController.text.trim();
-    if (pin == '222222') {
+    if (pin == '111111') {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
           builder: (context) => const BlankDashboardScreen(userRole: 'child'),
         ),
       );
-    } else if (pin == '2222') {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const BlankDashboardScreen(userRole: 'parent'),
-        ),
-      );
-    } else if (pin == '1111') {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const BlankDashboardScreen(userRole: 'specialist'),
-        ),
-      );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('الرمز غير صحيح. استخدم 222222 للطفل، 2222 لولي الأمر، أو 1111 للأخصائي'),
+          content: Text('الرمز غير صحيح. استخدم 111111 لدخول الطفل'),
           backgroundColor: AppColors.primaryNavy,
         ),
       );
@@ -109,7 +95,7 @@ class _ParentPinScreenState extends State<ParentPinScreen> {
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 20),
                   child: Text(
-                    'أدخل رمز الطفل (222222) أو رمز ولي الأمر (2222).',
+                    'أدخل رمز الطفل المكون من 6 أرقام.',
                     textAlign: TextAlign.center,
                     style: AppTextStyles.description,
                   ),
@@ -122,7 +108,7 @@ class _ParentPinScreenState extends State<ParentPinScreen> {
                   child: Column(
                     children: [
                       const Text(
-                        'أدخل الرمز (طفل: 222222 | ولي أمر: 2222)',
+                        'أدخل الرمز',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: AppColors.primaryNavy,
@@ -236,7 +222,6 @@ class _ParentPinScreenState extends State<ParentPinScreen> {
           // Terms Text & Footer
           const TermsFooterText(),
           const SizedBox(height: 15),
-          const YusrLogoFooter(),
           const SizedBox(height: 20),
         ],
       ),

@@ -44,11 +44,13 @@ class BlankDashboardScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              userRole == 'specialist'
-                  ? 'تم تسجيل الدخول بنجاح (حساب أخصائي - كلمة المرور 1111)'
-                  : userRole == 'child'
-                      ? 'تم تسجيل الدخول بنجاح (حساب طفل - رمز 222222)'
-                      : 'تم تسجيل الدخول بنجاح (حساب ولي أمر - كلمة المرور 2222)',
+              userRole == 'parent'
+                  ? 'تم تسجيل الدخول بنجاح (حساب ولي أمر)'
+                  : userRole == 'specialist'
+                      ? 'تم تسجيل الدخول بنجاح (حساب أخصائي)'
+                      : userRole == 'admin'
+                          ? 'تم تسجيل الدخول بنجاح (حساب مسؤول)'
+                          : 'تم تسجيل الدخول بنجاح (حساب طفل)',
               textAlign: TextAlign.center,
               style: AppTextStyles.description,
             ),

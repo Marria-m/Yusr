@@ -175,7 +175,7 @@ class BackButtonSquare extends StatelessWidget {
         ),
         child: CustomPaint(
           size: const Size(19, 19),
-          painter: IconArrowGoldPainter(),
+          painter: IconArrowNavyPainter(),
         ),
       ),
     );
@@ -206,123 +206,60 @@ class YusrLogoFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 136,
       height: 43,
-      child: Stack(
-        clipBehavior: Clip.none,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Positioned(
-            left: 94.75,
-            top: -1.45,
-            child: Container(
-              transform: Matrix4.identity()..rotateZ(0.07),
-              width: 43,
-              height: 43,
-              decoration: ShapeDecoration(
-                color: AppColors.accentGold,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const SizedBox(height: 2),
+              Opacity(
+                opacity: 0.72,
+                child: const Text(
+                  'مساحة آمنة لنمو طفلك',
+                  style: TextStyle(
+                    color: AppColors.primaryNavy,
+                    fontSize: 9,
+                    fontFamily: AppTextStyles.fontFamily,
+                    fontWeight: FontWeight.w400,
+                    height: 1,
+                  ),
                 ),
-                shadows: const [
-                  BoxShadow(
-                    color: Color(0x330F2C5A),
-                    blurRadius: 24,
-                    offset: Offset(0, 8),
-                    spreadRadius: 0,
-                  )
-                ],
               ),
-              child: Stack(
-                children: [
-                  Positioned(
-                    left: 21.27,
-                    top: 11.59,
-                    child: Container(
-                      transform: Matrix4.identity()..rotateZ(-0.35),
-                      width: 7.77,
-                      height: 19.25,
-                      decoration: const ShapeDecoration(
-                        color: AppColors.primaryNavy,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.only(
-                            topLeft: Radius.circular(10),
-                            topRight: Radius.circular(10),
-                            bottomLeft: Radius.circular(10),
-                            bottomRight: Radius.circular(4),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    left: 14.03,
-                    top: 11.02,
-                    child: Container(
-                      transform: Matrix4.identity()..rotateZ(0.38),
-                      width: 7.77,
-                      height: 12.77,
-                      decoration: ShapeDecoration(
-                        color: AppColors.primaryBlue,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    left: 18.47,
-                    top: 32.53,
-                    child: Container(
-                      transform: Matrix4.identity()..rotateZ(-0.16),
-                      width: 15.88,
-                      height: 4.95,
-                      decoration: ShapeDecoration(
-                        color: AppColors.primaryBlue,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            ],
           ),
-          Positioned(
-            left: 0,
-            top: 1,
-            child: SizedBox(
-              width: 82,
-              height: 41,
-              child: Stack(
-                children: [
-                  const Positioned(
-                    left: 0,
-                    top: 0,
-                    child: Text(
-                      'يُسر',
-                      style: AppTextStyles.logoTitle,
-                    ),
+          const SizedBox(width: 12),
+          Container(
+            width: 43,
+            height: 43,
+            decoration: ShapeDecoration(
+              color: const Color(0xFFFFDC64),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+              shadows: const [
+                BoxShadow(
+                  color: Color(0x330F2C5A),
+                  blurRadius: 24,
+                  offset: Offset(0, 8),
+                  spreadRadius: 0,
+                )
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Center(
+                child: SizedBox(
+                  width: 36,
+                  height: 36,
+                  child: CustomPaint(
+                    painter: IconYusrLogoPainter(),
                   ),
-                  Positioned(
-                    left: 0,
-                    top: 32,
-                    child: Opacity(
-                      opacity: 0.72,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
-                          Text(
-                            'مساحة آمنة لنمو طفلك',
-                            style: AppTextStyles.logoSubtitle,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
