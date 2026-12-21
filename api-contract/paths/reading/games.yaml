@@ -1,0 +1,27 @@
+get:
+  tags: [Games]
+  summary: List learning games
+  description: Returns available learning games filtered by reading level or game type.
+  operationId: listGames
+  x-uc: C10
+  security:
+    - deviceToken: []
+    - parentJwt: []
+    - specialistJwt: []
+    - adminJwt: []
+  parameters:
+    - { name: gameType, in: query, required: false, schema: { $ref: ../../schemas/reading/GameType.yaml } }
+    - { name: level, in: query, required: false, schema: { type: integer, minimum: 1 } }
+  responses:
+    "200":
+      description: List of games
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/reading/Game.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }

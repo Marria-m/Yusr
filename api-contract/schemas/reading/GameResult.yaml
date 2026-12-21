@@ -1,0 +1,12 @@
+type: object
+required: [id, childId, gameId, score, maxScore, durationSeconds, playedAt]
+properties:
+  id:              { type: string, format: uuid }
+  clientId:        { type: string, format: uuid, nullable: true }
+  childId:         { type: string, format: uuid }
+  gameId:          { type: string, format: uuid }
+  sessionId:       { type: string, format: uuid, nullable: true }
+  score:           { type: integer, minimum: 0 }
+  maxScore:        { type: integer, minimum: 1 }
+  durationSeconds: { type: integer, minimum: 0 }
+  playedAt:        { type: string, format: date-time }

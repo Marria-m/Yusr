@@ -56,6 +56,34 @@ paths:
     $ref: paths/content/downloaded-story-by-id.yaml
   /v1/encouragement-messages:
     $ref: paths/content/encouragement-messages.yaml
+  /v1/sessions:
+    $ref: paths/reading/sessions.yaml
+  /v1/sessions/{sessionId}:
+    $ref: paths/reading/session-by-id.yaml
+  /v1/sessions/{sessionId}/page-progress:
+    $ref: paths/reading/session-page-progress.yaml
+  /v1/sessions/{sessionId}/page-attempts:
+    $ref: paths/reading/session-page-attempts.yaml
+  /v1/sessions/{sessionId}/page-attempts/{attemptId}/word-results:
+    $ref: paths/reading/session-word-results.yaml
+  /v1/sessions/{sessionId}/comprehension-answers:
+    $ref: paths/reading/session-comprehension-answers.yaml
+  /v1/children/{childId}/tricky-words:
+    $ref: paths/reading/child-tricky-words.yaml
+  /v1/children/{childId}/assessments:
+    $ref: paths/reading/child-assessments.yaml
+  /v1/children/{childId}/mood-check-ins:
+    $ref: paths/reading/child-mood-check-ins.yaml
+  /v1/children/{childId}/game-results:
+    $ref: paths/reading/child-game-results.yaml
+  /v1/children/{childId}/stars:
+    $ref: paths/reading/child-stars.yaml
+  /v1/children/{childId}/streak:
+    $ref: paths/reading/child-streak.yaml
+  /v1/children/{childId}/certificates:
+    $ref: paths/reading/child-certificates.yaml
+  /v1/games:
+    $ref: paths/reading/games.yaml
 
 components:
   securitySchemes:

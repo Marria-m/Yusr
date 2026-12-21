@@ -1,0 +1,11 @@
+type: object
+required: [id, title, slug, gameType, minLevel, maxLevel, isActive]
+properties:
+  id:          { type: string, format: uuid }
+  title:       { type: string }
+  slug:        { type: string }
+  gameType:    { $ref: ./GameType.yaml }
+  description: { type: string }
+  minLevel:    { type: integer, minimum: 1 }
+  maxLevel:    { type: integer, minimum: 1 }
+  isActive:    { type: boolean }

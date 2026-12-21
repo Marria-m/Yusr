@@ -1,0 +1,60 @@
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+
+get:
+  tags: [Sessions]
+  summary: List child initial reading assessments
+  description: Returns baseline reading assessment results for a child. Specialist access requires an active consent link.
+  operationId: listChildAssessments
+  x-uc: C1
+  security:
+    - deviceToken: []
+    - parentJwt: []
+    - specialistJwt: []
+  responses:
+    "200":
+      description: List of assessment results
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/reading/AssessmentResult.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+
+post:
+  tags: [Sessions]
+  summary: Submit initial reading assessment
+  description: Records a child's onboarding reading assessment and computes recommended level.
+  operationId: submitChildAssessment
+  x-uc: C1
+  security:
+    - deviceToken: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [accuracyScore]
+          properties:
+            accuracyScore:  { type: number, format: float, minimum: 0, maximum: 1 }
+            wordsPerMinute: { type: number, format: float, minimum: 0 }
+  responses:
+    "201":
+      description: Assessment recorded
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/reading/AssessmentResult.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

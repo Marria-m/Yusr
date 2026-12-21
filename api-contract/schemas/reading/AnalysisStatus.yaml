@@ -1,0 +1,3 @@
+# Note: see README section 7 (decision #6) for alignment with Analysed / NotAnalysed.
+type: string
+enum: [Pending, Done, Reduced]

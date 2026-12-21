@@ -43,19 +43,19 @@ Fill this **before** writing endpoints. One row per class that needs an API. Rul
 | Question | Content | Person 2 | C8 | `/v1/stories/{storyId}/questions` | GET | DeviceToken, Parent, Specialist | DONE |
 | DownloadedStory | Content | Person 2 | C9 | `/v1/children/{childId}/downloaded-stories`, `/v1/children/{childId}/downloaded-stories/{storyId}` | GET, POST, DELETE | DeviceToken, Parent (GET, DELETE) | DONE |
 | EncouragementMessage | Content | Person 2 | C7, C11 | `/v1/encouragement-messages` | GET | DeviceToken, Parent, Admin | DONE |
-| ReadingSession | Reading & Learning | Person 2 | C2, C9, C11 |  |  |  | TODO |
-| PageProgress | Reading & Learning | Person 2 | C2 |  |  |  | TODO |
-| PageAttempt | Reading & Learning | Person 2 | C2 |  |  |  | TODO |
-| WordResult | Reading & Learning | Person 2 | C2 |  |  |  | TODO |
-| TrickyWord | Reading & Learning | Person 2 | C2, P8 |  |  |  | TODO |
-| ComprehensionAnswer | Reading & Learning | Person 2 | C8 |  |  |  | TODO |
-| AssessmentResult | Reading & Learning | Person 2 | C1 |  |  |  | TODO |
-| MoodCheckIn | Reading & Learning | Person 2 | C11, P8 |  |  |  | TODO |
-| Game | Reading & Learning | Person 2 | C10 |  |  |  | TODO |
-| GameResult | Reading & Learning | Person 2 | C10 |  |  |  | TODO |
-| StarAward | Reading & Learning | Person 2 | C7 |  |  |  | TODO |
-| Streak | Reading & Learning | Person 2 | C12 |  |  |  | TODO |
-| AchievementCertificate | Reading & Learning | Person 2 | P14 |  |  |  | TODO |
+| ReadingSession | Reading & Learning | Person 2 | C2, C9, C11 | `/v1/sessions`, `/v1/sessions/{sessionId}` | GET, POST, PATCH | DeviceToken, Parent (GET), Specialist (GET) | DONE |
+| PageProgress | Reading & Learning | Person 2 | C2 | `/v1/sessions/{sessionId}/page-progress` | GET, PUT | DeviceToken, Parent (GET), Specialist (GET) | DONE |
+| PageAttempt | Reading & Learning | Person 2 | C2 | `/v1/sessions/{sessionId}/page-attempts` | GET, POST | DeviceToken, Parent (GET), Specialist (GET) | DONE |
+| WordResult | Reading & Learning | Person 2 | C2 | `/v1/sessions/{sessionId}/page-attempts/{attemptId}/word-results` | GET | DeviceToken, Parent, Specialist | DONE |
+| TrickyWord | Reading & Learning | Person 2 | C2, P8 | `/v1/children/{childId}/tricky-words` | GET | DeviceToken, Parent, Specialist | DONE |
+| ComprehensionAnswer | Reading & Learning | Person 2 | C8 | `/v1/sessions/{sessionId}/comprehension-answers` | GET, POST | DeviceToken, Parent (GET), Specialist (GET) | DONE |
+| AssessmentResult | Reading & Learning | Person 2 | C1 | `/v1/children/{childId}/assessments` | GET, POST | DeviceToken, Parent (GET), Specialist (GET) | DONE |
+| MoodCheckIn | Reading & Learning | Person 2 | C11, P8 | `/v1/children/{childId}/mood-check-ins` | GET, POST | DeviceToken, Parent (GET), Specialist (GET) | DONE |
+| Game | Reading & Learning | Person 2 | C10 | `/v1/games` | GET | DeviceToken, Parent, Specialist, Admin | DONE |
+| GameResult | Reading & Learning | Person 2 | C10 | `/v1/children/{childId}/game-results` | GET, POST | DeviceToken, Parent (GET), Specialist (GET) | DONE |
+| StarAward | Reading & Learning | Person 2 | C7 | `/v1/children/{childId}/stars` | GET, POST | DeviceToken, Parent (GET) | DONE |
+| Streak | Reading & Learning | Person 2 | C12 | `/v1/children/{childId}/streak` | GET | DeviceToken, Parent, Specialist | DONE |
+| AchievementCertificate | Reading & Learning | Person 2 | P14 | `/v1/children/{childId}/certificates` | GET | DeviceToken, Parent | DONE |
 | AuditLog | Platform & Governance | Person 2 | A1, A4, S6, A9 |  |  |  | TODO |
 | FlaggedItem | Platform & Governance | Person 2 | A3, P6, P7 |  |  |  | TODO |
 | FeatureFlag | Platform & Governance | Person 2 | A5 |  |  |  | TODO |
