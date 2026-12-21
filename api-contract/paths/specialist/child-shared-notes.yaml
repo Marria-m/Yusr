@@ -1,0 +1,33 @@
+# Owner: Person 1 (Specialist Care). UC #P8, #P9, #P11. Parent-safe view of Shared notes only.
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+get:
+  tags: [Parent]
+  summary: List shared specialist notes for a child
+  description: "Returns ONLY notes with visibility = Shared (never Private notes). Previously shared notes remain visible to the parent even after a consent link is withdrawn (UC #P11)."
+  operationId: listSharedSpecialistNotes
+  x-uc: "P8, P9, P11"
+  security:
+    - parentJwt: []
+  parameters:
+    - $ref: ../../common/parameters.yaml#/Page
+    - $ref: ../../common/parameters.yaml#/Limit
+  responses:
+    "200":
+      description: Paginated shared specialist notes
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items, meta]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/specialist/SpecialistNote.yaml }
+              meta: { $ref: ../../common/PageMeta.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

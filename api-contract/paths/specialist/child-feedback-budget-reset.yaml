@@ -1,0 +1,23 @@
+# Owner: Person 1 (Specialist Care). UC #S6. Maps to FeedbackBudget.resetToDefault().
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+post:
+  tags: [Specialist]
+  summary: Reset the child's feedback budget to the system default
+  description: "Verified specialist with an Active consent link only. Restores the default value, logs the change, and applies it from the next reading session."
+  operationId: resetChildFeedbackBudget
+  x-uc: S6
+  security:
+    - specialistJwt: []
+  responses:
+    "200":
+      description: Feedback budget reset to default
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/specialist/FeedbackBudget.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

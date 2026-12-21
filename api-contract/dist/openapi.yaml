@@ -2738,6 +2738,1521 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /v1/specialist/licences:
+    get:
+      tags:
+        - Specialist
+      summary: List the signed-in specialist's licence documents
+      description: Returns all certificates uploaded by the specialist with their status (Pending, Approved, Denied) and denial reason if denied. Accessible before verification.
+      operationId: listSpecialistLicences
+      x-uc: S2
+      security:
+        - specialistJwt: []
+      responses:
+        '200':
+          description: List of licence documents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LicenceDocument'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags:
+        - Specialist
+      summary: Upload a specialist licence document
+      description: Uploads a certificate (PDF, JPG, JPEG, or PNG) with title and issuing body. Sets licence status to Pending, moves specialist verificationStatus to Pending (if Unverified), and notifies admins.
+      operationId: uploadSpecialistLicence
+      x-uc: S2
+      security:
+        - specialistJwt: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - title
+                - issuingBody
+                - file
+              properties:
+                title:
+                  type: string
+                  minLength: 1
+                issuingBody:
+                  type: string
+                  minLength: 1
+                file:
+                  type: string
+                  format: binary
+                  description: Certificate file (PDF, JPG, JPEG, PNG).
+      responses:
+        '201':
+          description: Licence document uploaded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LicenceDocument'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /v1/specialist/licences/{licenceId}:
+    parameters:
+      - name: licenceId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      tags:
+        - Specialist
+      summary: Update licence document title or issuing body
+      description: 'Updates details of a certificate. Editing an Approved certificate resets its status to Pending and notifies admins (UC #S2 2.5).'
+      operationId: updateSpecialistLicence
+      x-uc: S2
+      security:
+        - specialistJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  minLength: 1
+                issuingBody:
+                  type: string
+                  minLength: 1
+      responses:
+        '200':
+          description: Licence details updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LicenceDocument'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags:
+        - Specialist
+      summary: Delete a non-approved licence document
+      description: Deletes a Pending or Denied certificate. Approved certificates cannot be deleted (409).
+      operationId: deleteSpecialistLicence
+      x-uc: S2
+      security:
+        - specialistJwt: []
+      responses:
+        '204':
+          description: Licence deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /v1/specialist/licences/{licenceId}/file:
+    parameters:
+      - name: licenceId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      tags:
+        - Specialist
+      summary: Replace a licence document file
+      description: Replaces the uploaded file (PDF, JPG, JPEG, PNG). Resets status to Pending and notifies admins for re-review.
+      operationId: replaceSpecialistLicenceFile
+      x-uc: S2
+      security:
+        - specialistJwt: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Replacement certificate file (PDF, JPG, JPEG, PNG).
+      responses:
+        '200':
+          description: Licence file replaced and queued for review
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LicenceDocument'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/admin/specialists/pending:
+    get:
+      tags:
+        - Admin
+      summary: List specialists awaiting verification (Admin Type A or B)
+      description: Returns paginated specialist accounts filtered by verificationStatus (defaults to Pending).
+      operationId: listPendingSpecialists
+      x-uc: A2
+      x-roles:
+        - admin:A
+        - admin:B
+      security:
+        - adminJwt: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/VerificationStatus'
+      responses:
+        '200':
+          description: Paginated specialists awaiting verification
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - meta
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SpecialistProfile'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /v1/admin/specialists/{specialistId}:
+    parameters:
+      - name: specialistId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags:
+        - Admin
+      summary: View a specialist's details and uploaded licences (Admin Type A or B)
+      description: 'Used by admins during licence verification (UC #A2). Returns profile metadata and licence documents only (no child data).'
+      operationId: getAdminSpecialistDetail
+      x-uc: A2
+      x-roles:
+        - admin:A
+        - admin:B
+      security:
+        - adminJwt: []
+      responses:
+        '200':
+          description: Specialist details with licence documents
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - specialist
+                  - licences
+                properties:
+                  specialist:
+                    $ref: '#/components/schemas/SpecialistProfile'
+                  licences:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/LicenceDocument'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/admin/specialists/{specialistId}/verify:
+    parameters:
+      - name: specialistId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags:
+        - Admin
+      summary: Verify or block a specialist account (Admin Type A or B)
+      description: Accepts (Verified) or blocks (Blocked) a specialist account, records the decision in the audit log, and notifies the specialist by email and in-app notification.
+      operationId: reviewSpecialistVerification
+      x-uc: A2
+      x-roles:
+        - admin:A
+        - admin:B
+      security:
+        - adminJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - decision
+              properties:
+                decision:
+                  type: string
+                  enum:
+                    - Verify
+                    - Block
+                reason:
+                  type: string
+                  nullable: true
+      responses:
+        '200':
+          description: Verification decision recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpecialistProfile'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/admin/licences/{licenceId}/review:
+    parameters:
+      - name: licenceId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags:
+        - Admin
+      summary: Approve or deny a specialist licence document (Admin Type A or B)
+      description: Records approval or denial (with required denialReason when denied) and notifies the specialist.
+      operationId: reviewLicenceDocument
+      x-uc: A2
+      x-roles:
+        - admin:A
+        - admin:B
+      security:
+        - adminJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - decision
+              properties:
+                decision:
+                  type: string
+                  enum:
+                    - Approve
+                    - Deny
+                denialReason:
+                  type: string
+                  description: Required when decision is Deny.
+      responses:
+        '200':
+          description: Licence review recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LicenceDocument'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /v1/specialists:
+    get:
+      tags:
+        - Parent
+      summary: Search verified specialists by name or code
+      description: 'Used by parents when granting specialist access (UC #P11). Returns only Verified specialists.'
+      operationId: searchVerifiedSpecialists
+      x-uc: P11
+      security:
+        - parentJwt: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - name: query
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        '200':
+          description: Matching verified specialists
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - meta
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SpecialistProfile'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /v1/children/{childId}/consent-links:
+    parameters:
+      - name: childId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags:
+        - Parent
+      summary: List consent links for a child
+      description: Returns all specialist consent links (Pending, Active, Withdrawn, Revoked, Declined, Expired, Suspended) for the child.
+      operationId: listChildConsentLinks
+      x-uc: P11
+      security:
+        - parentJwt: []
+      responses:
+        '200':
+          description: List of consent links
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ConsentLink'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+        - Parent
+      summary: Request specialist access for a child
+      description: 'Creates a Pending consent link request sent to a Verified specialist (UC #P11, #S8). Rejects unverified or blocked specialists (403/409). The specialist accepts or declines via /v1/specialist/consent-requests/{consentId}/respond. Sends a notification to the specialist and a key-event email in Arabic to the parent.'
+      operationId: requestSpecialistConsent
+      x-uc: P11, S8
+      security:
+        - parentJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - specialistId
+                - sharedData
+              properties:
+                specialistId:
+                  type: string
+                  format: uuid
+                sharedData:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: string
+                  example:
+                    - progressReports
+                    - readingSessions
+                    - activityHistory
+                expiresAt:
+                  type: string
+                  format: date-time
+                  nullable: true
+      responses:
+        '201':
+          description: Pending consent request sent to the specialist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentLink'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /v1/children/{childId}/consent-links/{consentId}/withdraw:
+    parameters:
+      - name: childId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: consentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags:
+        - Parent
+      summary: Withdraw a pending request or revoke an active specialist consent link
+      description: Immediately ends the consent link (Withdrawn if Pending, Revoked if Active), removes the child from the specialist's dashboard, notifies the specialist, and sends a key-event email in Arabic to the parent. Already shared specialist notes remain visible to the parent.
+      operationId: withdrawConsentLink
+      x-uc: P11, S8
+      security:
+        - parentJwt: []
+      responses:
+        '200':
+          description: Consent link withdrawn or revoked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentLink'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /v1/specialist/consent-requests:
+    get:
+      tags:
+        - Specialist
+      summary: List parent consent requests received by the specialist
+      description: Returns paginated consent requests (filterable by status, e.g. Pending). Requires verificationStatus = Verified.
+      operationId: listSpecialistConsentRequests
+      x-uc: S8
+      security:
+        - specialistJwt: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/ConsentStatus'
+      responses:
+        '200':
+          description: Paginated consent requests
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - meta
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ConsentLink'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /v1/specialist/consent-requests/{consentId}/respond:
+    parameters:
+      - name: consentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags:
+        - Specialist
+      summary: Accept or decline a parent's consent request
+      description: Verified specialists only. Accept transitions the link to Active (child appears on specialist dashboard with parent-selected data scopes). Decline transitions it to Declined. Rejects expired, withdrawn, or already-used requests (409). Notifies the parent.
+      operationId: respondToConsentRequest
+      x-uc: S8
+      security:
+        - specialistJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - decision
+              properties:
+                decision:
+                  type: string
+                  enum:
+                    - Accept
+                    - Decline
+      responses:
+        '200':
+          description: Request updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentLink'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /v1/specialist/children:
+    get:
+      tags:
+        - Specialist
+      summary: View supervised children dashboard
+      description: Returns only children with an Active consent link. Children matching attention rules are returned first with their reasons, followed by others ordered by last activity. Unverified/blocked specialists receive 403.
+      operationId: listSupervisedChildren
+      x-uc: S4
+      security:
+        - specialistJwt: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - name: query
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Paginated list of supervised children
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - meta
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SupervisedChildSummary'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /v1/children/{childId}/reading-plans:
+    parameters:
+      - name: childId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags:
+        - Specialist
+      summary: List reading plans for a child
+      description: Returns the child's reading plans with computed progress. Specialists require Verified status and an Active consent link (403 otherwise). Parents and the child's device token see non-deleted plans.
+      operationId: listChildReadingPlans
+      x-uc: S5
+      security:
+        - specialistJwt: []
+        - parentJwt: []
+        - deviceToken: []
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/PlanStatus'
+      responses:
+        '200':
+          description: List of reading plans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReadingPlan'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+        - Specialist
+      summary: Create a draft reading plan for a child
+      description: Verified specialist with an Active consent link only. Creates the plan as Draft (version 1). Validates startDate <= endDate and minTextLevel <= maxTextLevel.
+      operationId: createChildReadingPlan
+      x-uc: S5
+      security:
+        - specialistJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - clinicalGoal
+                - targetSkills
+                - startDate
+                - endDate
+                - sessionsPerWeek
+                - minTextLevel
+                - maxTextLevel
+              properties:
+                clinicalGoal:
+                  type: string
+                  minLength: 1
+                targetSkills:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: string
+                startDate:
+                  type: string
+                  format: date
+                endDate:
+                  type: string
+                  format: date
+                sessionsPerWeek:
+                  type: integer
+                  minimum: 1
+                  maximum: 14
+                minTextLevel:
+                  $ref: '#/components/schemas/ReadingLevel'
+                maxTextLevel:
+                  $ref: '#/components/schemas/ReadingLevel'
+                timedGamesEnabled:
+                  type: boolean
+                  nullable: true
+      responses:
+        '201':
+          description: Draft reading plan created (version 1)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadingPlan'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/children/{childId}/reading-plans/{planId}:
+    parameters:
+      - name: childId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: planId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags:
+        - Specialist
+      summary: View a reading plan and its progress
+      description: Returns plan details and computed progress. Specialists require Verified status and an Active consent link.
+      operationId: getChildReadingPlan
+      x-uc: S5
+      security:
+        - specialistJwt: []
+        - parentJwt: []
+        - deviceToken: []
+      responses:
+        '200':
+          description: Reading plan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadingPlan'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags:
+        - Specialist
+      summary: Edit a draft or active reading plan (creates a new version)
+      description: Verified specialist with an Active consent link only. Creates a new ReadingPlanVersion preserving history. Completed or Archived plans cannot be edited (409).
+      operationId: updateChildReadingPlan
+      x-uc: S5
+      security:
+        - specialistJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                clinicalGoal:
+                  type: string
+                  minLength: 1
+                targetSkills:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: string
+                startDate:
+                  type: string
+                  format: date
+                endDate:
+                  type: string
+                  format: date
+                sessionsPerWeek:
+                  type: integer
+                  minimum: 1
+                  maximum: 14
+                minTextLevel:
+                  $ref: '#/components/schemas/ReadingLevel'
+                maxTextLevel:
+                  $ref: '#/components/schemas/ReadingLevel'
+                timedGamesEnabled:
+                  type: boolean
+                  nullable: true
+      responses:
+        '200':
+          description: Reading plan updated (new version created)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadingPlan'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      tags:
+        - Specialist
+      summary: Delete a reading plan
+      description: Verified specialist with an Active consent link only. Removes the plan from the parent and child views.
+      operationId: deleteChildReadingPlan
+      x-uc: S5
+      security:
+        - specialistJwt: []
+      responses:
+        '204':
+          description: Reading plan deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/children/{childId}/reading-plans/{planId}/status:
+    parameters:
+      - name: childId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: planId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags:
+        - Specialist
+      summary: Transition a reading plan's status (Activate, Complete, Archive)
+      description: Verified specialist with an Active consent link only. Only one plan may be Active per child at a time; attempting to activate a second returns 409.
+      operationId: transitionReadingPlanStatus
+      x-uc: S5
+      security:
+        - specialistJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  enum:
+                    - Active
+                    - Completed
+                    - Archived
+      responses:
+        '200':
+          description: Reading plan status updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadingPlan'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /v1/children/{childId}/reading-plans/{planId}/versions:
+    parameters:
+      - name: childId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: planId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags:
+        - Specialist
+      summary: List previous versions of a reading plan
+      description: Verified specialist with an Active consent link only. Returns version history newest first.
+      operationId: listReadingPlanVersions
+      x-uc: S5
+      security:
+        - specialistJwt: []
+      responses:
+        '200':
+          description: Version history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReadingPlanVersion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/children/{childId}/feedback-budget:
+    parameters:
+      - name: childId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags:
+        - Specialist
+      summary: Get the child's feedback budget
+      description: Returns the maximum number of corrections per session, default value, and effectiveFrom timestamp. Specialists require Verified status and an Active consent link.
+      operationId: getChildFeedbackBudget
+      x-uc: S6
+      security:
+        - specialistJwt: []
+        - parentJwt: []
+        - deviceToken: []
+      responses:
+        '200':
+          description: Child feedback budget
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedbackBudget'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+        - Specialist
+      summary: Set the child's feedback budget
+      description: Verified specialist with an Active consent link only. Applies from the child's next reading session (never mid-session) and records an audit log entry. Submitting the current value makes no change and logs nothing.
+      operationId: setChildFeedbackBudget
+      x-uc: S6
+      security:
+        - specialistJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - maxCorrectionsPerSession
+              properties:
+                maxCorrectionsPerSession:
+                  type: integer
+                  minimum: 0
+                  maximum: 50
+      responses:
+        '200':
+          description: Updated feedback budget
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedbackBudget'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/children/{childId}/feedback-budget/reset:
+    parameters:
+      - name: childId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags:
+        - Specialist
+      summary: Reset the child's feedback budget to the system default
+      description: Verified specialist with an Active consent link only. Restores the default value, logs the change, and applies it from the next reading session.
+      operationId: resetChildFeedbackBudget
+      x-uc: S6
+      security:
+        - specialistJwt: []
+      responses:
+        '200':
+          description: Feedback budget reset to default
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedbackBudget'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/children/{childId}/feedback-budget/history:
+    parameters:
+      - name: childId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags:
+        - Specialist
+      summary: View change history of the child's feedback budget
+      description: Verified specialist with an Active consent link only. Returns audit entries newest first with actor, timestamp, old value, and new value.
+      operationId: listFeedbackBudgetHistory
+      x-uc: S6
+      security:
+        - specialistJwt: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Paginated change history
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - meta
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/FeedbackBudgetHistoryEntry'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/children/{childId}/initial-analysis:
+    parameters:
+      - name: childId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags:
+        - Specialist
+      summary: Get the active initial analysis for a child (specialist view)
+      description: Verified specialist with an Active consent link only. Returns the latest active analysis including clinical details and attached outside reports. Parents use /initial-analysis/summary.
+      operationId: getChildInitialAnalysis
+      x-uc: S7
+      security:
+        - specialistJwt: []
+      responses:
+        '200':
+          description: Active initial analysis
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InitialAnalysis'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+        - Specialist
+      summary: Create or update the child's initial analysis (creates a new active version)
+      description: Verified specialist with an Active consent link only. Preserves the previous version with timestamp and editor, sets the new version active, pre-fills child starting level/settings if desired, and logs the edit.
+      operationId: saveChildInitialAnalysis
+      x-uc: S7
+      security:
+        - specialistJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - difficultyType
+                - errorPatterns
+                - strengths
+                - recommendedLevel
+                - summary
+                - analysisDate
+                - sharedFields
+              properties:
+                difficultyType:
+                  type: string
+                  minLength: 1
+                errorPatterns:
+                  type: array
+                  items:
+                    type: string
+                strengths:
+                  type: string
+                  minLength: 1
+                recommendedLevel:
+                  $ref: '#/components/schemas/ReadingLevel'
+                summary:
+                  type: string
+                  minLength: 1
+                analysisDate:
+                  type: string
+                  format: date
+                sharedFields:
+                  type: array
+                  items:
+                    type: string
+                prefillChildSettings:
+                  type: boolean
+                  default: false
+                  description: When true, applies recommendedLevel as the child's starting level.
+      responses:
+        '200':
+          description: Initial analysis saved as the active version
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InitialAnalysis'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/children/{childId}/initial-analysis/summary:
+    parameters:
+      - name: childId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags:
+        - Parent
+      summary: Get the parent-safe summary of a child's initial analysis
+      description: Returns only the simplified summary plus clinical fields explicitly approved in sharedFields by the specialist.
+      operationId: getChildInitialAnalysisSummary
+      x-uc: S7
+      security:
+        - parentJwt: []
+      responses:
+        '200':
+          description: Parent-safe initial analysis summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParentInitialAnalysisSummary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/children/{childId}/initial-analysis/outside-reports:
+    parameters:
+      - name: childId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags:
+        - Specialist
+      summary: Attach an outside report to the child's initial analysis
+      description: Verified specialist with an Active consent link only. Accepts PDF, JPG, JPEG, or PNG within size limits.
+      operationId: uploadOutsideReport
+      x-uc: S7
+      security:
+        - specialistJwt: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: External report file (PDF, JPG, JPEG, PNG).
+      responses:
+        '201':
+          description: Outside report uploaded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutsideReport'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/children/{childId}/initial-analysis/outside-reports/{reportId}:
+    parameters:
+      - name: childId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: reportId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    delete:
+      tags:
+        - Specialist
+      summary: Delete an outside report from the child's initial analysis
+      description: Verified specialist with an Active consent link only.
+      operationId: deleteOutsideReport
+      x-uc: S7
+      security:
+        - specialistJwt: []
+      responses:
+        '204':
+          description: Outside report deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/children/{childId}/specialist-notes:
+    parameters:
+      - name: childId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags:
+        - Specialist
+      summary: List and search the specialist's notes for a child
+      description: Verified specialist with an Active consent link only. Returns only notes authored by the signed-in specialist. Private notes are strictly excluded from all parent endpoints and exports.
+      operationId: listSpecialistNotes
+      x-uc: S9
+      security:
+        - specialistJwt: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - name: query
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: visibility
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/NoteVisibility'
+      responses:
+        '200':
+          description: Paginated specialist notes
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - meta
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SpecialistNote'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+        - Specialist
+      summary: Add a note for a child
+      description: Verified specialist with an Active consent link only. Defaults to Private visibility (only the authoring specialist can view it).
+      operationId: createSpecialistNote
+      x-uc: S9
+      security:
+        - specialistJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - content
+              properties:
+                content:
+                  type: string
+                  minLength: 1
+                visibility:
+                  allOf:
+                    - $ref: '#/components/schemas/NoteVisibility'
+                  default: Private
+      responses:
+        '201':
+          description: Note created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpecialistNote'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/children/{childId}/specialist-notes/{noteId}:
+    parameters:
+      - name: childId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: noteId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      tags:
+        - Specialist
+      summary: Edit a specialist note or change its visibility
+      description: Author specialist only, with an Active consent link. Updates content and/or visibility (Private or Shared) and sets editedAt.
+      operationId: updateSpecialistNote
+      x-uc: S9
+      security:
+        - specialistJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+                  minLength: 1
+                visibility:
+                  $ref: '#/components/schemas/NoteVisibility'
+      responses:
+        '200':
+          description: Note updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpecialistNote'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags:
+        - Specialist
+      summary: Delete a specialist note
+      description: Author specialist only, with an Active consent link.
+      operationId: deleteSpecialistNote
+      x-uc: S9
+      security:
+        - specialistJwt: []
+      responses:
+        '204':
+          description: Note deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/children/{childId}/shared-notes:
+    parameters:
+      - name: childId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags:
+        - Parent
+      summary: List shared specialist notes for a child
+      description: 'Returns ONLY notes with visibility = Shared (never Private notes). Previously shared notes remain visible to the parent even after a consent link is withdrawn (UC #P11).'
+      operationId: listSharedSpecialistNotes
+      x-uc: P8, P9, P11
+      security:
+        - parentJwt: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Paginated shared specialist notes
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - meta
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SpecialistNote'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /v1/stories/{storyId}/reviews:
     parameters:
       - name: storyId
@@ -3532,6 +5047,489 @@ components:
             $ref: '#/components/schemas/DayOfWeek'
         isEnabled:
           type: boolean
+    FileType:
+      type: string
+      enum:
+        - PDF
+        - JPG
+        - JPEG
+        - PNG
+    LicenceStatus:
+      type: string
+      enum:
+        - Pending
+        - Approved
+        - Denied
+    LicenceDocument:
+      type: object
+      required:
+        - id
+        - specialistId
+        - title
+        - issuingBody
+        - fileUrl
+        - fileType
+        - uploadedAt
+        - status
+      properties:
+        id:
+          type: string
+          format: uuid
+        specialistId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        issuingBody:
+          type: string
+        fileUrl:
+          type: string
+          format: uri
+        fileType:
+          $ref: '#/components/schemas/FileType'
+        uploadedAt:
+          type: string
+          format: date-time
+        status:
+          $ref: '#/components/schemas/LicenceStatus'
+        denialReason:
+          type: string
+          nullable: true
+        reviewedAt:
+          type: string
+          format: date-time
+          nullable: true
+    ConsentStatus:
+      type: string
+      enum:
+        - Pending
+        - Active
+        - Declined
+        - Withdrawn
+        - Revoked
+        - Expired
+        - Suspended
+    ConsentLink:
+      type: object
+      required:
+        - id
+        - childProfileId
+        - specialistId
+        - status
+        - sharedData
+        - requestedByParentId
+        - requestedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        childProfileId:
+          type: string
+          format: uuid
+        childAlias:
+          type: string
+        specialistId:
+          type: string
+          format: uuid
+        specialistName:
+          type: string
+        parentName:
+          type: string
+        status:
+          $ref: '#/components/schemas/ConsentStatus'
+        sharedData:
+          type: array
+          items:
+            type: string
+          description: Data scopes the parent agreed to share (e.g. progressReports, readingSessions, activityHistory).
+        requestedByParentId:
+          type: string
+          format: uuid
+        requestedAt:
+          type: string
+          format: date-time
+        respondedAt:
+          type: string
+          format: date-time
+          nullable: true
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+        endedAt:
+          type: string
+          format: date-time
+          nullable: true
+    SupervisedChildSummary:
+      type: object
+      required:
+        - id
+        - childProfileId
+        - alias
+        - status
+        - needsAttention
+        - attentionReasons
+      properties:
+        id:
+          type: string
+          format: uuid
+        childProfileId:
+          type: string
+          format: uuid
+        alias:
+          type: string
+          example: Salma
+        picture:
+          type: string
+          nullable: true
+        lastActivityAt:
+          type: string
+          format: date-time
+          nullable: true
+        status:
+          type: string
+          example: OnTrack
+        needsAttention:
+          type: boolean
+        attentionReasons:
+          type: array
+          items:
+            type: string
+          description: Reasons flagging this child (e.g. inactivity, accuracy drop, repeated error type, off-track plan goal).
+    PlanStatus:
+      type: string
+      enum:
+        - Draft
+        - Active
+        - Completed
+        - Archived
+    ReadingPlan:
+      type: object
+      required:
+        - id
+        - childProfileId
+        - specialistId
+        - clinicalGoal
+        - targetSkills
+        - startDate
+        - endDate
+        - sessionsPerWeek
+        - minTextLevel
+        - maxTextLevel
+        - status
+        - currentVersion
+      properties:
+        id:
+          type: string
+          format: uuid
+        childProfileId:
+          type: string
+          format: uuid
+        specialistId:
+          type: string
+          format: uuid
+        clinicalGoal:
+          type: string
+        targetSkills:
+          type: array
+          items:
+            type: string
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        sessionsPerWeek:
+          type: integer
+          minimum: 1
+          maximum: 14
+        minTextLevel:
+          $ref: '#/components/schemas/ReadingLevel'
+        maxTextLevel:
+          $ref: '#/components/schemas/ReadingLevel'
+        timedGamesEnabled:
+          type: boolean
+          nullable: true
+          description: 'PENDING DECISION: Whether timed games are allowed in this plan. Not yet in the class diagram — revisit before freezing v1.'
+        status:
+          $ref: '#/components/schemas/PlanStatus'
+        currentVersion:
+          type: integer
+          minimum: 1
+        progress:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 100
+          description: Computed completion percentage returned by ReadingPlan.getProgress().
+    ReadingPlanVersion:
+      type: object
+      required:
+        - id
+        - versionNumber
+        - clinicalGoal
+        - targetSkills
+        - startDate
+        - endDate
+        - sessionsPerWeek
+        - textLevelRange
+        - editedBy
+        - editedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        versionNumber:
+          type: integer
+          minimum: 1
+        clinicalGoal:
+          type: string
+        targetSkills:
+          type: array
+          items:
+            type: string
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        sessionsPerWeek:
+          type: integer
+          minimum: 1
+          maximum: 14
+        textLevelRange:
+          type: string
+          example: 1-3
+        editedBy:
+          type: string
+          format: uuid
+        editedAt:
+          type: string
+          format: date-time
+    FeedbackBudget:
+      type: object
+      required:
+        - id
+        - childProfileId
+        - maxCorrectionsPerSession
+        - defaultValue
+        - effectiveFrom
+        - updatedAt
+        - updatedBy
+      properties:
+        id:
+          type: string
+          format: uuid
+        childProfileId:
+          type: string
+          format: uuid
+        maxCorrectionsPerSession:
+          type: integer
+          minimum: 0
+          maximum: 50
+          example: 5
+        defaultValue:
+          type: integer
+          minimum: 0
+          maximum: 50
+          example: 5
+        effectiveFrom:
+          type: string
+          format: date-time
+          description: Changes apply from the child's next reading session, never mid-session.
+        updatedAt:
+          type: string
+          format: date-time
+        updatedBy:
+          type: string
+          format: uuid
+    FeedbackBudgetHistoryEntry:
+      type: object
+      required:
+        - id
+        - changedBy
+        - changedAt
+        - oldValue
+        - newValue
+      properties:
+        id:
+          type: string
+          format: uuid
+        changedBy:
+          type: string
+          format: uuid
+        changedAt:
+          type: string
+          format: date-time
+        oldValue:
+          type: integer
+          minimum: 0
+        newValue:
+          type: integer
+          minimum: 0
+    OutsideReport:
+      type: object
+      required:
+        - id
+        - fileName
+        - fileType
+        - fileUrl
+        - sizeKb
+        - uploadedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        fileName:
+          type: string
+        fileType:
+          $ref: '#/components/schemas/FileType'
+        fileUrl:
+          type: string
+          format: uri
+        sizeKb:
+          type: integer
+          minimum: 1
+        uploadedAt:
+          type: string
+          format: date-time
+    InitialAnalysis:
+      type: object
+      required:
+        - id
+        - childProfileId
+        - specialistId
+        - difficultyType
+        - errorPatterns
+        - strengths
+        - recommendedLevel
+        - summary
+        - analysisDate
+        - sharedFields
+        - version
+        - isActive
+        - editedBy
+        - editedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        childProfileId:
+          type: string
+          format: uuid
+        specialistId:
+          type: string
+          format: uuid
+        difficultyType:
+          type: string
+        errorPatterns:
+          type: array
+          items:
+            type: string
+        strengths:
+          type: string
+        recommendedLevel:
+          $ref: '#/components/schemas/ReadingLevel'
+        summary:
+          type: string
+        analysisDate:
+          type: string
+          format: date
+        sharedFields:
+          type: array
+          items:
+            type: string
+          description: Clinical fields the specialist explicitly approved for sharing with the parent.
+        version:
+          type: integer
+          minimum: 1
+        isActive:
+          type: boolean
+        editedBy:
+          type: string
+          format: uuid
+        editedAt:
+          type: string
+          format: date-time
+        outsideReports:
+          type: array
+          items:
+            $ref: '#/components/schemas/OutsideReport'
+    ParentInitialAnalysisSummary:
+      type: object
+      required:
+        - id
+        - childProfileId
+        - summary
+        - analysisDate
+        - sharedFields
+      properties:
+        id:
+          type: string
+          format: uuid
+        childProfileId:
+          type: string
+          format: uuid
+        summary:
+          type: string
+        analysisDate:
+          type: string
+          format: date
+        sharedFields:
+          type: array
+          items:
+            type: string
+        difficultyType:
+          type: string
+          nullable: true
+        errorPatterns:
+          type: array
+          items:
+            type: string
+        strengths:
+          type: string
+          nullable: true
+        recommendedLevel:
+          allOf:
+            - $ref: '#/components/schemas/ReadingLevel'
+          nullable: true
+    NoteVisibility:
+      type: string
+      enum:
+        - Private
+        - Shared
+    SpecialistNote:
+      type: object
+      required:
+        - id
+        - childProfileId
+        - specialistId
+        - content
+        - visibility
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        childProfileId:
+          type: string
+          format: uuid
+        specialistId:
+          type: string
+          format: uuid
+        content:
+          type: string
+        visibility:
+          $ref: '#/components/schemas/NoteVisibility'
+        createdAt:
+          type: string
+          format: date-time
+        editedAt:
+          type: string
+          format: date-time
+          nullable: true
     ReviewDecision:
       type: string
       enum:

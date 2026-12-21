@@ -1,0 +1,23 @@
+# Owner: Person 1 (Specialist Care). UC #S7 (parent-safe summary view).
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+get:
+  tags: [Parent]
+  summary: Get the parent-safe summary of a child's initial analysis
+  description: "Returns only the simplified summary plus clinical fields explicitly approved in sharedFields by the specialist."
+  operationId: getChildInitialAnalysisSummary
+  x-uc: S7
+  security:
+    - parentJwt: []
+  responses:
+    "200":
+      description: Parent-safe initial analysis summary
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/specialist/ParentInitialAnalysisSummary.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

@@ -1,0 +1,25 @@
+type: object
+required:
+  - id
+  - versionNumber
+  - clinicalGoal
+  - targetSkills
+  - startDate
+  - endDate
+  - sessionsPerWeek
+  - textLevelRange
+  - editedBy
+  - editedAt
+properties:
+  id:              { type: string, format: uuid }
+  versionNumber:   { type: integer, minimum: 1 }
+  clinicalGoal:    { type: string }
+  targetSkills:
+    type: array
+    items: { type: string }
+  startDate:       { type: string, format: date }
+  endDate:         { type: string, format: date }
+  sessionsPerWeek: { type: integer, minimum: 1, maximum: 14 }
+  textLevelRange:  { type: string, example: "1-3" }
+  editedBy:        { type: string, format: uuid }
+  editedAt:        { type: string, format: date-time }

@@ -1,0 +1,20 @@
+type: object
+required:
+  - id
+  - childProfileId
+  - maxCorrectionsPerSession
+  - defaultValue
+  - effectiveFrom
+  - updatedAt
+  - updatedBy
+properties:
+  id:                       { type: string, format: uuid }
+  childProfileId:           { type: string, format: uuid }
+  maxCorrectionsPerSession: { type: integer, minimum: 0, maximum: 50, example: 5 }
+  defaultValue:             { type: integer, minimum: 0, maximum: 50, example: 5 }
+  effectiveFrom:
+    type: string
+    format: date-time
+    description: Changes apply from the child's next reading session, never mid-session.
+  updatedAt:                { type: string, format: date-time }
+  updatedBy:                { type: string, format: uuid }

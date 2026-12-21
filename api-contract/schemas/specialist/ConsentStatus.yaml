@@ -1,0 +1,3 @@
+# Same values as the ConsentStatus enum diagram.
+type: string
+enum: [Pending, Active, Declined, Withdrawn, Revoked, Expired, Suspended]

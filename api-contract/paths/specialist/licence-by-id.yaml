@@ -1,0 +1,48 @@
+# Owner: Person 1 (Specialist Care). UC #S2. Maps to LicenceDocument.updateDetails & delete.
+parameters:
+  - name: licenceId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+patch:
+  tags: [Specialist]
+  summary: Update licence document title or issuing body
+  description: "Updates details of a certificate. Editing an Approved certificate resets its status to Pending and notifies admins (UC #S2 2.5)."
+  operationId: updateSpecialistLicence
+  x-uc: S2
+  security:
+    - specialistJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            title:       { type: string, minLength: 1 }
+            issuingBody: { type: string, minLength: 1 }
+  responses:
+    "200":
+      description: Licence details updated
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/specialist/LicenceDocument.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+delete:
+  tags: [Specialist]
+  summary: Delete a non-approved licence document
+  description: "Deletes a Pending or Denied certificate. Approved certificates cannot be deleted (409)."
+  operationId: deleteSpecialistLicence
+  x-uc: S2
+  security:
+    - specialistJwt: []
+  responses:
+    "204":
+      description: Licence deleted
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }

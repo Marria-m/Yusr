@@ -140,6 +140,61 @@ paths:
     $ref: paths/child/child-reading-reminders.yaml
   /v1/children/{childId}/reading-reminders/{reminderId}:
     $ref: paths/child/child-reading-reminder-by-id.yaml
+  # --- Specialist Care (Person 1) ---
+  /v1/specialist/licences:
+    $ref: paths/specialist/licences.yaml
+  /v1/specialist/licences/{licenceId}:
+    $ref: paths/specialist/licence-by-id.yaml
+  /v1/specialist/licences/{licenceId}/file:
+    $ref: paths/specialist/licence-file.yaml
+  /v1/admin/specialists/pending:
+    $ref: paths/specialist/admin-specialist-verifications.yaml
+  /v1/admin/specialists/{specialistId}:
+    $ref: paths/specialist/admin-specialist-detail.yaml
+  /v1/admin/specialists/{specialistId}/verify:
+    $ref: paths/specialist/admin-specialist-verify.yaml
+  /v1/admin/licences/{licenceId}/review:
+    $ref: paths/specialist/admin-licence-review.yaml
+  /v1/specialists:
+    $ref: paths/specialist/specialists-search.yaml
+  /v1/children/{childId}/consent-links:
+    $ref: paths/specialist/child-consent-links.yaml
+  /v1/children/{childId}/consent-links/{consentId}/withdraw:
+    $ref: paths/specialist/child-consent-link-withdraw.yaml
+  /v1/specialist/consent-requests:
+    $ref: paths/specialist/specialist-consent-requests.yaml
+  /v1/specialist/consent-requests/{consentId}/respond:
+    $ref: paths/specialist/specialist-consent-request-respond.yaml
+  /v1/specialist/children:
+    $ref: paths/specialist/specialist-children.yaml
+  /v1/children/{childId}/reading-plans:
+    $ref: paths/specialist/child-reading-plans.yaml
+  /v1/children/{childId}/reading-plans/{planId}:
+    $ref: paths/specialist/child-reading-plan-by-id.yaml
+  /v1/children/{childId}/reading-plans/{planId}/status:
+    $ref: paths/specialist/child-reading-plan-status.yaml
+  /v1/children/{childId}/reading-plans/{planId}/versions:
+    $ref: paths/specialist/child-reading-plan-versions.yaml
+  /v1/children/{childId}/feedback-budget:
+    $ref: paths/specialist/child-feedback-budget.yaml
+  /v1/children/{childId}/feedback-budget/reset:
+    $ref: paths/specialist/child-feedback-budget-reset.yaml
+  /v1/children/{childId}/feedback-budget/history:
+    $ref: paths/specialist/child-feedback-budget-history.yaml
+  /v1/children/{childId}/initial-analysis:
+    $ref: paths/specialist/child-initial-analysis.yaml
+  /v1/children/{childId}/initial-analysis/summary:
+    $ref: paths/specialist/child-initial-analysis-summary.yaml
+  /v1/children/{childId}/initial-analysis/outside-reports:
+    $ref: paths/specialist/child-initial-analysis-reports.yaml
+  /v1/children/{childId}/initial-analysis/outside-reports/{reportId}:
+    $ref: paths/specialist/child-outside-report-by-id.yaml
+  /v1/children/{childId}/specialist-notes:
+    $ref: paths/specialist/child-specialist-notes.yaml
+  /v1/children/{childId}/specialist-notes/{noteId}:
+    $ref: paths/specialist/child-specialist-note-by-id.yaml
+  /v1/children/{childId}/shared-notes:
+    $ref: paths/specialist/child-shared-notes.yaml
   # --- Content (Person 2) ---
   /v1/stories/{storyId}/reviews:
     $ref: paths/content/story-reviews.yaml

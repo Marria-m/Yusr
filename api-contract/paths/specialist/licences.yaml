@@ -1,0 +1,48 @@
+# Owner: Person 1 (Specialist Care). UC #S2. Accessible to Unverified/Pending specialists.
+get:
+  tags: [Specialist]
+  summary: List the signed-in specialist's licence documents
+  description: "Returns all certificates uploaded by the specialist with their status (Pending, Approved, Denied) and denial reason if denied. Accessible before verification."
+  operationId: listSpecialistLicences
+  x-uc: S2
+  security:
+    - specialistJwt: []
+  responses:
+    "200":
+      description: List of licence documents
+      content:
+        application/json:
+          schema:
+            type: array
+            items: { $ref: ../../schemas/specialist/LicenceDocument.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+post:
+  tags: [Specialist]
+  summary: Upload a specialist licence document
+  description: "Uploads a certificate (PDF, JPG, JPEG, or PNG) with title and issuing body. Sets licence status to Pending, moves specialist verificationStatus to Pending (if Unverified), and notifies admins."
+  operationId: uploadSpecialistLicence
+  x-uc: S2
+  security:
+    - specialistJwt: []
+  requestBody:
+    required: true
+    content:
+      multipart/form-data:
+        schema:
+          type: object
+          required: [title, issuingBody, file]
+          properties:
+            title:       { type: string, minLength: 1 }
+            issuingBody: { type: string, minLength: 1 }
+            file:
+              type: string
+              format: binary
+              description: Certificate file (PDF, JPG, JPEG, PNG).
+  responses:
+    "201":
+      description: Licence document uploaded
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/specialist/LicenceDocument.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }

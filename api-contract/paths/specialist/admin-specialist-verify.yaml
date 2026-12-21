@@ -1,0 +1,39 @@
+# Owner: Person 1 (Specialist Care). UC #A2. Admin Type A and Type B.
+parameters:
+  - name: specialistId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+post:
+  tags: [Admin]
+  summary: Verify or block a specialist account (Admin Type A or B)
+  description: "Accepts (Verified) or blocks (Blocked) a specialist account, records the decision in the audit log, and notifies the specialist by email and in-app notification."
+  operationId: reviewSpecialistVerification
+  x-uc: A2
+  x-roles: [admin:A, admin:B]
+  security:
+    - adminJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [decision]
+          properties:
+            decision:
+              type: string
+              enum: [Verify, Block]
+            reason:
+              type: string
+              nullable: true
+  responses:
+    "200":
+      description: Verification decision recorded
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/accounts/SpecialistProfile.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

@@ -1,0 +1,71 @@
+# Owner: Person 1 (Specialist Care). UC #S7.
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+get:
+  tags: [Specialist]
+  summary: Get the active initial analysis for a child (specialist view)
+  description: "Verified specialist with an Active consent link only. Returns the latest active analysis including clinical details and attached outside reports. Parents use /initial-analysis/summary."
+  operationId: getChildInitialAnalysis
+  x-uc: S7
+  security:
+    - specialistJwt: []
+  responses:
+    "200":
+      description: Active initial analysis
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/specialist/InitialAnalysis.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+put:
+  tags: [Specialist]
+  summary: Create or update the child's initial analysis (creates a new active version)
+  description: "Verified specialist with an Active consent link only. Preserves the previous version with timestamp and editor, sets the new version active, pre-fills child starting level/settings if desired, and logs the edit."
+  operationId: saveChildInitialAnalysis
+  x-uc: S7
+  security:
+    - specialistJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - difficultyType
+            - errorPatterns
+            - strengths
+            - recommendedLevel
+            - summary
+            - analysisDate
+            - sharedFields
+          properties:
+            difficultyType:   { type: string, minLength: 1 }
+            errorPatterns:
+              type: array
+              items: { type: string }
+            strengths:        { type: string, minLength: 1 }
+            recommendedLevel: { $ref: ../../schemas/child/ReadingLevel.yaml }
+            summary:          { type: string, minLength: 1 }
+            analysisDate:     { type: string, format: date }
+            sharedFields:
+              type: array
+              items: { type: string }
+            prefillChildSettings:
+              type: boolean
+              default: false
+              description: When true, applies recommendedLevel as the child's starting level.
+  responses:
+    "200":
+      description: Initial analysis saved as the active version
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/specialist/InitialAnalysis.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

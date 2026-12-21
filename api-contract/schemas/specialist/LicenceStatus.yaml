@@ -1,0 +1,3 @@
+# Same values as the LicenceStatus enum diagram.
+type: string
+enum: [Pending, Approved, Denied]

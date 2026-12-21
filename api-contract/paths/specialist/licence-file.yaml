@@ -1,0 +1,36 @@
+# Owner: Person 1 (Specialist Care). UC #S2. Maps to LicenceDocument.replaceFile(file).
+parameters:
+  - name: licenceId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+put:
+  tags: [Specialist]
+  summary: Replace a licence document file
+  description: "Replaces the uploaded file (PDF, JPG, JPEG, PNG). Resets status to Pending and notifies admins for re-review."
+  operationId: replaceSpecialistLicenceFile
+  x-uc: S2
+  security:
+    - specialistJwt: []
+  requestBody:
+    required: true
+    content:
+      multipart/form-data:
+        schema:
+          type: object
+          required: [file]
+          properties:
+            file:
+              type: string
+              format: binary
+              description: Replacement certificate file (PDF, JPG, JPEG, PNG).
+  responses:
+    "200":
+      description: Licence file replaced and queued for review
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/specialist/LicenceDocument.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

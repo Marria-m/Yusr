@@ -1,0 +1,62 @@
+# Owner: Person 1 (Specialist Care). UC #P11 (Parent sends request to Specialist; Specialist accepts/declines in UC #S8).
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+get:
+  tags: [Parent]
+  summary: List consent links for a child
+  description: "Returns all specialist consent links (Pending, Active, Withdrawn, Revoked, Declined, Expired, Suspended) for the child."
+  operationId: listChildConsentLinks
+  x-uc: P11
+  security:
+    - parentJwt: []
+  responses:
+    "200":
+      description: List of consent links
+      content:
+        application/json:
+          schema:
+            type: array
+            items: { $ref: ../../schemas/specialist/ConsentLink.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+post:
+  tags: [Parent]
+  summary: Request specialist access for a child
+  description: "Creates a Pending consent link request sent to a Verified specialist (UC #P11, #S8). Rejects unverified or blocked specialists (403/409). The specialist accepts or declines via /v1/specialist/consent-requests/{consentId}/respond. Sends a notification to the specialist and a key-event email in Arabic to the parent."
+  operationId: requestSpecialistConsent
+  x-uc: "P11, S8"
+  security:
+    - parentJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [specialistId, sharedData]
+          properties:
+            specialistId: { type: string, format: uuid }
+            sharedData:
+              type: array
+              minItems: 1
+              items: { type: string }
+              example: [progressReports, readingSessions, activityHistory]
+            expiresAt:
+              type: string
+              format: date-time
+              nullable: true
+  responses:
+    "201":
+      description: Pending consent request sent to the specialist
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/specialist/ConsentLink.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }

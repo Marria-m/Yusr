@@ -1,0 +1,24 @@
+# Owner: Person 1 (Specialist Care). UC #S7.
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+  - name: reportId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+delete:
+  tags: [Specialist]
+  summary: Delete an outside report from the child's initial analysis
+  description: "Verified specialist with an Active consent link only."
+  operationId: deleteOutsideReport
+  x-uc: S7
+  security:
+    - specialistJwt: []
+  responses:
+    "204":
+      description: Outside report deleted
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

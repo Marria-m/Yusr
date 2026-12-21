@@ -1,0 +1,51 @@
+# Owner: Person 1 (Specialist Care). UC #S9. Maps to SpecialistNote.edit / delete / setVisibility.
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+  - name: noteId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+patch:
+  tags: [Specialist]
+  summary: Edit a specialist note or change its visibility
+  description: "Author specialist only, with an Active consent link. Updates content and/or visibility (Private or Shared) and sets editedAt."
+  operationId: updateSpecialistNote
+  x-uc: S9
+  security:
+    - specialistJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            content:    { type: string, minLength: 1 }
+            visibility: { $ref: ../../schemas/specialist/NoteVisibility.yaml }
+  responses:
+    "200":
+      description: Note updated
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/specialist/SpecialistNote.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+delete:
+  tags: [Specialist]
+  summary: Delete a specialist note
+  description: "Author specialist only, with an Active consent link."
+  operationId: deleteSpecialistNote
+  x-uc: S9
+  security:
+    - specialistJwt: []
+  responses:
+    "204":
+      description: Note deleted
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

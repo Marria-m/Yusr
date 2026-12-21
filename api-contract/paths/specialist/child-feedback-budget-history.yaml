@@ -1,0 +1,33 @@
+# Owner: Person 1 (Specialist Care). UC #S6.
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+get:
+  tags: [Specialist]
+  summary: View change history of the child's feedback budget
+  description: "Verified specialist with an Active consent link only. Returns audit entries newest first with actor, timestamp, old value, and new value."
+  operationId: listFeedbackBudgetHistory
+  x-uc: S6
+  security:
+    - specialistJwt: []
+  parameters:
+    - $ref: ../../common/parameters.yaml#/Page
+    - $ref: ../../common/parameters.yaml#/Limit
+  responses:
+    "200":
+      description: Paginated change history
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items, meta]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/specialist/FeedbackBudgetHistoryEntry.yaml }
+              meta: { $ref: ../../common/PageMeta.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

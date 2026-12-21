@@ -1,0 +1,40 @@
+type: object
+required:
+  - id
+  - childProfileId
+  - specialistId
+  - clinicalGoal
+  - targetSkills
+  - startDate
+  - endDate
+  - sessionsPerWeek
+  - minTextLevel
+  - maxTextLevel
+  - status
+  - currentVersion
+properties:
+  id:              { type: string, format: uuid }
+  childProfileId:  { type: string, format: uuid }
+  specialistId:    { type: string, format: uuid }
+  clinicalGoal:    { type: string }
+  targetSkills:
+    type: array
+    items: { type: string }
+  startDate:       { type: string, format: date }
+  endDate:         { type: string, format: date }
+  sessionsPerWeek: { type: integer, minimum: 1, maximum: 14 }
+  minTextLevel:    { $ref: ../child/ReadingLevel.yaml }
+  maxTextLevel:    { $ref: ../child/ReadingLevel.yaml }
+  ############# NOTE (open decision): Not yet confirmed whether to keep timedGamesEnabled ################
+  timedGamesEnabled:
+    type: boolean
+    nullable: true
+    description: "PENDING DECISION: Whether timed games are allowed in this plan. Not yet in the class diagram — revisit before freezing v1."
+  status:          { $ref: ./PlanStatus.yaml }
+  currentVersion:  { type: integer, minimum: 1 }
+  progress:
+    type: number
+    format: float
+    minimum: 0
+    maximum: 100
+    description: Computed completion percentage returned by ReadingPlan.getProgress().

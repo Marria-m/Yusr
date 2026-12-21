@@ -1,0 +1,81 @@
+# Owner: Person 1 (Specialist Care). UC #S5.
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+  - name: planId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+get:
+  tags: [Specialist]
+  summary: View a reading plan and its progress
+  description: "Returns plan details and computed progress. Specialists require Verified status and an Active consent link."
+  operationId: getChildReadingPlan
+  x-uc: S5
+  security:
+    - specialistJwt: []
+    - parentJwt: []
+    - deviceToken: []
+  responses:
+    "200":
+      description: Reading plan
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/specialist/ReadingPlan.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+patch:
+  tags: [Specialist]
+  summary: Edit a draft or active reading plan (creates a new version)
+  description: "Verified specialist with an Active consent link only. Creates a new ReadingPlanVersion preserving history. Completed or Archived plans cannot be edited (409)."
+  operationId: updateChildReadingPlan
+  x-uc: S5
+  security:
+    - specialistJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            clinicalGoal:    { type: string, minLength: 1 }
+            targetSkills:
+              type: array
+              minItems: 1
+              items: { type: string }
+            startDate:       { type: string, format: date }
+            endDate:         { type: string, format: date }
+            sessionsPerWeek: { type: integer, minimum: 1, maximum: 14 }
+            minTextLevel:    { $ref: ../../schemas/child/ReadingLevel.yaml }
+            maxTextLevel:    { $ref: ../../schemas/child/ReadingLevel.yaml }
+            # PENDING DECISION: revisit whether to keep timedGamesEnabled and add it to the class diagram.
+            timedGamesEnabled: { type: boolean, nullable: true }
+  responses:
+    "200":
+      description: Reading plan updated (new version created)
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/specialist/ReadingPlan.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }
+delete:
+  tags: [Specialist]
+  summary: Delete a reading plan
+  description: "Verified specialist with an Active consent link only. Removes the plan from the parent and child views."
+  operationId: deleteChildReadingPlan
+  x-uc: S5
+  security:
+    - specialistJwt: []
+  responses:
+    "204":
+      description: Reading plan deleted
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

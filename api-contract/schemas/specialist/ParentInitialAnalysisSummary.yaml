@@ -1,0 +1,20 @@
+# Parent-safe view of a child's initial analysis (UC #S7): summary + explicitly shared clinical fields only.
+type: object
+required: [id, childProfileId, summary, analysisDate, sharedFields]
+properties:
+  id:               { type: string, format: uuid }
+  childProfileId:   { type: string, format: uuid }
+  summary:          { type: string }
+  analysisDate:     { type: string, format: date }
+  sharedFields:
+    type: array
+    items: { type: string }
+  difficultyType:   { type: string, nullable: true }
+  errorPatterns:
+    type: array
+    items: { type: string }
+  strengths:        { type: string, nullable: true }
+  recommendedLevel:
+    allOf:
+      - $ref: ../child/ReadingLevel.yaml
+    nullable: true

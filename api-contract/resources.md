@@ -25,14 +25,14 @@ Fill this **before** writing endpoints. One row per class that needs an API. Rul
 | ReadingSettings | Child Profile & Preferences | Person 1 | C6, C13, P4 | `/v1/children/{childId}/reading-settings`, `/v1/children/{childId}/reading-settings/reset` | GET, PATCH, POST | Parent, DeviceToken | DONE |
 | ScreenTimeLimit | Child Profile & Preferences | Person 1 | P4 | `/v1/children/{childId}/screen-time-limit` | GET, PUT, DELETE | Parent (DeviceToken: GET only) | DONE |
 | ReadingReminder | Child Profile & Preferences | Person 1 | P4 | `/v1/children/{childId}/reading-reminders`, `/v1/children/{childId}/reading-reminders/{reminderId}` | GET, POST, PATCH, DELETE | Parent | DONE |
-| LicenceDocument | Specialist Care | Person 1 | S2, A2 |  |  |  | TODO |
-| ConsentLink | Specialist Care | Person 1 | P11, S8, S4 |  |  |  | TODO |
-| ReadingPlan | Specialist Care | Person 1 | S5 |  |  |  | TODO |
-| ReadingPlanVersion | Specialist Care | Person 1 | S5 |  |  |  | TODO |
-| FeedbackBudget | Specialist Care | Person 1 | S6 |  |  |  | TODO |
-| InitialAnalysis | Specialist Care | Person 1 | S7 |  |  |  | TODO |
-| OutsideReport | Specialist Care | Person 1 | S7 |  |  |  | TODO |
-| SpecialistNote | Specialist Care | Person 1 | S9, P8, P9 |  |  |  | TODO |
+| LicenceDocument | Specialist Care | Person 1 | S2, A2 | `/v1/specialist/licences`, `/v1/specialist/licences/{licenceId}`, `/v1/specialist/licences/{licenceId}/file`, `/v1/admin/specialists/pending`, `/v1/admin/specialists/{specialistId}`, `/v1/admin/specialists/{specialistId}/verify`, `/v1/admin/licences/{licenceId}/review` | GET, POST, PATCH, PUT, DELETE | Specialist (Unverified allowed), Admin Type A & B | DONE |
+| ConsentLink | Specialist Care | Person 1 | P11, S8, S4 | `/v1/specialists`, `/v1/children/{childId}/consent-links`, `/v1/children/{childId}/consent-links/{consentId}/withdraw`, `/v1/specialist/consent-requests`, `/v1/specialist/consent-requests/{consentId}/respond`, `/v1/specialist/children` | GET, POST | Parent, Specialist (Verified for S4/S8) | DONE |
+| ReadingPlan | Specialist Care | Person 1 | S5 | `/v1/children/{childId}/reading-plans`, `/v1/children/{childId}/reading-plans/{planId}`, `/v1/children/{childId}/reading-plans/{planId}/status` | GET, POST, PATCH, DELETE | Specialist (Active consent), Parent & DeviceToken (GET only) | DONE |
+| ReadingPlanVersion | Specialist Care | Person 1 | S5 | `/v1/children/{childId}/reading-plans/{planId}/versions` | GET | Specialist (Active consent) | DONE |
+| FeedbackBudget | Specialist Care | Person 1 | S6 | `/v1/children/{childId}/feedback-budget`, `/v1/children/{childId}/feedback-budget/reset`, `/v1/children/{childId}/feedback-budget/history` | GET, PUT, POST | Specialist (Active consent), Parent & DeviceToken (GET only) | DONE |
+| InitialAnalysis | Specialist Care | Person 1 | S7 | `/v1/children/{childId}/initial-analysis`, `/v1/children/{childId}/initial-analysis/summary` | GET, PUT | Specialist (Active consent), Parent (summary only) | DONE |
+| OutsideReport | Specialist Care | Person 1 | S7 | `/v1/children/{childId}/initial-analysis/outside-reports`, `/v1/children/{childId}/initial-analysis/outside-reports/{reportId}` | POST, DELETE | Specialist (Active consent) | DONE |
+| SpecialistNote | Specialist Care | Person 1 | S9, P8, P9, P11 | `/v1/children/{childId}/specialist-notes`, `/v1/children/{childId}/specialist-notes/{noteId}`, `/v1/children/{childId}/shared-notes` | GET, POST, PATCH, DELETE | Specialist (Active consent, own notes), Parent (`shared-notes` only) | DONE |
 | Story | Content | Person 2 | C8, P6, P7 |  |  |  | TODO |
 | StoryVersion | Content | Person 2 | A3, C9, P7 |  |  |  | TODO |
 | StoryReview | Content | Person 2 | P7, A3 |  |  |  | TODO |

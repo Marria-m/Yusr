@@ -1,0 +1,72 @@
+# Owner: Person 1 (Specialist Care). UC #S9. Specialist-only endpoint (Private notes NEVER returned to parents).
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+get:
+  tags: [Specialist]
+  summary: List and search the specialist's notes for a child
+  description: "Verified specialist with an Active consent link only. Returns only notes authored by the signed-in specialist. Private notes are strictly excluded from all parent endpoints and exports."
+  operationId: listSpecialistNotes
+  x-uc: S9
+  security:
+    - specialistJwt: []
+  parameters:
+    - $ref: ../../common/parameters.yaml#/Page
+    - $ref: ../../common/parameters.yaml#/Limit
+    - name: query
+      in: query
+      required: false
+      schema: { type: string }
+    - name: visibility
+      in: query
+      required: false
+      schema: { $ref: ../../schemas/specialist/NoteVisibility.yaml }
+  responses:
+    "200":
+      description: Paginated specialist notes
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items, meta]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/specialist/SpecialistNote.yaml }
+              meta: { $ref: ../../common/PageMeta.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+post:
+  tags: [Specialist]
+  summary: Add a note for a child
+  description: "Verified specialist with an Active consent link only. Defaults to Private visibility (only the authoring specialist can view it)."
+  operationId: createSpecialistNote
+  x-uc: S9
+  security:
+    - specialistJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [content]
+          properties:
+            content:    { type: string, minLength: 1 }
+            visibility:
+              allOf:
+                - $ref: ../../schemas/specialist/NoteVisibility.yaml
+              default: Private
+  responses:
+    "201":
+      description: Note created
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/specialist/SpecialistNote.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

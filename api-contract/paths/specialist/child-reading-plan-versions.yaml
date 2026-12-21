@@ -1,0 +1,29 @@
+# Owner: Person 1 (Specialist Care). UC #S5.
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+  - name: planId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+get:
+  tags: [Specialist]
+  summary: List previous versions of a reading plan
+  description: "Verified specialist with an Active consent link only. Returns version history newest first."
+  operationId: listReadingPlanVersions
+  x-uc: S5
+  security:
+    - specialistJwt: []
+  responses:
+    "200":
+      description: Version history
+      content:
+        application/json:
+          schema:
+            type: array
+            items: { $ref: ../../schemas/specialist/ReadingPlanVersion.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

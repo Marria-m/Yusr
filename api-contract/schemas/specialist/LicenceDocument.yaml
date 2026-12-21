@@ -1,0 +1,13 @@
+type: object
+required: [id, specialistId, title, issuingBody, fileUrl, fileType, uploadedAt, status]
+properties:
+  id:           { type: string, format: uuid }
+  specialistId: { type: string, format: uuid }
+  title:        { type: string }
+  issuingBody:  { type: string }
+  fileUrl:      { type: string, format: uri }
+  fileType:     { $ref: ./FileType.yaml }
+  uploadedAt:   { type: string, format: date-time }
+  status:       { $ref: ./LicenceStatus.yaml }
+  denialReason: { type: string, nullable: true }
+  reviewedAt:   { type: string, format: date-time, nullable: true }

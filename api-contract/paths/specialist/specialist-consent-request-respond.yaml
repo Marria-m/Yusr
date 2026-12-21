@@ -1,0 +1,36 @@
+# Owner: Person 1 (Specialist Care). UC #S8. Maps to ConsentLink.accept / decline.
+parameters:
+  - name: consentId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+post:
+  tags: [Specialist]
+  summary: Accept or decline a parent's consent request
+  description: "Verified specialists only. Accept transitions the link to Active (child appears on specialist dashboard with parent-selected data scopes). Decline transitions it to Declined. Rejects expired, withdrawn, or already-used requests (409). Notifies the parent."
+  operationId: respondToConsentRequest
+  x-uc: S8
+  security:
+    - specialistJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [decision]
+          properties:
+            decision:
+              type: string
+              enum: [Accept, Decline]
+  responses:
+    "200":
+      description: Request updated
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/specialist/ConsentLink.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }

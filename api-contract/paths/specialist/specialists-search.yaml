@@ -1,0 +1,31 @@
+# Owner: Person 1 (Specialist Care). UC #P11.
+get:
+  tags: [Parent]
+  summary: Search verified specialists by name or code
+  description: "Used by parents when granting specialist access (UC #P11). Returns only Verified specialists."
+  operationId: searchVerifiedSpecialists
+  x-uc: P11
+  security:
+    - parentJwt: []
+  parameters:
+    - $ref: ../../common/parameters.yaml#/Page
+    - $ref: ../../common/parameters.yaml#/Limit
+    - name: query
+      in: query
+      required: true
+      schema: { type: string, minLength: 1 }
+  responses:
+    "200":
+      description: Matching verified specialists
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items, meta]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/accounts/SpecialistProfile.yaml }
+              meta: { $ref: ../../common/PageMeta.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
