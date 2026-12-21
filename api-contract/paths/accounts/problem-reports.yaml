@@ -1,4 +1,4 @@
-# Owner: Person 1 (Accounts & Access). UC #P13 (Parent) and #S11 (Specialist).
+# Owner: Mariam (Accounts & Access). UC #P13 (Parent) and #S11 (Specialist).
 get:
   tags: [Auth]
   summary: List problem reports submitted by the signed-in user

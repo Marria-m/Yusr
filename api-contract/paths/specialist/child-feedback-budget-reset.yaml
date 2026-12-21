@@ -1,4 +1,4 @@
-# Owner: Person 1 (Specialist Care). UC #S6. Maps to FeedbackBudget.resetToDefault().
+# Owner: Mariam (Specialist Care). UC #S6. Maps to FeedbackBudget.resetToDefault().
 parameters:
   - name: childId
     in: path

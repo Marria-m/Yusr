@@ -1,4 +1,4 @@
-# Owner: Person 1 (Specialist Care). UC #A2. Maps to LicenceDocument.approve / deny.
+# Owner: Mariam (Specialist Care). UC #A2. Maps to LicenceDocument.approve / deny.
 parameters:
   - name: licenceId
     in: path

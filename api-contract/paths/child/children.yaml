@@ -1,4 +1,4 @@
-# Owner: Person 1 (Child Profile & Preferences). UC #P2, #P3, #P5, #P12.
+# Owner: Mariam (Child Profile & Preferences). UC #P2, #P3, #P5, #P12.
 get:
   tags: [Child]
   summary: List child profiles linked to the signed-in parent

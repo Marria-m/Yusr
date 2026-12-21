@@ -1,4 +1,4 @@
-# Owner: Person 1 (Accounts & Access). UC #P2.
+# Owner: Mariam (Accounts & Access). UC #P2.
 get:
   tags: [Parent]
   summary: View the signed-in parent's profile and settings

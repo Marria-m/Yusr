@@ -15,23 +15,23 @@ servers:
     description: Prism mock server
 tags:
   - name: Auth
-    description: Registration, login, device linking (Person 1)
+    description: Registration, login, device linking (Mariam)
   - name: Parent
-    description: Parent zone (Person 1)
+    description: Parent zone (Mariam)
   - name: Child
-    description: Child profile and settings (Person 1)
+    description: Child profile and settings (Mariam)
   - name: Specialist
-    description: Specialist area, plans, notes, consent (Person 1)
+    description: Specialist area, plans, notes, consent (Mariam)
   - name: Stories
-    description: Library, uploads, reviews (Person 2)
+    description: Library, uploads, reviews (Rahma)
   - name: Sessions
-    description: Reading sessions and analysis (Person 2)
+    description: Reading sessions and analysis (Rahma)
   - name: Games
-    description: Games and rewards (Person 2)
+    description: Games and rewards (Rahma)
   - name: Admin
-    description: Admin back-office (Person 2)
+    description: Admin back-office (Rahma)
   - name: Sync
-    description: Offline synchronisation (Person 2)
+    description: Offline synchronisation (Rahma)
 paths:
   /v1/auth/login:
     post:

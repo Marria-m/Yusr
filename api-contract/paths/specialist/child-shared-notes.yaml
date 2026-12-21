@@ -1,4 +1,4 @@
-# Owner: Person 1 (Specialist Care). UC #P8, #P9, #P11. Parent-safe view of Shared notes only.
+# Owner: Mariam (Specialist Care). UC #P8, #P9, #P11. Parent-safe view of Shared notes only.
 parameters:
   - name: childId
     in: path

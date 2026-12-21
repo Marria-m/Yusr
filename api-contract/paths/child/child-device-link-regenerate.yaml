@@ -1,4 +1,4 @@
-# Owner: Person 1 (Child Profile & Preferences). UC #P12, #C1 (2.4). Maps to DeviceLink.regenerate().
+# Owner: Mariam (Child Profile & Preferences). UC #P12, #C1 (2.4). Maps to DeviceLink.regenerate().
 parameters:
   - name: childId
     in: path

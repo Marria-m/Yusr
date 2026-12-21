@@ -1,4 +1,4 @@
-# Owner: Person 1 (Specialist Care). UC #S5. Maps to activate / complete / archive.
+# Owner: Mariam (Specialist Care). UC #S5. Maps to activate / complete / archive.
 parameters:
   - name: childId
     in: path

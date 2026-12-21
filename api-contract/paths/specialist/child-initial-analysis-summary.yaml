@@ -1,4 +1,4 @@
-# Owner: Person 1 (Specialist Care). UC #S7 (parent-safe summary view).
+# Owner: Mariam (Specialist Care). UC #S7 (parent-safe summary view).
 parameters:
   - name: childId
     in: path

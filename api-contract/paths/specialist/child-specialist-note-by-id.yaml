@@ -1,4 +1,4 @@
-# Owner: Person 1 (Specialist Care). UC #S9. Maps to SpecialistNote.edit / delete / setVisibility.
+# Owner: Mariam (Specialist Care). UC #S9. Maps to SpecialistNote.edit / delete / setVisibility.
 parameters:
   - name: childId
     in: path

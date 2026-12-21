@@ -14,19 +14,19 @@ servers:
   - url: http://localhost:4010
     description: Prism mock server
 tags:
-  - { name: Auth,       description: "Registration, login, device linking (Person 1)" }
-  - { name: Parent,     description: "Parent zone (Person 1)" }
-  - { name: Child,      description: "Child profile and settings (Person 1)" }
-  - { name: Specialist, description: "Specialist area, plans, notes, consent (Person 1)" }
-  - { name: Stories,    description: "Library, uploads, reviews (Person 2)" }
-  - { name: Sessions,   description: "Reading sessions and analysis (Person 2)" }
-  - { name: Games,      description: "Games and rewards (Person 2)" }
-  - { name: Admin,      description: "Admin back-office (Person 2)" }
-  - { name: Sync,       description: "Offline synchronisation (Person 2)" }
+  - { name: Auth,       description: "Registration, login, device linking (Mariam)" }
+  - { name: Parent,     description: "Parent zone (Mariam)" }
+  - { name: Child,      description: "Child profile and settings (Mariam)" }
+  - { name: Specialist, description: "Specialist area, plans, notes, consent (Mariam)" }
+  - { name: Stories,    description: "Library, uploads, reviews (Rahma)" }
+  - { name: Sessions,   description: "Reading sessions and analysis (Rahma)" }
+  - { name: Games,      description: "Games and rewards (Rahma)" }
+  - { name: Admin,      description: "Admin back-office (Rahma)" }
+  - { name: Sync,       description: "Offline synchronisation (Rahma)" }
 
 # Every operation must declare `security` explicitly (use [] for public endpoints).
 paths:
-  # --- Accounts & Access (Person 1) ---
+  # --- Accounts & Access (Mariam) ---
   /v1/auth/login:
     $ref: paths/accounts/auth-login.yaml
   /v1/auth/refresh:
@@ -107,7 +107,7 @@ paths:
     $ref: paths/accounts/admin-user-role.yaml
   /v1/admin/invitations:
     $ref: paths/accounts/admin-invitations.yaml
-  # --- Child Profile & Preferences (Person 1) ---
+  # --- Child Profile & Preferences (Mariam) ---
   /v1/children:
     $ref: paths/child/children.yaml
   /v1/children/{childId}:
@@ -140,7 +140,7 @@ paths:
     $ref: paths/child/child-reading-reminders.yaml
   /v1/children/{childId}/reading-reminders/{reminderId}:
     $ref: paths/child/child-reading-reminder-by-id.yaml
-  # --- Specialist Care (Person 1) ---
+  # --- Specialist Care (Mariam) ---
   /v1/specialist/licences:
     $ref: paths/specialist/licences.yaml
   /v1/specialist/licences/{licenceId}:
@@ -195,7 +195,7 @@ paths:
     $ref: paths/specialist/child-specialist-note-by-id.yaml
   /v1/children/{childId}/shared-notes:
     $ref: paths/specialist/child-shared-notes.yaml
-  # --- Content (Person 2) ---
+  # --- Content (Rahma) ---
   /v1/stories:
     $ref: paths/content/stories.yaml
   /v1/stories/{storyId}:
@@ -224,6 +224,8 @@ paths:
     $ref: paths/content/downloaded-story-by-id.yaml
   /v1/encouragement-messages:
     $ref: paths/content/encouragement-messages.yaml
+  # --- Reading & Learning (Rahma) ---
+  # --- Reading & Learning (Person 2) ---
   /v1/sessions:
     $ref: paths/reading/sessions.yaml
   /v1/sessions/{sessionId}:
@@ -252,6 +254,8 @@ paths:
     $ref: paths/reading/child-certificates.yaml
   /v1/games:
     $ref: paths/reading/games.yaml
+  # --- Platform & Governance (Rahma) ---
+  # --- Platform & Governance (Person 2) ---
   /v1/admin/audit-logs:
     $ref: paths/admin/audit-logs.yaml
   /v1/admin/flagged-items:

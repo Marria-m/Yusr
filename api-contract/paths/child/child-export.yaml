@@ -1,4 +1,4 @@
-# Owner: Person 1 (Child Profile & Preferences). UC #P12. Maps to ChildProfile.exportData(format).
+# Owner: Mariam (Child Profile & Preferences). UC #P12. Maps to ChildProfile.exportData(format).
 parameters:
   - name: childId
     in: path

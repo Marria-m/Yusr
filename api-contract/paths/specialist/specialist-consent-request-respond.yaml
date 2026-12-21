@@ -1,4 +1,4 @@
-# Owner: Person 1 (Specialist Care). UC #S8. Maps to ConsentLink.accept / decline.
+# Owner: Mariam (Specialist Care). UC #S8. Maps to ConsentLink.accept / decline.
 parameters:
   - name: consentId
     in: path

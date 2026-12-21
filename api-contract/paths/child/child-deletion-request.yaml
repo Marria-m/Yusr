@@ -1,4 +1,4 @@
-# Owner: Person 1 (Child Profile & Preferences). UC #P12. Maps to ChildProfile.requestDeletion(password, scope).
+# Owner: Mariam (Child Profile & Preferences). UC #P12. Maps to ChildProfile.requestDeletion(password, scope).
 parameters:
   - name: childId
     in: path

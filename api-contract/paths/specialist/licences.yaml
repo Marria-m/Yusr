@@ -1,4 +1,4 @@
-# Owner: Person 1 (Specialist Care). UC #S2. Accessible to Unverified/Pending specialists.
+# Owner: Mariam (Specialist Care). UC #S2. Accessible to Unverified/Pending specialists.
 get:
   tags: [Specialist]
   summary: List the signed-in specialist's licence documents

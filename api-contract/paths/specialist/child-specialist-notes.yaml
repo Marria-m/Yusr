@@ -1,4 +1,4 @@
-# Owner: Person 1 (Specialist Care). UC #S9. Specialist-only endpoint (Private notes NEVER returned to parents).
+# Owner: Mariam (Specialist Care). UC #S9. Specialist-only endpoint (Private notes NEVER returned to parents).
 parameters:
   - name: childId
     in: path

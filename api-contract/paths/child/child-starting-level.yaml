@@ -1,4 +1,4 @@
-# Owner: Person 1 (Child Profile & Preferences). UC #C1. Maps to ChildProfile.setStartingLevel.
+# Owner: Mariam (Child Profile & Preferences). UC #C1. Maps to ChildProfile.setStartingLevel.
 parameters:
   - name: childId
     in: path

@@ -1,4 +1,4 @@
-# Owner: Person 1 (Child Profile & Preferences). UC #P4. Maps to update / enable / disable.
+# Owner: Mariam (Child Profile & Preferences). UC #P4. Maps to update / enable / disable.
 parameters:
   - name: childId
     in: path

@@ -1,4 +1,4 @@
-# Owner: Person 1 (Specialist Care). UC #S2. Maps to LicenceDocument.replaceFile(file).
+# Owner: Mariam (Specialist Care). UC #S2. Maps to LicenceDocument.replaceFile(file).
 parameters:
   - name: licenceId
     in: path

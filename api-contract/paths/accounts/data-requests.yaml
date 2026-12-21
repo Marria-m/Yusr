@@ -1,4 +1,4 @@
-# Owner: Person 1 (Accounts & Access). UC #P2, #P12.
+# Owner: Mariam (Accounts & Access). UC #P2, #P12.
 get:
   tags: [Parent]
   summary: List data requests submitted by the parent

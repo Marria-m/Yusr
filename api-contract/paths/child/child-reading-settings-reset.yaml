@@ -1,4 +1,4 @@
-# Owner: Person 1 (Child Profile & Preferences). UC #P4, #C13. Maps to ReadingSettings.resetToDefaults().
+# Owner: Mariam (Child Profile & Preferences). UC #P4, #C13. Maps to ReadingSettings.resetToDefaults().
 parameters:
   - name: childId
     in: path

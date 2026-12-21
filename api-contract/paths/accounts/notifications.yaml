@@ -1,4 +1,4 @@
-# Owner: Person 1 (Accounts & Access). UC #P10, #S2, #S8, #S11.
+# Owner: Mariam (Accounts & Access). UC #P10, #S2, #S8, #S11.
 get:
   tags: [Auth]
   summary: List notifications for the signed-in user

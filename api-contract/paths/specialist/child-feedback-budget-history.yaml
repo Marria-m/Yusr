@@ -1,4 +1,4 @@
-# Owner: Person 1 (Specialist Care). UC #S6.
+# Owner: Mariam (Specialist Care). UC #S6.
 parameters:
   - name: childId
     in: path

@@ -1,4 +1,4 @@
-# Owner: Person 1 (Specialist Care). UC #S4. Verified specialists only.
+# Owner: Mariam (Specialist Care). UC #S4. Verified specialists only.
 get:
   tags: [Specialist]
   summary: View supervised children dashboard

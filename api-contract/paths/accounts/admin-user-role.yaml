@@ -1,4 +1,4 @@
-# Owner: Person 1 (Accounts & Access). UC #A1. Admin Type B only.
+# Owner: Mariam (Accounts & Access). UC #A1. Admin Type B only.
 parameters:
   - name: userId
     in: path

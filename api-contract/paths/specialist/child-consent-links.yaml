@@ -1,4 +1,4 @@
-# Owner: Person 1 (Specialist Care). UC #P11 (Parent sends request to Specialist; Specialist accepts/declines in UC #S8).
+# Owner: Mariam (Specialist Care). UC #P11 (Parent sends request to Specialist; Specialist accepts/declines in UC #S8).
 parameters:
   - name: childId
     in: path

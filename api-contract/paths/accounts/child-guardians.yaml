@@ -1,4 +1,4 @@
-# Owner: Person 1 (Accounts & Access). UC #P10.
+# Owner: Mariam (Accounts & Access). UC #P10.
 parameters:
   - name: childId
     in: path

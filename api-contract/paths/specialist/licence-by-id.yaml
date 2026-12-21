@@ -1,4 +1,4 @@
-# Owner: Person 1 (Specialist Care). UC #S2. Maps to LicenceDocument.updateDetails & delete.
+# Owner: Mariam (Specialist Care). UC #S2. Maps to LicenceDocument.updateDetails & delete.
 parameters:
   - name: licenceId
     in: path

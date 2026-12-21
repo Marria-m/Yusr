@@ -1,4 +1,4 @@
-# Owner: Person 1 (Accounts & Access). Best-practice action endpoint (never exposes raw codes).
+# Owner: Mariam (Accounts & Access). Best-practice action endpoint (never exposes raw codes).
 post:
   tags: [Auth]
   summary: Verify an OTP or verification code

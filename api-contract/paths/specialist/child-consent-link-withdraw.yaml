@@ -1,4 +1,4 @@
-# Owner: Person 1 (Specialist Care). UC #P11, #S8. Maps to ConsentLink.withdraw / revoke.
+# Owner: Mariam (Specialist Care). UC #P11, #S8. Maps to ConsentLink.withdraw / revoke.
 parameters:
   - name: childId
     in: path

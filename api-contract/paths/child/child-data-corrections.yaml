@@ -1,4 +1,4 @@
-# Owner: Person 1 (Child Profile & Preferences). UC #P12. Maps to ChildProfile.correctData(item, value).
+# Owner: Mariam (Child Profile & Preferences). UC #P12. Maps to ChildProfile.correctData(item, value).
 parameters:
   - name: childId
     in: path

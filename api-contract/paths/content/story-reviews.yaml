@@ -1,4 +1,4 @@
-# Seed example (UC P7). Owner: Person 2.
+# Seed example (UC P7). Owner: Rahma.
 # The review is recorded against the story's current pending version
 # (StoryReview belongs to StoryVersion in the class diagram).
 parameters:

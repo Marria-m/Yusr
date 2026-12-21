@@ -1,4 +1,4 @@
-# Owner: Person 1 (Child Profile & Preferences). UC #P3.
+# Owner: Mariam (Child Profile & Preferences). UC #P3.
 parameters:
   - name: childId
     in: path
