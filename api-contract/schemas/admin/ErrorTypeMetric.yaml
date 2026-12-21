@@ -1,0 +1,6 @@
+type: object
+required: [errorType, count, rate]
+properties:
+  errorType: { $ref: ../reading/WordErrorType.yaml }
+  count:     { type: integer, minimum: 0 }
+  rate:      { type: number, format: float, minimum: 0, maximum: 1 }

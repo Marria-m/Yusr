@@ -84,6 +84,26 @@ paths:
     $ref: paths/reading/child-certificates.yaml
   /v1/games:
     $ref: paths/reading/games.yaml
+  /v1/admin/audit-logs:
+    $ref: paths/admin/audit-logs.yaml
+  /v1/admin/flagged-items:
+    $ref: paths/admin/flagged-items.yaml
+  /v1/admin/flagged-items/{flaggedItemId}:
+    $ref: paths/admin/flagged-item-by-id.yaml
+  /v1/admin/feature-flags:
+    $ref: paths/admin/feature-flags.yaml
+  /v1/admin/feature-flags/{flagKey}:
+    $ref: paths/admin/feature-flag-by-key.yaml
+  /v1/admin/game-packs:
+    $ref: paths/admin/game-packs.yaml
+  /v1/admin/game-packs/{packId}:
+    $ref: paths/admin/game-pack-by-id.yaml
+  /v1/admin/models:
+    $ref: paths/admin/models.yaml
+  /v1/admin/models/{modelId}/activate:
+    $ref: paths/admin/model-activate.yaml
+  /v1/admin/evaluation-reports:
+    $ref: paths/admin/evaluation-reports.yaml
 
 components:
   securitySchemes:

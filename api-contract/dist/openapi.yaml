@@ -2014,6 +2014,514 @@ paths:
                       $ref: '#/components/schemas/Game'
         '401':
           $ref: '#/components/responses/Unauthorized'
+  /v1/admin/audit-logs:
+    get:
+      tags:
+        - Admin
+      summary: List audit logs
+      description: Returns a paginated list of platform audit log entries (Admin only).
+      operationId: listAuditLogs
+      x-uc: A1, A4, S6, A9
+      security:
+        - adminJwt: []
+      parameters:
+        - name: actorId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: action
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: targetType
+          in: query
+          required: false
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Paginated list of audit logs
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - meta
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AuditLog'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /v1/admin/flagged-items:
+    get:
+      tags:
+        - Admin
+      summary: List flagged content items
+      description: Returns a paginated moderation queue of flagged stories, versions, or uploads.
+      operationId: listFlaggedItems
+      x-uc: A3, P6, P7
+      security:
+        - adminJwt: []
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/FlaggedItemStatus'
+        - name: targetType
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/FlaggedItemTargetType'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Paginated list of flagged items
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - meta
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/FlaggedItem'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /v1/admin/flagged-items/{flaggedItemId}:
+    parameters:
+      - name: flaggedItemId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags:
+        - Admin
+      summary: Get flagged item details
+      description: Returns details of a flagged content item.
+      operationId: getFlaggedItem
+      x-uc: A3
+      security:
+        - adminJwt: []
+      responses:
+        '200':
+          description: Flagged item details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlaggedItem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags:
+        - Admin
+      summary: Resolve or dismiss a flagged item
+      description: Updates moderation status and resolution note for a flagged item.
+      operationId: resolveFlaggedItem
+      x-uc: A3, P6, P7
+      security:
+        - adminJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  $ref: '#/components/schemas/FlaggedItemStatus'
+                resolutionNote:
+                  type: string
+      responses:
+        '200':
+          description: Flagged item updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlaggedItem'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/admin/feature-flags:
+    get:
+      tags:
+        - Admin
+      summary: List feature flags
+      description: Returns all platform feature flags and their enabled states.
+      operationId: listFeatureFlags
+      x-uc: A5
+      security:
+        - adminJwt: []
+      responses:
+        '200':
+          description: List of feature flags
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/FeatureFlag'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /v1/admin/feature-flags/{flagKey}:
+    parameters:
+      - name: flagKey
+        in: path
+        required: true
+        schema:
+          type: string
+    patch:
+      tags:
+        - Admin
+      summary: Toggle a feature flag
+      description: Enables or disables a platform feature flag.
+      operationId: updateFeatureFlag
+      x-uc: A5
+      security:
+        - adminJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - enabled
+              properties:
+                enabled:
+                  type: boolean
+      responses:
+        '200':
+          description: Feature flag updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureFlag'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/admin/game-packs:
+    get:
+      tags:
+        - Admin
+      summary: List game packs
+      description: Returns all configurable game packs and their enabled states.
+      operationId: listGamePacks
+      x-uc: A5
+      security:
+        - adminJwt: []
+      responses:
+        '200':
+          description: List of game packs
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/GamePack'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /v1/admin/game-packs/{packId}:
+    parameters:
+      - name: packId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      tags:
+        - Admin
+      summary: Update a game pack
+      description: Enables/disables a game pack or updates its included games.
+      operationId: updateGamePack
+      x-uc: A5
+      security:
+        - adminJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled:
+                  type: boolean
+                gameIds:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+      responses:
+        '200':
+          description: Game pack updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GamePack'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/admin/models:
+    get:
+      tags:
+        - Admin
+      summary: List AI/speech model versions
+      description: Returns registered model versions and their deployment status.
+      operationId: listModelVersions
+      x-uc: A6
+      security:
+        - adminJwt: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Paginated list of model versions
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - meta
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ModelVersion'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags:
+        - Admin
+      summary: Register a new model version
+      description: Registers a new AI or speech recognition model version in staging.
+      operationId: registerModelVersion
+      x-uc: A6
+      security:
+        - adminJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - modelName
+                - versionTag
+              properties:
+                modelName:
+                  type: string
+                versionTag:
+                  type: string
+                notes:
+                  type: string
+      responses:
+        '201':
+          description: Model version registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelVersion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /v1/admin/models/{modelId}/activate:
+    parameters:
+      - name: modelId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags:
+        - Admin
+      summary: Activate or roll back to a model version
+      description: Promotes the specified model version to Active (and deprecates the previous active version).
+      operationId: activateModelVersion
+      x-uc: A6
+      security:
+        - adminJwt: []
+      responses:
+        '200':
+          description: Model version activated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelVersion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /v1/admin/evaluation-reports:
+    get:
+      tags:
+        - Admin
+      summary: List model evaluation reports
+      description: Returns evaluation reports with accuracy and per-error-type metrics.
+      operationId: listEvaluationReports
+      x-uc: A7
+      security:
+        - adminJwt: []
+      parameters:
+        - name: modelVersionId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Paginated list of evaluation reports
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - meta
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/EvaluationReport'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags:
+        - Admin
+      summary: Record a model evaluation report
+      description: Stores a new evaluation report for a model version.
+      operationId: createEvaluationReport
+      x-uc: A7
+      security:
+        - adminJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - modelVersionId
+                - sampleSize
+                - overallAccuracy
+                - wordErrorRate
+                - errorMetrics
+              properties:
+                modelVersionId:
+                  type: string
+                  format: uuid
+                sampleSize:
+                  type: integer
+                  minimum: 1
+                overallAccuracy:
+                  type: number
+                  format: float
+                  minimum: 0
+                  maximum: 1
+                wordErrorRate:
+                  type: number
+                  format: float
+                  minimum: 0
+                  maximum: 1
+                errorMetrics:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/ErrorTypeMetric'
+      responses:
+        '201':
+          description: Evaluation report recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvaluationReport'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
 components:
   securitySchemes:
     parentJwt:
@@ -2878,6 +3386,222 @@ components:
           minimum: 1
         isActive:
           type: boolean
+    AuditLog:
+      type: object
+      required:
+        - id
+        - actorId
+        - actorRole
+        - action
+        - targetType
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        actorId:
+          type: string
+          format: uuid
+        actorRole:
+          type: string
+        action:
+          type: string
+        targetType:
+          type: string
+        targetId:
+          type: string
+          format: uuid
+          nullable: true
+        details:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    FlaggedItemStatus:
+      type: string
+      enum:
+        - Open
+        - UnderReview
+        - Resolved
+        - Dismissed
+    FlaggedItemTargetType:
+      type: string
+      enum:
+        - Story
+        - StoryVersion
+        - MaterialUpload
+        - EncouragementMessage
+    FlaggedItem:
+      type: object
+      required:
+        - id
+        - targetType
+        - targetId
+        - reason
+        - status
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        targetType:
+          $ref: '#/components/schemas/FlaggedItemTargetType'
+        targetId:
+          type: string
+          format: uuid
+        reason:
+          type: string
+        status:
+          $ref: '#/components/schemas/FlaggedItemStatus'
+        reportedByUserId:
+          type: string
+          format: uuid
+          nullable: true
+        reviewedByAdminId:
+          type: string
+          format: uuid
+          nullable: true
+        resolutionNote:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        resolvedAt:
+          type: string
+          format: date-time
+          nullable: true
+    FeatureFlag:
+      type: object
+      required:
+        - key
+        - name
+        - enabled
+        - updatedAt
+      properties:
+        key:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        enabled:
+          type: boolean
+        updatedAt:
+          type: string
+          format: date-time
+    GamePack:
+      type: object
+      required:
+        - id
+        - name
+        - slug
+        - enabled
+        - gameIds
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+        enabled:
+          type: boolean
+        gameIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        updatedAt:
+          type: string
+          format: date-time
+    ModelVersionStatus:
+      type: string
+      enum:
+        - Staging
+        - Active
+        - Deprecated
+        - RolledBack
+    ModelVersion:
+      type: object
+      required:
+        - id
+        - modelName
+        - versionTag
+        - status
+      properties:
+        id:
+          type: string
+          format: uuid
+        modelName:
+          type: string
+        versionTag:
+          type: string
+        status:
+          $ref: '#/components/schemas/ModelVersionStatus'
+        deployedAt:
+          type: string
+          format: date-time
+          nullable: true
+        notes:
+          type: string
+    ErrorTypeMetric:
+      type: object
+      required:
+        - errorType
+        - count
+        - rate
+      properties:
+        errorType:
+          $ref: '#/components/schemas/WordErrorType'
+        count:
+          type: integer
+          minimum: 0
+        rate:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+    EvaluationReport:
+      type: object
+      required:
+        - id
+        - modelVersionId
+        - sampleSize
+        - overallAccuracy
+        - wordErrorRate
+        - errorMetrics
+        - generatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        modelVersionId:
+          type: string
+          format: uuid
+        sampleSize:
+          type: integer
+          minimum: 1
+        overallAccuracy:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+        wordErrorRate:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+        errorMetrics:
+          type: array
+          items:
+            $ref: '#/components/schemas/ErrorTypeMetric'
+        generatedAt:
+          type: string
+          format: date-time
   responses:
     Unauthorized:
       description: Missing, invalid or expired credentials

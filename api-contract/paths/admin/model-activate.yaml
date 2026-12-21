@@ -1,0 +1,24 @@
+parameters:
+  - name: modelId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+
+post:
+  tags: [Admin]
+  summary: Activate or roll back to a model version
+  description: Promotes the specified model version to Active (and deprecates the previous active version).
+  operationId: activateModelVersion
+  x-uc: A6
+  security:
+    - adminJwt: []
+  responses:
+    "200":
+      description: Model version activated
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/admin/ModelVersion.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }

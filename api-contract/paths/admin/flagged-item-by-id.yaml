@@ -1,0 +1,52 @@
+parameters:
+  - name: flaggedItemId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+
+get:
+  tags: [Admin]
+  summary: Get flagged item details
+  description: Returns details of a flagged content item.
+  operationId: getFlaggedItem
+  x-uc: A3
+  security:
+    - adminJwt: []
+  responses:
+    "200":
+      description: Flagged item details
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/admin/FlaggedItem.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+
+patch:
+  tags: [Admin]
+  summary: Resolve or dismiss a flagged item
+  description: Updates moderation status and resolution note for a flagged item.
+  operationId: resolveFlaggedItem
+  x-uc: A3, P6, P7
+  security:
+    - adminJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [status]
+          properties:
+            status:         { $ref: ../../schemas/admin/FlaggedItemStatus.yaml }
+            resolutionNote: { type: string }
+  responses:
+    "200":
+      description: Flagged item updated
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/admin/FlaggedItem.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

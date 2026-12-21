@@ -56,13 +56,13 @@ Fill this **before** writing endpoints. One row per class that needs an API. Rul
 | StarAward | Reading & Learning | Person 2 | C7 | `/v1/children/{childId}/stars` | GET, POST | DeviceToken, Parent (GET) | DONE |
 | Streak | Reading & Learning | Person 2 | C12 | `/v1/children/{childId}/streak` | GET | DeviceToken, Parent, Specialist | DONE |
 | AchievementCertificate | Reading & Learning | Person 2 | P14 | `/v1/children/{childId}/certificates` | GET | DeviceToken, Parent | DONE |
-| AuditLog | Platform & Governance | Person 2 | A1, A4, S6, A9 |  |  |  | TODO |
-| FlaggedItem | Platform & Governance | Person 2 | A3, P6, P7 |  |  |  | TODO |
-| FeatureFlag | Platform & Governance | Person 2 | A5 |  |  |  | TODO |
-| GamePack | Platform & Governance | Person 2 | A5 |  |  |  | TODO |
-| ModelVersion | Platform & Governance | Person 2 | A6 |  |  |  | TODO |
-| EvaluationReport | Platform & Governance | Person 2 | A7 |  |  |  | TODO |
-| ErrorTypeMetric | Platform & Governance | Person 2 | A7 |  |  |  | TODO |
-| DecisionEngine | Platform & Governance | Person 2 | C1, C2, C10 |  |  |  | TODO |
-| SpeechRecognizer | Platform & Governance | Person 2 | C2 |  |  |  | TODO |
-| SafetyFilter | Platform & Governance | Person 2 | C4, C7, C8, P6 |  |  |  | TODO |
+| AuditLog | Platform & Governance | Person 2 | A1, A4, S6, A9 | `/v1/admin/audit-logs` | GET | Admin | DONE |
+| FlaggedItem | Platform & Governance | Person 2 | A3, P6, P7 | `/v1/admin/flagged-items`, `/v1/admin/flagged-items/{flaggedItemId}` | GET, PATCH | Admin | DONE |
+| FeatureFlag | Platform & Governance | Person 2 | A5 | `/v1/admin/feature-flags`, `/v1/admin/feature-flags/{flagKey}` | GET, PATCH | Admin | DONE |
+| GamePack | Platform & Governance | Person 2 | A5 | `/v1/admin/game-packs`, `/v1/admin/game-packs/{packId}` | GET, PATCH | Admin | DONE |
+| ModelVersion | Platform & Governance | Person 2 | A6 | `/v1/admin/models`, `/v1/admin/models/{modelId}/activate` | GET, POST | Admin | DONE |
+| EvaluationReport | Platform & Governance | Person 2 | A7 | `/v1/admin/evaluation-reports` | GET, POST | Admin | DONE |
+| ErrorTypeMetric | Platform & Governance | Person 2 | A7 | (embedded in `EvaluationReport`) | — | Admin | DONE |
+| DecisionEngine | Platform & Governance | Person 2 | C1, C2, C10 |  |  |  | N/A (Internal service) |
+| SpeechRecognizer | Platform & Governance | Person 2 | C2 |  |  |  | N/A (Internal service) |
+| SafetyFilter | Platform & Governance | Person 2 | C4, C7, C8, P6 |  |  |  | N/A (Internal service) |

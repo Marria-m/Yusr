@@ -1,0 +1,22 @@
+get:
+  tags: [Admin]
+  summary: List game packs
+  description: Returns all configurable game packs and their enabled states.
+  operationId: listGamePacks
+  x-uc: A5
+  security:
+    - adminJwt: []
+  responses:
+    "200":
+      description: List of game packs
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/admin/GamePack.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }

@@ -1,0 +1,33 @@
+parameters:
+  - name: flagKey
+    in: path
+    required: true
+    schema: { type: string }
+
+patch:
+  tags: [Admin]
+  summary: Toggle a feature flag
+  description: Enables or disables a platform feature flag.
+  operationId: updateFeatureFlag
+  x-uc: A5
+  security:
+    - adminJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [enabled]
+          properties:
+            enabled: { type: boolean }
+  responses:
+    "200":
+      description: Feature flag updated
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/admin/FeatureFlag.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

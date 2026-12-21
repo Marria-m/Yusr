@@ -1,0 +1,22 @@
+get:
+  tags: [Admin]
+  summary: List feature flags
+  description: Returns all platform feature flags and their enabled states.
+  operationId: listFeatureFlags
+  x-uc: A5
+  security:
+    - adminJwt: []
+  responses:
+    "200":
+      description: List of feature flags
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/admin/FeatureFlag.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }

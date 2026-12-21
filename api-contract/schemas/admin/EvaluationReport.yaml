@@ -1,0 +1,12 @@
+type: object
+required: [id, modelVersionId, sampleSize, overallAccuracy, wordErrorRate, errorMetrics, generatedAt]
+properties:
+  id:              { type: string, format: uuid }
+  modelVersionId:  { type: string, format: uuid }
+  sampleSize:      { type: integer, minimum: 1 }
+  overallAccuracy: { type: number, format: float, minimum: 0, maximum: 1 }
+  wordErrorRate:   { type: number, format: float, minimum: 0, maximum: 1 }
+  errorMetrics:
+    type: array
+    items: { $ref: ./ErrorTypeMetric.yaml }
+  generatedAt:     { type: string, format: date-time }
