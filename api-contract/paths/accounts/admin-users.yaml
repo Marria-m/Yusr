@@ -1,0 +1,40 @@
+# Owner: Person 1 (Accounts & Access). UC #A1. Admin Type B only.
+get:
+  tags: [Admin]
+  summary: Search and list users (Admin Type B)
+  description: "Returns paginated account information only (no raw child recordings). Restricted to Admin Type B."
+  operationId: listAdminUsers
+  x-uc: A1
+  x-roles: [admin:B]
+  security:
+    - adminJwt: []
+  parameters:
+    - $ref: ../../common/parameters.yaml#/Page
+    - $ref: ../../common/parameters.yaml#/Limit
+    - name: query
+      in: query
+      required: false
+      schema: { type: string }
+    - name: role
+      in: query
+      required: false
+      schema: { $ref: ../../schemas/accounts/UserRole.yaml }
+    - name: status
+      in: query
+      required: false
+      schema: { $ref: ../../schemas/accounts/AccountStatus.yaml }
+  responses:
+    "200":
+      description: Paginated list of users
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items, meta]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/accounts/UserSummary.yaml }
+              meta: { $ref: ../../common/PageMeta.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }

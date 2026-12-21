@@ -1,0 +1,21 @@
+# Owner: Person 1 (Accounts & Access). UC #P10 (cancel pending invitation).
+parameters:
+  - name: invitationId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+delete:
+  tags: [Parent]
+  summary: Cancel (revoke) a pending second-guardian invitation
+  description: "Only the primary guardian can cancel a pending invitation. The invitation link immediately becomes invalid."
+  operationId: cancelParentInvitation
+  x-uc: P10
+  security:
+    - parentJwt: []
+  responses:
+    "204":
+      description: Invitation revoked
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }

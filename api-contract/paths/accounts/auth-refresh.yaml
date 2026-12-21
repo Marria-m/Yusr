@@ -1,0 +1,25 @@
+# Owner: Person 1 (Accounts & Access).
+post:
+  tags: [Auth]
+  summary: Refresh an access token
+  description: "Exchanges a valid refresh token for a new access and refresh token pair."
+  operationId: refreshToken
+  x-uc: "P1, S1, A1"
+  security: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [refreshToken]
+          properties:
+            refreshToken: { type: string }
+  responses:
+    "200":
+      description: Token refreshed
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/accounts/AuthTokens.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }

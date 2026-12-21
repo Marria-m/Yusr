@@ -1,0 +1,61 @@
+# Owner: Person 1 (Accounts & Access). UC #P10 (Parent.inviteSecondGuardian).
+get:
+  tags: [Parent]
+  summary: List second-guardian invitations sent by the parent
+  description: "Returns paginated invitations sent by the primary guardian."
+  operationId: listParentInvitations
+  x-uc: P10
+  security:
+    - parentJwt: []
+  parameters:
+    - $ref: ../../common/parameters.yaml#/Page
+    - $ref: ../../common/parameters.yaml#/Limit
+    - name: status
+      in: query
+      required: false
+      schema: { $ref: ../../schemas/accounts/InvitationStatus.yaml }
+  responses:
+    "200":
+      description: Paginated invitations
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items, meta]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/accounts/Invitation.yaml }
+              meta: { $ref: ../../common/PageMeta.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+post:
+  tags: [Parent]
+  summary: Invite a second guardian
+  description: "Only the primary guardian may invite a second guardian for one or more selected children. Rejects self-invite or duplicate pending invites (409)."
+  operationId: inviteSecondGuardian
+  x-uc: P10
+  security:
+    - parentJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [email, childProfileIds]
+          properties:
+            email: { type: string, format: email }
+            childProfileIds:
+              type: array
+              minItems: 1
+              items: { type: string, format: uuid }
+  responses:
+    "201":
+      description: Invitation created and email sent
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/accounts/Invitation.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }

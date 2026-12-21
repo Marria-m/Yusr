@@ -1,0 +1,19 @@
+# Public summary of a User account (never exposes passwordHash or PIN hashes).
+type: object
+required: [id, name, email, role, status]
+properties:
+  id:        { type: string, format: uuid }
+  name:      { type: string, example: Mariam Ahmed }
+  email:     { type: string, format: email }
+  phone:     { type: string, nullable: true }
+  role:      { $ref: ./UserRole.yaml }
+  adminType:
+    allOf:
+      - $ref: ./AdminType.yaml
+    nullable: true
+    description: Present only when role is Admin.
+  status:    { $ref: ./AccountStatus.yaml }
+  lockedUntil:
+    type: string
+    format: date-time
+    nullable: true

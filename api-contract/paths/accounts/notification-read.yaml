@@ -1,0 +1,24 @@
+# Owner: Person 1 (Accounts & Access). Maps to Notification.markAsRead().
+parameters:
+  - name: notificationId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+patch:
+  tags: [Auth]
+  summary: Mark a notification as read
+  description: "Marks the specified notification belonging to the current user as read."
+  operationId: markNotificationAsRead
+  x-uc: "P10, S2, S8, S11"
+  security:
+    - parentJwt: []
+    - specialistJwt: []
+    - adminJwt: []
+  responses:
+    "200":
+      description: Notification marked as read
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/accounts/Notification.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

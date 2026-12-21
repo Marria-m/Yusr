@@ -1,0 +1,37 @@
+# Owner: Person 1 (Accounts & Access). UC #S1.
+post:
+  tags: [Auth]
+  summary: Register a new specialist account
+  description: "Starts specialist registration and sends a one-time verification code (OTP) to the phone number. Once verified, the account is created with verificationStatus = Unverified so the specialist can upload licence documents (UC #S2). Full specialist access is granted only after an admin approves the licence and sends the verification email (verificationStatus = Verified). Subsequent logins use email and password."
+  operationId: registerSpecialist
+  x-uc: S1
+  security: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [name, phone, email, password, specialty, termsAccepted]
+          properties:
+            name:          { type: string, minLength: 2, maxLength: 100 }
+            phone:         { type: string }
+            email:         { type: string, format: email }
+            password:      { type: string, format: password }
+            specialty:     { type: string }
+            workplace:     { type: string, nullable: true }
+            termsAccepted: { type: boolean, enum: [true] }
+  responses:
+    "201":
+      description: Verification code sent
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [userId, verification]
+            properties:
+              userId:       { type: string, format: uuid }
+              verification: { $ref: ../../schemas/accounts/VerificationChallenge.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }
+    "429": { $ref: ../../common/responses.yaml#/TooManyRequests }

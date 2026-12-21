@@ -1,0 +1,34 @@
+# Owner: Person 1 (Accounts & Access). UC #P1.
+post:
+  tags: [Auth]
+  summary: Register a new parent account
+  description: "Creates a pending parent registration and sends a verification code. Account activation requires verifying the code and recording explicit Arabic parental consent (POST /v1/parent/consents)."
+  operationId: registerParent
+  x-uc: P1
+  security: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [name, email, password]
+          properties:
+            name:     { type: string, minLength: 2, maxLength: 100 }
+            email:    { type: string, format: email }
+            phone:    { type: string, nullable: true }
+            password: { type: string, format: password }
+  responses:
+    "201":
+      description: Verification code sent
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [userId, verification]
+            properties:
+              userId:       { type: string, format: uuid }
+              verification: { $ref: ../../schemas/accounts/VerificationChallenge.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }
+    "429": { $ref: ../../common/responses.yaml#/TooManyRequests }

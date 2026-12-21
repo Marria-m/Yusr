@@ -1,0 +1,2481 @@
+openapi: 3.0.3
+info:
+  title: Yusr API
+  version: 1.0.0-draft
+  description: |
+    Contract-first API for Yusr. This file is the single source of truth for the
+    backend (.NET) and the mobile app (Flutter). Edit the files under `paths/` and
+    `schemas/`; never edit `dist/openapi.yaml` by hand (it is generated).
+  contact:
+    name: Yusr team
+servers:
+  - url: http://localhost:5000
+    description: Local backend
+  - url: http://localhost:4010
+    description: Prism mock server
+tags:
+  - name: Auth
+    description: Registration, login, device linking (Person 1)
+  - name: Parent
+    description: Parent zone (Person 1)
+  - name: Child
+    description: Child profile and settings (Person 1)
+  - name: Specialist
+    description: Specialist area, plans, notes, consent (Person 1)
+  - name: Stories
+    description: Library, uploads, reviews (Person 2)
+  - name: Sessions
+    description: Reading sessions and analysis (Person 2)
+  - name: Games
+    description: Games and rewards (Person 2)
+  - name: Admin
+    description: Admin back-office (Person 2)
+  - name: Sync
+    description: Offline synchronisation (Person 2)
+paths:
+  /v1/auth/login:
+    post:
+      tags:
+        - Auth
+      summary: Sign in with email and password
+      description: 'Authenticates a Parent, Specialist, or Admin account using email and password. Repeated wrong passwords lock the account temporarily (429). Unverified or Pending specialists may sign in only to view their status, edit their profile, and upload licence documents (UC #S2); all child-data and clinical endpoints return 403 until verificationStatus is Verified (Blocked returns 403 on sign-in).'
+      operationId: login
+      x-uc: P1, S1, A1
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  format: password
+      responses:
+        '200':
+          description: Signed in successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokens'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /v1/auth/refresh:
+    post:
+      tags:
+        - Auth
+      summary: Refresh an access token
+      description: Exchanges a valid refresh token for a new access and refresh token pair.
+      operationId: refreshToken
+      x-uc: P1, S1, A1
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - refreshToken
+              properties:
+                refreshToken:
+                  type: string
+      responses:
+        '200':
+          description: Token refreshed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokens'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /v1/auth/logout:
+    post:
+      tags:
+        - Auth
+      summary: Sign out and revoke the refresh token
+      description: Invalidates the provided refresh token so it can no longer be used.
+      operationId: logout
+      x-uc: P2, S3, A1
+      security:
+        - parentJwt: []
+        - specialistJwt: []
+        - adminJwt: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refreshToken:
+                  type: string
+      responses:
+        '204':
+          description: Signed out
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /v1/auth/me:
+    get:
+      tags:
+        - Auth
+      summary: Get the currently authenticated user
+      description: Returns a summary of the signed-in Parent, Specialist, or Admin account.
+      operationId: getCurrentUser
+      x-uc: P2, S3, A1
+      security:
+        - parentJwt: []
+        - specialistJwt: []
+        - adminJwt: []
+      responses:
+        '200':
+          description: Current user summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSummary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /v1/auth/me/password:
+    put:
+      tags:
+        - Auth
+      summary: Change the current user's password
+      description: Changes the account password after verifying the current password. Sends a key-event email in Arabic for parents. Repeated wrong current passwords lock the action temporarily (429).
+      operationId: changePassword
+      x-uc: P2
+      security:
+        - parentJwt: []
+        - specialistJwt: []
+        - adminJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - currentPassword
+                - newPassword
+              properties:
+                currentPassword:
+                  type: string
+                  format: password
+                newPassword:
+                  type: string
+                  format: password
+      responses:
+        '204':
+          description: Password changed
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /v1/auth/password-reset/request:
+    post:
+      tags:
+        - Auth
+      summary: Request a password reset code
+      description: Sends a one-time reset code to the email if an account exists. Returns a neutral response to prevent account enumeration.
+      operationId: requestPasswordReset
+      x-uc: P2, S1, A9
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+              properties:
+                email:
+                  type: string
+                  format: email
+      responses:
+        '202':
+          description: Reset instructions sent if the account exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerificationChallenge'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /v1/auth/password-reset/confirm:
+    post:
+      tags:
+        - Auth
+      summary: Confirm password reset with verification code
+      description: Verifies the reset code and sets a new password for the account.
+      operationId: confirmPasswordReset
+      x-uc: P2, S1, A9
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - code
+                - newPassword
+              properties:
+                email:
+                  type: string
+                  format: email
+                code:
+                  type: string
+                newPassword:
+                  type: string
+                  format: password
+      responses:
+        '204':
+          description: Password reset successfully
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /v1/auth/verification-codes/verify:
+    post:
+      tags:
+        - Auth
+      summary: Verify an OTP or verification code
+      description: Verifies a one-time code for registration (email or phone). Wrong or expired codes return 400/401; too many wrong attempts pause verification (429).
+      operationId: verifyCode
+      x-uc: P1, S1, A9
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - target
+                - purpose
+                - code
+              properties:
+                target:
+                  type: string
+                  description: Email address or phone number that received the code.
+                purpose:
+                  $ref: '#/components/schemas/CodePurpose'
+                code:
+                  type: string
+      responses:
+        '200':
+          description: Code verified (returns a short-lived verification token for completing onboarding/consent)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - verified
+                properties:
+                  verified:
+                    type: boolean
+                    example: true
+                  verificationToken:
+                    type: string
+                    nullable: true
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /v1/auth/verification-codes/resend:
+    post:
+      tags:
+        - Auth
+      summary: Resend a verification code
+      description: Issues a new verification code and invalidates the previous one. Subject to cooldown and max-resend limits (429).
+      operationId: resendVerificationCode
+      x-uc: P1, P2, S1, S3, A9
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - target
+                - purpose
+              properties:
+                target:
+                  type: string
+                purpose:
+                  $ref: '#/components/schemas/CodePurpose'
+      responses:
+        '200':
+          description: New verification code sent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerificationChallenge'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /v1/auth/register/parent:
+    post:
+      tags:
+        - Auth
+      summary: Register a new parent account
+      description: Creates a pending parent registration and sends a verification code. Account activation requires verifying the code and recording explicit Arabic parental consent (POST /v1/parent/consents).
+      operationId: registerParent
+      x-uc: P1
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - email
+                - password
+              properties:
+                name:
+                  type: string
+                  minLength: 2
+                  maxLength: 100
+                email:
+                  type: string
+                  format: email
+                phone:
+                  type: string
+                  nullable: true
+                password:
+                  type: string
+                  format: password
+      responses:
+        '201':
+          description: Verification code sent
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - userId
+                  - verification
+                properties:
+                  userId:
+                    type: string
+                    format: uuid
+                  verification:
+                    $ref: '#/components/schemas/VerificationChallenge'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /v1/auth/register/specialist:
+    post:
+      tags:
+        - Auth
+      summary: Register a new specialist account
+      description: 'Starts specialist registration and sends a one-time verification code (OTP) to the phone number. Once verified, the account is created with verificationStatus = Unverified so the specialist can upload licence documents (UC #S2). Full specialist access is granted only after an admin approves the licence and sends the verification email (verificationStatus = Verified). Subsequent logins use email and password.'
+      operationId: registerSpecialist
+      x-uc: S1
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - phone
+                - email
+                - password
+                - specialty
+                - termsAccepted
+              properties:
+                name:
+                  type: string
+                  minLength: 2
+                  maxLength: 100
+                phone:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  format: password
+                specialty:
+                  type: string
+                workplace:
+                  type: string
+                  nullable: true
+                termsAccepted:
+                  type: boolean
+                  enum:
+                    - true
+      responses:
+        '201':
+          description: Verification code sent
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - userId
+                  - verification
+                properties:
+                  userId:
+                    type: string
+                    format: uuid
+                  verification:
+                    $ref: '#/components/schemas/VerificationChallenge'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /v1/auth/register/admin:
+    post:
+      tags:
+        - Auth
+      summary: Register an admin account using an invitation
+      description: Creates a pending admin account from a valid invitation token. The email and adminType come from the invitation and cannot be changed. Sends an email verification code.
+      operationId: registerAdmin
+      x-uc: A9
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - invitationToken
+                - name
+                - password
+              properties:
+                invitationToken:
+                  type: string
+                name:
+                  type: string
+                  minLength: 2
+                  maxLength: 100
+                password:
+                  type: string
+                  format: password
+      responses:
+        '201':
+          description: Pending admin account created and verification email sent
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - userId
+                  - adminType
+                  - verification
+                properties:
+                  userId:
+                    type: string
+                    format: uuid
+                  adminType:
+                    $ref: '#/components/schemas/AdminType'
+                  verification:
+                    $ref: '#/components/schemas/VerificationChallenge'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /v1/device-links:
+    post:
+      tags:
+        - Auth
+      summary: Link a child's device using the QR code or PIN
+      description: 'Used by the child app after the parent shows the QR code or PIN. Rate-limited: repeated wrong codes lock the link (429).'
+      operationId: linkChildDevice
+      x-uc: C1
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                qrToken:
+                  type: string
+                pin:
+                  type: string
+              oneOf:
+                - required:
+                    - qrToken
+                - required:
+                    - pin
+      responses:
+        '201':
+          description: Device linked
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - deviceToken
+                  - childProfile
+                properties:
+                  deviceToken:
+                    type: string
+                  childProfile:
+                    $ref: '#/components/schemas/ChildProfile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /v1/parent/consents:
+    post:
+      tags:
+        - Parent
+      summary: Record explicit parental consent in Arabic
+      description: 'Records timestamped parental consent and activates the parent account after contact verification (UC #P1). Returns auth tokens on activation.'
+      operationId: submitParentalConsent
+      x-uc: P1
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - verificationToken
+                - textVersion
+                - accepted
+              properties:
+                verificationToken:
+                  type: string
+                textVersion:
+                  type: string
+                  example: '1.0'
+                accepted:
+                  type: boolean
+                  enum:
+                    - true
+      responses:
+        '201':
+          description: Consent recorded and parent account activated
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - consent
+                  - auth
+                properties:
+                  consent:
+                    $ref: '#/components/schemas/ParentalConsent'
+                  auth:
+                    $ref: '#/components/schemas/AuthTokens'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /v1/parent/me:
+    get:
+      tags:
+        - Parent
+      summary: View the signed-in parent's profile and settings
+      description: Returns parent name, email, read-only role indicator, notification toggle, and account status.
+      operationId: getParentProfile
+      x-uc: P2
+      security:
+        - parentJwt: []
+      responses:
+        '200':
+          description: Parent profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParentProfile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags:
+        - Parent
+      summary: Update parent name or notification preference
+      description: Updates non-email profile details (name) and/or notificationsEnabled. Key-event emails cannot be disabled.
+      operationId: updateParentProfile
+      x-uc: P2
+      security:
+        - parentJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 2
+                  maxLength: 100
+                notificationsEnabled:
+                  type: boolean
+      responses:
+        '200':
+          description: Updated parent profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParentProfile'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /v1/parent/me/email-change:
+    post:
+      tags:
+        - Parent
+      summary: Request a login email change
+      description: Checks the current password, validates that newEmail is unused, and sends a verification code to newEmail. Previous email remains active until confirmed.
+      operationId: requestParentEmailChange
+      x-uc: P2
+      security:
+        - parentJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - newEmail
+                - currentPassword
+              properties:
+                newEmail:
+                  type: string
+                  format: email
+                currentPassword:
+                  type: string
+                  format: password
+      responses:
+        '202':
+          description: Verification code sent to the new email
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerificationChallenge'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /v1/parent/me/email-change/confirm:
+    post:
+      tags:
+        - Parent
+      summary: Confirm login email change with verification code
+      description: Verifies the code sent to the new email, updates the login email, and sends Arabic confirmation to the new email and notice to the old email.
+      operationId: confirmParentEmailChange
+      x-uc: P2
+      security:
+        - parentJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - newEmail
+                - code
+              properties:
+                newEmail:
+                  type: string
+                  format: email
+                code:
+                  type: string
+      responses:
+        '200':
+          description: Email changed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParentProfile'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /v1/parent/me/deletion-request:
+    get:
+      tags:
+        - Parent
+      summary: Get the pending account deletion request, if any
+      description: Returns the parent's active pending account deletion request with its deadline and status.
+      operationId: getParentDeletionRequest
+      x-uc: P2
+      security:
+        - parentJwt: []
+      responses:
+        '200':
+          description: Pending deletion request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+        - Parent
+      summary: Request account deletion
+      description: Creates a pending account deletion request in the data-request workflow after confirming the parent's password. The account stays active until completed and can be cancelled. Sends a key-event email in Arabic.
+      operationId: requestAccountDeletion
+      x-uc: P2
+      security:
+        - parentJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - password
+              properties:
+                password:
+                  type: string
+                  format: password
+      responses:
+        '201':
+          description: Deletion request created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataRequest'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    delete:
+      tags:
+        - Parent
+      summary: Cancel a pending account deletion request
+      description: Cancels a pending deletion request after confirming the parent's password. Sends a key-event email in Arabic.
+      operationId: cancelAccountDeletion
+      x-uc: P2
+      security:
+        - parentJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - password
+              properties:
+                password:
+                  type: string
+                  format: password
+      responses:
+        '204':
+          description: Deletion request cancelled
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /v1/parent/pin:
+    put:
+      tags:
+        - Parent
+      summary: Change or reset the Parent PIN
+      description: Updates the Parent PIN using either currentPin (normal change) or accountPassword (Forgot PIN flow). Rejects weak/repeated PINs (e.g. 1234). Sends a key-event email in Arabic.
+      operationId: changeParentPin
+      x-uc: P2
+      security:
+        - parentJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - newPin
+              properties:
+                currentPin:
+                  type: string
+                  pattern: ^[0-9]{4,6}$
+                accountPassword:
+                  type: string
+                  format: password
+                newPin:
+                  type: string
+                  pattern: ^[0-9]{4,6}$
+              oneOf:
+                - required:
+                    - currentPin
+                - required:
+                    - accountPassword
+      responses:
+        '204':
+          description: Parent PIN updated
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /v1/parent/pin/verify:
+    post:
+      tags:
+        - Parent
+      summary: Verify the Parent PIN to unlock the Parent Zone
+      description: Validates the Parent PIN at the Child Gate. Repeated failed attempts lock PIN entry temporarily (429) and notify the parent.
+      operationId: verifyParentPin
+      x-uc: P5
+      security:
+        - parentJwt: []
+        - deviceToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - pin
+              properties:
+                pin:
+                  type: string
+                  pattern: ^[0-9]{4,6}$
+      responses:
+        '200':
+          description: Parent PIN verified
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - unlocked
+                properties:
+                  unlocked:
+                    type: boolean
+                    example: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /v1/parent/data-requests:
+    get:
+      tags:
+        - Parent
+      summary: List data requests submitted by the parent
+      description: Returns paginated account and child data deletion requests with type, deadline, and status.
+      operationId: listDataRequests
+      x-uc: P2, P12
+      security:
+        - parentJwt: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/RequestStatus'
+      responses:
+        '200':
+          description: Paginated list of data requests
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - meta
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DataRequest'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /v1/parent/invitations:
+    get:
+      tags:
+        - Parent
+      summary: List second-guardian invitations sent by the parent
+      description: Returns paginated invitations sent by the primary guardian.
+      operationId: listParentInvitations
+      x-uc: P10
+      security:
+        - parentJwt: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/InvitationStatus'
+      responses:
+        '200':
+          description: Paginated invitations
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - meta
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Invitation'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags:
+        - Parent
+      summary: Invite a second guardian
+      description: Only the primary guardian may invite a second guardian for one or more selected children. Rejects self-invite or duplicate pending invites (409).
+      operationId: inviteSecondGuardian
+      x-uc: P10
+      security:
+        - parentJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - childProfileIds
+              properties:
+                email:
+                  type: string
+                  format: email
+                childProfileIds:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: string
+                    format: uuid
+      responses:
+        '201':
+          description: Invitation created and email sent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invitation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /v1/parent/invitations/{invitationId}:
+    parameters:
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    delete:
+      tags:
+        - Parent
+      summary: Cancel (revoke) a pending second-guardian invitation
+      description: Only the primary guardian can cancel a pending invitation. The invitation link immediately becomes invalid.
+      operationId: cancelParentInvitation
+      x-uc: P10
+      security:
+        - parentJwt: []
+      responses:
+        '204':
+          description: Invitation revoked
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /v1/parent/invitations/{invitationId}/resend:
+    parameters:
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags:
+        - Parent
+      summary: Resend a pending second-guardian invitation
+      description: Sends a new invitation link with a fresh expiry date and invalidates the previous link. Primary guardian only.
+      operationId: resendParentInvitation
+      x-uc: P10
+      security:
+        - parentJwt: []
+      responses:
+        '200':
+          description: Invitation resent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invitation'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /v1/invitations/{token}:
+    parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      tags:
+        - Auth
+      summary: Preview an invitation by token
+      description: Validates an invitation token (second guardian or admin invite) and returns read-only details such as email, type, adminType, status, and expiry.
+      operationId: previewInvitation
+      x-uc: P10, A9
+      security: []
+      responses:
+        '200':
+          description: Invitation details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invitation'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /v1/invitations/{token}/accept:
+    parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      tags:
+        - Parent
+      summary: Accept a second-guardian invitation
+      description: Links the signed-in parent to the invited child(ren) with Second guardian role. The signed-in user's email must match the invitation email.
+      operationId: acceptInvitation
+      x-uc: P10
+      security:
+        - parentJwt: []
+      responses:
+        '200':
+          description: Invitation accepted and guardian links created
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - invitation
+                  - links
+                properties:
+                  invitation:
+                    $ref: '#/components/schemas/Invitation'
+                  links:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/GuardianLink'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /v1/children/{childId}/guardians:
+    parameters:
+      - name: childId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags:
+        - Parent
+      summary: List guardians linked to a child
+      description: Returns the 1–2 GuardianLink records for the specified child.
+      operationId: listChildGuardians
+      x-uc: P10
+      security:
+        - parentJwt: []
+      responses:
+        '200':
+          description: List of guardians
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GuardianLink'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/children/{childId}/guardians/{parentId}:
+    parameters:
+      - name: childId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: parentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    delete:
+      tags:
+        - Parent
+      summary: Remove a second guardian from a child
+      description: Primary guardian only. Removes the second guardian's link to the child; their own parent account remains active.
+      operationId: removeSecondGuardian
+      x-uc: P10
+      security:
+        - parentJwt: []
+      responses:
+        '204':
+          description: Second guardian removed
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /v1/specialist/me:
+    get:
+      tags:
+        - Specialist
+      summary: View the signed-in specialist's profile
+      description: 'Returns profile details, overall verificationStatus, pendingSpecialty (if any), and linkedChildrenCount (no child-identifying data). Accessible to Unverified/Pending specialists so they can track verification status and upload certificates (UC #S2).'
+      operationId: getSpecialistProfile
+      x-uc: S3
+      security:
+        - specialistJwt: []
+      responses:
+        '200':
+          description: Specialist profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpecialistProfile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags:
+        - Specialist
+      summary: Edit specialist email or workplace
+      description: Updates editable profile fields (email, workplace). Changing phone requires OTP (POST /v1/specialist/me/phone-change) and changing specialty requires admin approval (POST /v1/specialist/me/specialty-change).
+      operationId: updateSpecialistProfile
+      x-uc: S3
+      security:
+        - specialistJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                workplace:
+                  type: string
+                  nullable: true
+      responses:
+        '200':
+          description: Updated specialist profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpecialistProfile'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /v1/specialist/me/phone-change:
+    post:
+      tags:
+        - Specialist
+      summary: Request a specialist phone number change
+      description: Validates that newPhone is not already registered and sends an OTP code to newPhone. The old phone stays active until confirmed.
+      operationId: requestSpecialistPhoneChange
+      x-uc: S3
+      security:
+        - specialistJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - newPhone
+              properties:
+                newPhone:
+                  type: string
+      responses:
+        '202':
+          description: Verification code sent to the new phone number
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerificationChallenge'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /v1/specialist/me/phone-change/confirm:
+    post:
+      tags:
+        - Specialist
+      summary: Confirm specialist phone number change with OTP
+      description: Verifies the OTP sent to newPhone and replaces the specialist's phone number.
+      operationId: confirmSpecialistPhoneChange
+      x-uc: S3
+      security:
+        - specialistJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - newPhone
+                - code
+              properties:
+                newPhone:
+                  type: string
+                code:
+                  type: string
+      responses:
+        '200':
+          description: Phone number updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpecialistProfile'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /v1/specialist/me/specialty-change:
+    post:
+      tags:
+        - Specialist
+      summary: Request a specialty change (requires admin approval)
+      description: Submits a pending specialty change for admin verification based on uploaded licence documents. Current specialty remains active until approved.
+      operationId: requestSpecialistSpecialtyChange
+      x-uc: S3
+      security:
+        - specialistJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - specialty
+              properties:
+                specialty:
+                  type: string
+      responses:
+        '202':
+          description: Specialty change request submitted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpecialistProfile'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /v1/notifications:
+    get:
+      tags:
+        - Auth
+      summary: List notifications for the signed-in user
+      description: Returns paginated in-app notifications ordered newest first.
+      operationId: listNotifications
+      x-uc: P10, S2, S8, S11
+      security:
+        - parentJwt: []
+        - specialistJwt: []
+        - adminJwt: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - name: isRead
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Paginated notifications
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - meta
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Notification'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /v1/notifications/{notificationId}/read:
+    parameters:
+      - name: notificationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      tags:
+        - Auth
+      summary: Mark a notification as read
+      description: Marks the specified notification belonging to the current user as read.
+      operationId: markNotificationAsRead
+      x-uc: P10, S2, S8, S11
+      security:
+        - parentJwt: []
+        - specialistJwt: []
+        - adminJwt: []
+      responses:
+        '200':
+          description: Notification marked as read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/problem-reports:
+    get:
+      tags:
+        - Auth
+      summary: List problem reports submitted by the signed-in user
+      description: Returns paginated problem reports and feedback submitted by the parent or specialist, including any admin replies.
+      operationId: listProblemReports
+      x-uc: P13, S11
+      security:
+        - parentJwt: []
+        - specialistJwt: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Paginated problem reports
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - meta
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ProblemReport'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags:
+        - Auth
+      summary: Submit a problem report or feedback
+      description: 'Available in Parent Zone (UC #P13) and Specialist Area (UC #S11), never in Child Zone. Accepts an optional screenshot (JPG, JPEG, PNG) and diagnostic logs without audio or child-identifying data. Specialists must explicitly pass logsConsent = true to attach logs. Reports of kind ContentProblem queue the referenced story in the admin flagged queue (UC #A3).'
+      operationId: submitProblemReport
+      x-uc: P13, S11
+      security:
+        - parentJwt: []
+        - specialistJwt: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - description
+              properties:
+                kind:
+                  allOf:
+                    - $ref: '#/components/schemas/ReportKind'
+                  description: Required for parents (UC
+                category:
+                  type: string
+                  description: Used by specialists (UC
+                description:
+                  type: string
+                  minLength: 1
+                relatedStoryId:
+                  type: string
+                  format: uuid
+                  description: Story/content ID when kind is ContentProblem.
+                screenshot:
+                  type: string
+                  format: binary
+                  description: Optional screenshot (JPG, JPEG, PNG).
+                diagnosticLogs:
+                  type: string
+                  description: Optional sanitized technical logs (no audio or child-identifying data).
+                logsConsent:
+                  type: boolean
+                  description: Explicit specialist consent before sending logs (UC
+      responses:
+        '201':
+          description: Report submitted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemReport'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /v1/admin/users:
+    get:
+      tags:
+        - Admin
+      summary: Search and list users (Admin Type B)
+      description: Returns paginated account information only (no raw child recordings). Restricted to Admin Type B.
+      operationId: listAdminUsers
+      x-uc: A1
+      x-roles:
+        - admin:B
+      security:
+        - adminJwt: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - name: query
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: role
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/UserRole'
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/AccountStatus'
+      responses:
+        '200':
+          description: Paginated list of users
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - meta
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/UserSummary'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /v1/admin/users/{userId}:
+    parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags:
+        - Admin
+      summary: View a user's account details (Admin Type B)
+      description: Returns account information only (name, email, role, adminType, status). Restricted to Admin Type B.
+      operationId: getAdminUser
+      x-uc: A1
+      x-roles:
+        - admin:B
+      security:
+        - adminJwt: []
+      responses:
+        '200':
+          description: User account summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSummary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/admin/users/{userId}/suspend:
+    parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags:
+        - Admin
+      summary: Suspend a user account (Admin Type B)
+      description: Suspends the user account immediately and records an immutable audit log entry. Restricted to Admin Type B.
+      operationId: suspendUser
+      x-uc: A1
+      x-roles:
+        - admin:B
+      security:
+        - adminJwt: []
+      responses:
+        '200':
+          description: User suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSummary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /v1/admin/users/{userId}/role:
+    parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      tags:
+        - Admin
+      summary: Assign or change a user's role (Admin Type B)
+      description: Changes the user's role immediately and records an audit log entry. When role is changed to Specialist, verificationStatus is automatically set to Unverified. Restricted to Admin Type B.
+      operationId: assignUserRole
+      x-uc: A1
+      x-roles:
+        - admin:B
+      security:
+        - adminJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - role
+              properties:
+                role:
+                  $ref: '#/components/schemas/UserRole'
+                adminType:
+                  allOf:
+                    - $ref: '#/components/schemas/AdminType'
+                  description: Required when role is Admin.
+      responses:
+        '200':
+          description: Role updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSummary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/admin/invitations:
+    get:
+      tags:
+        - Admin
+      summary: List admin invitations (Admin Type B)
+      description: Returns paginated invitations sent to prospective admins. Restricted to Admin Type B.
+      operationId: listAdminInvitations
+      x-uc: A1
+      x-roles:
+        - admin:B
+      security:
+        - adminJwt: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/InvitationStatus'
+      responses:
+        '200':
+          description: Paginated admin invitations
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - meta
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Invitation'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags:
+        - Admin
+      summary: Invite a new admin (Admin Type B)
+      description: Creates a pending admin invitation with type A (Content Admin) or B (Release Admin), sends the registration link email, and records an audit log entry. Restricted to Admin Type B.
+      operationId: inviteAdmin
+      x-uc: A1, A9
+      x-roles:
+        - admin:B
+      security:
+        - adminJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - adminType
+              properties:
+                email:
+                  type: string
+                  format: email
+                adminType:
+                  $ref: '#/components/schemas/AdminType'
+      responses:
+        '201':
+          description: Admin invitation created and sent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invitation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /v1/stories/{storyId}/reviews:
+    parameters:
+      - name: storyId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags:
+        - Stories
+      summary: Parent reviews an AI-generated story
+      description: Records the parent's decision on the story's current pending version. Only the parent who owns the child can review.
+      operationId: reviewStory
+      x-uc: P7
+      security:
+        - parentJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - decision
+              properties:
+                decision:
+                  $ref: '#/components/schemas/ReviewDecision'
+                note:
+                  type: string
+                editedText:
+                  type: string
+                  description: Required when decision is EditedAndApproved.
+      responses:
+        '201':
+          description: Review recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoryReview'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+components:
+  securitySchemes:
+    parentJwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Parent access token.
+    specialistJwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Specialist access token. Child data also needs an Active consent link.
+    adminJwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Admin access token (type A or B in the `adminType` claim).
+    deviceToken:
+      type: http
+      scheme: bearer
+      description: Child device token returned by POST /v1/device-links (C1).
+  schemas:
+    UserRole:
+      type: string
+      enum:
+        - Parent
+        - Specialist
+        - Admin
+    AdminType:
+      type: string
+      enum:
+        - A
+        - B
+    AccountStatus:
+      type: string
+      enum:
+        - Pending
+        - Active
+        - Suspended
+    UserSummary:
+      type: object
+      required:
+        - id
+        - name
+        - email
+        - role
+        - status
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: Mariam Ahmed
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+          nullable: true
+        role:
+          $ref: '#/components/schemas/UserRole'
+        adminType:
+          allOf:
+            - $ref: '#/components/schemas/AdminType'
+          nullable: true
+          description: Present only when role is Admin.
+        status:
+          $ref: '#/components/schemas/AccountStatus'
+        lockedUntil:
+          type: string
+          format: date-time
+          nullable: true
+    AuthTokens:
+      type: object
+      required:
+        - accessToken
+        - refreshToken
+        - expiresIn
+        - user
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        expiresIn:
+          type: integer
+          description: Access token lifetime in seconds.
+          example: 900
+        user:
+          $ref: '#/components/schemas/UserSummary'
+    Problem:
+      type: object
+      required:
+        - type
+        - title
+        - status
+      properties:
+        type:
+          type: string
+          description: URI or short code identifying the error kind.
+          example: https://yusr.app/errors/invalid-code
+        title:
+          type: string
+          example: Invalid code
+        status:
+          type: integer
+          example: 401
+        detail:
+          type: string
+          example: The QR code or PIN is wrong or expired.
+        instance:
+          type: string
+        errors:
+          type: array
+          description: Field-level validation errors (400 only).
+          items:
+            type: object
+            required:
+              - field
+              - message
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+    CodePurpose:
+      type: string
+      enum:
+        - EmailVerification
+        - PhoneVerification
+        - EmailChange
+        - PhoneChange
+        - PasswordReset
+    VerificationChallenge:
+      type: object
+      required:
+        - target
+        - purpose
+        - expiresAt
+        - resendCount
+      properties:
+        target:
+          type: string
+          description: Masked or destination email / phone number.
+          example: m***@example.com
+        purpose:
+          $ref: '#/components/schemas/CodePurpose'
+        expiresAt:
+          type: string
+          format: date-time
+        resendAvailableAt:
+          type: string
+          format: date-time
+          nullable: true
+        resendCount:
+          type: integer
+          minimum: 0
+        lockedUntil:
+          type: string
+          format: date-time
+          nullable: true
+    Companion:
+      type: string
+      enum:
+        - Boy
+        - Girl
+    ChildProfile:
+      type: object
+      required:
+        - id
+        - alias
+        - age
+        - companion
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        alias:
+          type: string
+          example: Salma
+        age:
+          type: integer
+          minimum: 6
+          maximum: 10
+        picture:
+          type: string
+        companion:
+          $ref: '#/components/schemas/Companion'
+        startingLevel:
+          type: integer
+        isLevelProvisional:
+          type: boolean
+        favouriteTopics:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+    ParentalConsent:
+      type: object
+      required:
+        - id
+        - acceptedAt
+        - textVersion
+      properties:
+        id:
+          type: string
+          format: uuid
+        acceptedAt:
+          type: string
+          format: date-time
+        textVersion:
+          type: string
+          example: '1.0'
+    GuardianRole:
+      type: string
+      enum:
+        - Primary
+        - Second
+    ParentProfile:
+      type: object
+      required:
+        - id
+        - name
+        - email
+        - status
+        - notificationsEnabled
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        emailVerified:
+          type: boolean
+        phone:
+          type: string
+          nullable: true
+        role:
+          allOf:
+            - $ref: '#/components/schemas/GuardianRole'
+          nullable: true
+          description: Read-only guardian role indicator when viewing a shared child context.
+        status:
+          $ref: '#/components/schemas/AccountStatus'
+        notificationsEnabled:
+          type: boolean
+        failedPinAttempts:
+          type: integer
+          minimum: 0
+        pinLockedUntil:
+          type: string
+          format: date-time
+          nullable: true
+        lockedUntil:
+          type: string
+          format: date-time
+          nullable: true
+    DataRequestType:
+      type: string
+      enum:
+        - AccountDeletion
+        - ChildDataDeletion
+        - ChildProfileDeletion
+    RequestStatus:
+      type: string
+      enum:
+        - Pending
+        - Cancelled
+        - Completed
+    DataRequest:
+      type: object
+      required:
+        - id
+        - type
+        - requestedAt
+        - deadline
+        - status
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          $ref: '#/components/schemas/DataRequestType'
+        childProfileId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Present for child-scoped requests (UC
+        scope:
+          type: string
+          nullable: true
+          description: Optional description of selected child data when deleting partial data (UC
+        requestedAt:
+          type: string
+          format: date-time
+        deadline:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/RequestStatus'
+    PageMeta:
+      type: object
+      required:
+        - page
+        - limit
+        - total
+      properties:
+        page:
+          type: integer
+          minimum: 1
+          example: 1
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+          example: 20
+        total:
+          type: integer
+          minimum: 0
+          example: 57
+    InvitationStatus:
+      type: string
+      enum:
+        - Pending
+        - Accepted
+        - Revoked
+        - Expired
+    InvitationType:
+      type: string
+      enum:
+        - SecondGuardian
+        - AdminInvite
+    Invitation:
+      type: object
+      required:
+        - id
+        - type
+        - email
+        - expiresAt
+        - status
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          $ref: '#/components/schemas/InvitationType'
+        email:
+          type: string
+          format: email
+        adminType:
+          allOf:
+            - $ref: '#/components/schemas/AdminType'
+          nullable: true
+          description: Set only when type is AdminInvite.
+        childProfileIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: One or more child profile IDs for a SecondGuardian invite (UC
+        expiresAt:
+          type: string
+          format: date-time
+        status:
+          $ref: '#/components/schemas/InvitationStatus'
+    GuardianLink:
+      type: object
+      required:
+        - parentId
+        - childProfileId
+        - role
+        - linkedAt
+      properties:
+        parentId:
+          type: string
+          format: uuid
+        childProfileId:
+          type: string
+          format: uuid
+        parentName:
+          type: string
+        parentEmail:
+          type: string
+          format: email
+        role:
+          $ref: '#/components/schemas/GuardianRole'
+        linkedAt:
+          type: string
+          format: date-time
+    VerificationStatus:
+      type: string
+      enum:
+        - Unverified
+        - Pending
+        - Verified
+        - Blocked
+    SpecialistProfile:
+      type: object
+      required:
+        - id
+        - name
+        - email
+        - specialty
+        - verificationStatus
+        - status
+        - termsAcceptedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+          nullable: true
+        specialty:
+          type: string
+        pendingSpecialty:
+          type: string
+          nullable: true
+          description: Requested specialty awaiting admin approval (UC
+        workplace:
+          type: string
+          nullable: true
+        verificationStatus:
+          $ref: '#/components/schemas/VerificationStatus'
+        status:
+          $ref: '#/components/schemas/AccountStatus'
+        termsAcceptedAt:
+          type: string
+          format: date-time
+        linkedChildrenCount:
+          type: integer
+          minimum: 0
+          description: Count of children with an Active consent link (no child-identifying data).
+    NotificationType:
+      type: string
+      enum:
+        - InvitationAccepted
+        - SpecialistStatusChanged
+        - LicenceReviewed
+        - ConsentRequested
+        - ConsentResponded
+        - ConsentRevoked
+        - ConsentExpired
+        - ProblemReportReplied
+        - PasswordChanged
+        - PinChanged
+        - EmailChanged
+        - DataRequestCreated
+        - DataRequestCancelled
+        - DataExported
+        - GateLockout
+    Notification:
+      type: object
+      required:
+        - id
+        - type
+        - message
+        - isKeyEvent
+        - isRead
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          $ref: '#/components/schemas/NotificationType'
+        message:
+          type: string
+        isKeyEvent:
+          type: boolean
+          description: Key-event notifications (account, consent, export, deletion) cannot be disabled.
+        isRead:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    ReportKind:
+      type: string
+      enum:
+        - AppProblem
+        - ContentProblem
+        - GeneralFeedback
+    ProblemReportStatus:
+      type: string
+      enum:
+        - Submitted
+        - InReview
+        - Replied
+        - Closed
+    ProblemReport:
+      type: object
+      required:
+        - id
+        - referenceNumber
+        - reporterRole
+        - description
+        - logsAttached
+        - status
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        referenceNumber:
+          type: string
+          example: PR-2026-0042
+        reporterRole:
+          $ref: '#/components/schemas/UserRole'
+        kind:
+          allOf:
+            - $ref: '#/components/schemas/ReportKind'
+          nullable: true
+          description: Used by parents in UC
+        category:
+          type: string
+          nullable: true
+          description: Used by specialists in UC
+        description:
+          type: string
+        screenshotUrl:
+          type: string
+          format: uri
+          nullable: true
+        logsAttached:
+          type: boolean
+        relatedStoryId:
+          type: string
+          format: uuid
+          nullable: true
+          description: When kind is ContentProblem, links the item added to the admin flagged queue (UC
+        status:
+          $ref: '#/components/schemas/ProblemReportStatus'
+        reply:
+          type: string
+          nullable: true
+        repliedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    ReviewDecision:
+      type: string
+      enum:
+        - Approved
+        - EditedAndApproved
+        - Rejected
+    StoryReview:
+      type: object
+      required:
+        - id
+        - storyVersionId
+        - decision
+        - decidedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        storyVersionId:
+          type: string
+          format: uuid
+        decision:
+          $ref: '#/components/schemas/ReviewDecision'
+        note:
+          type: string
+        decidedAt:
+          type: string
+          format: date-time
+  responses:
+    BadRequest:
+      description: Validation failed
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Unauthorized:
+      description: Missing, invalid or expired credentials
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Forbidden:
+      description: Authenticated but not allowed (wrong role, or no active consent link)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    TooManyRequests:
+      description: Too many attempts (rate limit or lockout)
+      headers:
+        Retry-After:
+          description: Seconds to wait before retrying
+          schema:
+            type: integer
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Conflict:
+      description: State conflict (for example the item was already reviewed)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: Resource not found
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  parameters:
+    Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20

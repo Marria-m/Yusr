@@ -1,0 +1,11 @@
+type: object
+required: [id, type, message, isKeyEvent, isRead, createdAt]
+properties:
+  id:         { type: string, format: uuid }
+  type:       { $ref: ./NotificationType.yaml }
+  message:    { type: string }
+  isKeyEvent:
+    type: boolean
+    description: Key-event notifications (account, consent, export, deletion) cannot be disabled.
+  isRead:     { type: boolean }
+  createdAt:  { type: string, format: date-time }

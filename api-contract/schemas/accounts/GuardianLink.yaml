@@ -1,0 +1,10 @@
+# Uses composite key (parentId, childProfileId) instead of a surrogate id (best practice for join entities).
+type: object
+required: [parentId, childProfileId, role, linkedAt]
+properties:
+  parentId:       { type: string, format: uuid }
+  childProfileId: { type: string, format: uuid }
+  parentName:     { type: string }
+  parentEmail:    { type: string, format: email }
+  role:           { $ref: ./GuardianRole.yaml }
+  linkedAt:       { type: string, format: date-time }

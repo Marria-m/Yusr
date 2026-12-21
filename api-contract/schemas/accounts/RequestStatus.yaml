@@ -1,0 +1,3 @@
+# Statuses for a data request (UC #P2, #P12).
+type: string
+enum: [Pending, Cancelled, Completed]

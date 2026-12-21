@@ -1,0 +1,6 @@
+type: object
+required: [id, acceptedAt, textVersion]
+properties:
+  id:          { type: string, format: uuid }
+  acceptedAt:  { type: string, format: date-time }
+  textVersion: { type: string, example: "1.0" }

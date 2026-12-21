@@ -1,0 +1,40 @@
+extends: ["spectral:oas"]
+rules:
+  yusr-path-versioned:
+    description: Every path must start with /v1/
+    severity: error
+    given: "$.paths[*]~"
+    then:
+      function: pattern
+      functionOptions:
+        match: "^/v1/"
+  yusr-operation-has-uc:
+    description: Every operation must name its source use case in x-uc (for example P7)
+    severity: error
+    given: "$.paths[*][get,put,post,delete,patch]"
+    then:
+      field: x-uc
+      function: truthy
+  yusr-security-declared:
+    description: Every operation must declare `security` (use [] for public endpoints)
+    severity: error
+    given: "$.paths[*][get,put,post,delete,patch]"
+    then:
+      field: security
+      function: defined
+  yusr-camel-case-properties:
+    description: JSON property names must be camelCase
+    severity: error
+    given: "$..properties[*]~"
+    then:
+      function: casing
+      functionOptions:
+        type: camel
+  yusr-no-secret-fields:
+    description: Never expose password or PIN hashes in the API
+    severity: error
+    given: "$..properties"
+    then:
+      - { field: passwordHash,  function: falsy }
+      - { field: pinHash,       function: falsy }
+      - { field: parentPinHash, function: falsy }

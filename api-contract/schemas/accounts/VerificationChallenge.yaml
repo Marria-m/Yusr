@@ -1,0 +1,13 @@
+# Safe metadata for an issued OTP / verification code (never exposes the raw code).
+type: object
+required: [target, purpose, expiresAt, resendCount]
+properties:
+  target:
+    type: string
+    description: Masked or destination email / phone number.
+    example: m***@example.com
+  purpose:           { $ref: ./CodePurpose.yaml }
+  expiresAt:         { type: string, format: date-time }
+  resendAvailableAt: { type: string, format: date-time, nullable: true }
+  resendCount:       { type: integer, minimum: 0 }
+  lockedUntil:       { type: string, format: date-time, nullable: true }

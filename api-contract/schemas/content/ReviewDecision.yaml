@@ -1,0 +1,3 @@
+# Same values as the ReviewDecision enum in the class diagram.
+type: string
+enum: [Approved, EditedAndApproved, Rejected]

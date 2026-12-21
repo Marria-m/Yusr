@@ -1,0 +1,3 @@
+# Purposes for one-time verification codes (UC #P1, #P2, #S1, #S3, #A9).
+type: string
+enum: [EmailVerification, PhoneVerification, EmailChange, PhoneChange, PasswordReset]

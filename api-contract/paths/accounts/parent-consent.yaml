@@ -1,0 +1,32 @@
+# Owner: Person 1 (Accounts & Access). UC #P1.
+post:
+  tags: [Parent]
+  summary: Record explicit parental consent in Arabic
+  description: "Records timestamped parental consent and activates the parent account after contact verification (UC #P1). Returns auth tokens on activation."
+  operationId: submitParentalConsent
+  x-uc: P1
+  security: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [verificationToken, textVersion, accepted]
+          properties:
+            verificationToken: { type: string }
+            textVersion:       { type: string, example: "1.0" }
+            accepted:          { type: boolean, enum: [true] }
+  responses:
+    "201":
+      description: Consent recorded and parent account activated
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [consent, auth]
+            properties:
+              consent: { $ref: ../../schemas/accounts/ParentalConsent.yaml }
+              auth:    { $ref: ../../schemas/accounts/AuthTokens.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }

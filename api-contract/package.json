@@ -1,0 +1,19 @@
+{
+  "name": "yusr-contract",
+  "private": true,
+  "description": "OpenAPI contract for Yusr (contract-first)",
+  "scripts": {
+    "lint": "spectral lint openapi.yaml",
+    "bundle": "redocly bundle openapi.yaml -o dist/openapi.yaml",
+    "check": "npm run lint && npm run bundle",
+    "preview": "redocly preview-docs openapi.yaml",
+    "mock": "prism mock dist/openapi.yaml -p 4010",
+    "gen:dart": "openapi-generator-cli generate -i dist/openapi.yaml -g dart-dio -o ../mobile/lib/api"
+  },
+  "devDependencies": {
+    "@openapitools/openapi-generator-cli": "^2",
+    "@redocly/cli": "^1",
+    "@stoplight/prism-cli": "^5",
+    "@stoplight/spectral-cli": "^6"
+  }
+}

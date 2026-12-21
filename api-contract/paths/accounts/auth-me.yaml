@@ -1,0 +1,18 @@
+# Owner: Person 1 (Accounts & Access).
+get:
+  tags: [Auth]
+  summary: Get the currently authenticated user
+  description: "Returns a summary of the signed-in Parent, Specialist, or Admin account."
+  operationId: getCurrentUser
+  x-uc: "P2, S3, A1"
+  security:
+    - parentJwt: []
+    - specialistJwt: []
+    - adminJwt: []
+  responses:
+    "200":
+      description: Current user summary
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/accounts/UserSummary.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }

@@ -1,0 +1,28 @@
+# RFC 7807 / 9457 problem details, served as application/problem+json
+type: object
+required: [type, title, status]
+properties:
+  type:
+    type: string
+    description: URI or short code identifying the error kind.
+    example: https://yusr.app/errors/invalid-code
+  title:
+    type: string
+    example: Invalid code
+  status:
+    type: integer
+    example: 401
+  detail:
+    type: string
+    example: The QR code or PIN is wrong or expired.
+  instance:
+    type: string
+  errors:
+    type: array
+    description: Field-level validation errors (400 only).
+    items:
+      type: object
+      required: [field, message]
+      properties:
+        field:   { type: string }
+        message: { type: string }

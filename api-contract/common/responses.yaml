@@ -1,0 +1,40 @@
+BadRequest:
+  description: Validation failed
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./Problem.yaml
+Unauthorized:
+  description: Missing, invalid or expired credentials
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./Problem.yaml
+Forbidden:
+  description: Authenticated but not allowed (wrong role, or no active consent link)
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./Problem.yaml
+NotFound:
+  description: Resource not found
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./Problem.yaml
+Conflict:
+  description: State conflict (for example the item was already reviewed)
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./Problem.yaml
+TooManyRequests:
+  description: Too many attempts (rate limit or lockout)
+  headers:
+    Retry-After:
+      description: Seconds to wait before retrying
+      schema: { type: integer }
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./Problem.yaml

@@ -1,0 +1,18 @@
+# Invitation representation (never exposes the raw token in list/detail responses).
+type: object
+required: [id, type, email, expiresAt, status]
+properties:
+  id:             { type: string, format: uuid }
+  type:           { $ref: ./InvitationType.yaml }
+  email:          { type: string, format: email }
+  adminType:
+    allOf:
+      - $ref: ./AdminType.yaml
+    nullable: true
+    description: Set only when type is AdminInvite.
+  childProfileIds:
+    type: array
+    items: { type: string, format: uuid }
+    description: One or more child profile IDs for a SecondGuardian invite (UC #P10). Empty/omitted for AdminInvite.
+  expiresAt:      { type: string, format: date-time }
+  status:         { $ref: ./InvitationStatus.yaml }

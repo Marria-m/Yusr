@@ -1,0 +1,25 @@
+# Owner: Person 1 (Accounts & Access). UC #A1. Admin Type B only.
+parameters:
+  - name: userId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+post:
+  tags: [Admin]
+  summary: Suspend a user account (Admin Type B)
+  description: "Suspends the user account immediately and records an immutable audit log entry. Restricted to Admin Type B."
+  operationId: suspendUser
+  x-uc: A1
+  x-roles: [admin:B]
+  security:
+    - adminJwt: []
+  responses:
+    "200":
+      description: User suspended
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/accounts/UserSummary.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }

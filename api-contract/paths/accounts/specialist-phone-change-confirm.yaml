@@ -1,0 +1,28 @@
+# Owner: Person 1 (Accounts & Access). UC #S3.
+post:
+  tags: [Specialist]
+  summary: Confirm specialist phone number change with OTP
+  description: "Verifies the OTP sent to newPhone and replaces the specialist's phone number."
+  operationId: confirmSpecialistPhoneChange
+  x-uc: S3
+  security:
+    - specialistJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [newPhone, code]
+          properties:
+            newPhone: { type: string }
+            code:     { type: string }
+  responses:
+    "200":
+      description: Phone number updated
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/accounts/SpecialistProfile.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "429": { $ref: ../../common/responses.yaml#/TooManyRequests }

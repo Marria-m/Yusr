@@ -1,0 +1,67 @@
+# Owner: Person 1 (Accounts & Access). UC #P2 (Parent.requestAccountDeletion / cancelDeletionRequest).
+get:
+  tags: [Parent]
+  summary: Get the pending account deletion request, if any
+  description: "Returns the parent's active pending account deletion request with its deadline and status."
+  operationId: getParentDeletionRequest
+  x-uc: P2
+  security:
+    - parentJwt: []
+  responses:
+    "200":
+      description: Pending deletion request
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/accounts/DataRequest.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+post:
+  tags: [Parent]
+  summary: Request account deletion
+  description: "Creates a pending account deletion request in the data-request workflow after confirming the parent's password. The account stays active until completed and can be cancelled. Sends a key-event email in Arabic."
+  operationId: requestAccountDeletion
+  x-uc: P2
+  security:
+    - parentJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [password]
+          properties:
+            password: { type: string, format: password }
+  responses:
+    "201":
+      description: Deletion request created
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/accounts/DataRequest.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }
+    "429": { $ref: ../../common/responses.yaml#/TooManyRequests }
+delete:
+  tags: [Parent]
+  summary: Cancel a pending account deletion request
+  description: "Cancels a pending deletion request after confirming the parent's password. Sends a key-event email in Arabic."
+  operationId: cancelAccountDeletion
+  x-uc: P2
+  security:
+    - parentJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [password]
+          properties:
+            password: { type: string, format: password }
+  responses:
+    "204":
+      description: Deletion request cancelled
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+    "429": { $ref: ../../common/responses.yaml#/TooManyRequests }

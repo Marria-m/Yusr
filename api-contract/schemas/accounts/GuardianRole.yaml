@@ -1,0 +1,3 @@
+# Same values as the GuardianRole enum diagram.
+type: string
+enum: [Primary, Second]

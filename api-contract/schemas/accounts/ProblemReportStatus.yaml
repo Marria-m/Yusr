@@ -1,0 +1,3 @@
+# Lifecycle statuses for a problem report (UC #P13, #S11).
+type: string
+enum: [Submitted, InReview, Replied, Closed]

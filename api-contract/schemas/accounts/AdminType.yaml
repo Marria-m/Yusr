@@ -1,0 +1,3 @@
+# Same values as the AdminType enum in the class diagram (Type A = Content Admin, Type B = Release Admin / full access).
+type: string
+enum: [A, B]

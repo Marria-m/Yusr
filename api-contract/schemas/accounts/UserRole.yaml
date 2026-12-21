@@ -1,0 +1,3 @@
+# Role assigned to a User account (derived from User subclasses and UC #A1 Assign Role).
+type: string
+enum: [Parent, Specialist, Admin]

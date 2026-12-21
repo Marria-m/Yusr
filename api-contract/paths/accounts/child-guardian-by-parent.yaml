@@ -1,0 +1,25 @@
+# Owner: Person 1 (Accounts & Access). UC #P10 (composite key: childId + parentId).
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+  - name: parentId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+delete:
+  tags: [Parent]
+  summary: Remove a second guardian from a child
+  description: "Primary guardian only. Removes the second guardian's link to the child; their own parent account remains active."
+  operationId: removeSecondGuardian
+  x-uc: P10
+  security:
+    - parentJwt: []
+  responses:
+    "204":
+      description: Second guardian removed
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }

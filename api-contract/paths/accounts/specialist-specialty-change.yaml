@@ -1,0 +1,26 @@
+# Owner: Person 1 (Accounts & Access). UC #S3.
+post:
+  tags: [Specialist]
+  summary: Request a specialty change (requires admin approval)
+  description: "Submits a pending specialty change for admin verification based on uploaded licence documents. Current specialty remains active until approved."
+  operationId: requestSpecialistSpecialtyChange
+  x-uc: S3
+  security:
+    - specialistJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [specialty]
+          properties:
+            specialty: { type: string }
+  responses:
+    "202":
+      description: Specialty change request submitted
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/accounts/SpecialistProfile.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }

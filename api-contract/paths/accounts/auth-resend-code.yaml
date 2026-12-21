@@ -1,0 +1,26 @@
+# Owner: Person 1 (Accounts & Access).
+post:
+  tags: [Auth]
+  summary: Resend a verification code
+  description: "Issues a new verification code and invalidates the previous one. Subject to cooldown and max-resend limits (429)."
+  operationId: resendVerificationCode
+  x-uc: "P1, P2, S1, S3, A9"
+  security: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [target, purpose]
+          properties:
+            target:  { type: string }
+            purpose: { $ref: ../../schemas/accounts/CodePurpose.yaml }
+  responses:
+    "200":
+      description: New verification code sent
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/accounts/VerificationChallenge.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "429": { $ref: ../../common/responses.yaml#/TooManyRequests }

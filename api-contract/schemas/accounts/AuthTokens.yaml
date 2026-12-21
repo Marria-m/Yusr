@@ -1,0 +1,10 @@
+type: object
+required: [accessToken, refreshToken, expiresIn, user]
+properties:
+  accessToken:  { type: string }
+  refreshToken: { type: string }
+  expiresIn:
+    type: integer
+    description: Access token lifetime in seconds.
+    example: 900
+  user: { $ref: ./UserSummary.yaml }

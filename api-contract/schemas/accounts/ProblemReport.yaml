@@ -1,0 +1,28 @@
+# Problem report submitted by a Parent (UC #P13) or Specialist (UC #S11).
+type: object
+required: [id, referenceNumber, reporterRole, description, logsAttached, status, createdAt]
+properties:
+  id:              { type: string, format: uuid }
+  referenceNumber: { type: string, example: PR-2026-0042 }
+  reporterRole:    { $ref: ./UserRole.yaml }
+  kind:
+    allOf:
+      - $ref: ./ReportKind.yaml
+    nullable: true
+    description: Used by parents in UC #P13.
+  category:
+    type: string
+    nullable: true
+    description: Used by specialists in UC #S11.
+  description:     { type: string }
+  screenshotUrl:   { type: string, format: uri, nullable: true }
+  logsAttached:    { type: boolean }
+  relatedStoryId:
+    type: string
+    format: uuid
+    nullable: true
+    description: When kind is ContentProblem, links the item added to the admin flagged queue (UC #A3).
+  status:          { $ref: ./ProblemReportStatus.yaml }
+  reply:           { type: string, nullable: true }
+  repliedAt:       { type: string, format: date-time, nullable: true }
+  createdAt:       { type: string, format: date-time }
