@@ -274,6 +274,8 @@ paths:
     $ref: paths/admin/models.yaml
   /v1/admin/models/{modelId}/activate:
     $ref: paths/admin/model-activate.yaml
+  /v1/admin/models/{modelId}/rollback:
+    $ref: paths/admin/model-rollback.yaml
   /v1/admin/evaluation-reports:
     $ref: paths/admin/evaluation-reports.yaml
 

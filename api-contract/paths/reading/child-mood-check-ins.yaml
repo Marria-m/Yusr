@@ -52,7 +52,6 @@ post:
           properties:
             sessionId: { type: string, format: uuid }
             mood:      { $ref: ../../schemas/reading/MoodType.yaml }
-            note:      { type: string }
   responses:
     "201":
       description: Mood check-in recorded

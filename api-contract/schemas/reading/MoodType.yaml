@@ -1,2 +1,2 @@
 type: string
-enum: [Happy, Calm, Tired, Frustrated, Excited]
+enum: [Happy, Okay, Tired, Sad]

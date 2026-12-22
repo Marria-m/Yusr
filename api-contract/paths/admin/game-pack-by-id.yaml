@@ -7,7 +7,7 @@ parameters:
 patch:
   tags: [Admin]
   summary: Update a game pack
-  description: Enables/disables a game pack or updates its included games.
+  description: Enables/disables a game pack, updates its version or included games, and triggers device updates.
   operationId: updateGamePack
   x-uc: A5
   security:
@@ -19,6 +19,7 @@ patch:
         schema:
           type: object
           properties:
+            version: { type: string }
             enabled: { type: boolean }
             gameIds:
               type: array
