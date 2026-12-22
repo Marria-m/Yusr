@@ -63,8 +63,10 @@ post:
             sessionsPerWeek: { type: integer, minimum: 1, maximum: 14 }
             minTextLevel:    { $ref: ../../schemas/child/ReadingLevel.yaml }
             maxTextLevel:    { $ref: ../../schemas/child/ReadingLevel.yaml }
-            # PENDING DECISION: revisit whether to keep timedGamesEnabled and add it to the class diagram.
-            timedGamesEnabled: { type: boolean, nullable: true }
+            timedGamesEnabled:
+              type: boolean
+              default: false
+              description: Whether timed game variants (RAN, fluency) are enabled in this plan (UC #C10).
   responses:
     "201":
       description: Draft reading plan created (version 1)

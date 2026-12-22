@@ -1,7 +1,7 @@
 get:
   tags: [Games]
   summary: List learning games
-  description: Returns available learning games filtered by reading level or game type.
+  description: Returns available learning games filtered by reading level or game type. Timed variants (when hasTimedVariant = true) are only unlocked for a child if a specialist enables timedGamesEnabled in the child's active ReadingPlan (UC #C10).
   operationId: listGames
   x-uc: C10
   security:

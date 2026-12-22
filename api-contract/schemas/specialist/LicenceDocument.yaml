@@ -11,3 +11,4 @@ properties:
   status:       { $ref: ./LicenceStatus.yaml }
   denialReason: { type: string, nullable: true }
   reviewedAt:   { type: string, format: date-time, nullable: true }
+  reviewedBy:   { type: string, format: uuid, nullable: true }

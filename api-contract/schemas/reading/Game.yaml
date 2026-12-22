@@ -1,5 +1,5 @@
 type: object
-required: [id, title, slug, gameType, minLevel, maxLevel, isActive]
+required: [id, title, slug, gameType, minLevel, maxLevel, hasTimedVariant, isActive]
 properties:
   id:          { type: string, format: uuid }
   title:       { type: string }
@@ -8,4 +8,8 @@ properties:
   description: { type: string }
   minLevel:    { type: integer, minimum: 1 }
   maxLevel:    { type: integer, minimum: 1 }
+  hasTimedVariant:
+    type: boolean
+    default: false
+    description: "True when this game offers a timed variant (e.g. RAN, fluency) that is only unlocked if a specialist enables timedGamesEnabled in the child's ReadingPlan (UC #C10)."
   isActive:    { type: boolean }

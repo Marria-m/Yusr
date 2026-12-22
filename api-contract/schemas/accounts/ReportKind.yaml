@@ -1,3 +1,0 @@
-# Kind of report submitted by a parent (UC #P13).
-type: string
-enum: [AppProblem, ContentProblem, GeneralFeedback]

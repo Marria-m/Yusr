@@ -1488,7 +1488,7 @@ paths:
       tags:
         - Auth
       summary: Submit a problem report or feedback
-      description: 'Available in Parent Zone (UC #P13) and Specialist Area (UC #S11), never in Child Zone. Accepts an optional screenshot (JPG, JPEG, PNG) and diagnostic logs without audio or child-identifying data. Specialists must explicitly pass logsConsent = true to attach logs. Reports of kind ContentProblem queue the referenced story in the admin flagged queue (UC #A3).'
+      description: 'Available in Parent Zone (UC #P13) and Specialist Area (UC #S11), never in Child Zone. Accepts an optional screenshot (JPG, JPEG, PNG) and sanitized diagnostic logs without audio or child-identifying data. Specialists must explicitly pass logsConsentGiven = true to attach logs. Reports with category = ContentIssue create a FlaggedItem in the admin flagged queue (UC #A3) using relatedStoryId and return the linked flaggedItemId.'
       operationId: submitProblemReport
       x-uc: P13, S11
       security:
@@ -1501,22 +1501,20 @@ paths:
             schema:
               type: object
               required:
+                - category
                 - description
               properties:
-                kind:
-                  allOf:
-                    - $ref: '#/components/schemas/ReportKind'
-                  description: Required for parents (UC
                 category:
-                  type: string
-                  description: Used by specialists (UC
+                  allOf:
+                    - $ref: '#/components/schemas/ProblemCategory'
+                  description: Unified report category (use ContentIssue when reporting a story or reading content).
                 description:
                   type: string
                   minLength: 1
                 relatedStoryId:
                   type: string
                   format: uuid
-                  description: Story/content ID when kind is ContentProblem.
+                  description: Optional story/content ID passed when category is ContentIssue; backend creates the FlaggedItem and returns flaggedItemId.
                 screenshot:
                   type: string
                   format: binary
@@ -1524,9 +1522,10 @@ paths:
                 diagnosticLogs:
                   type: string
                   description: Optional sanitized technical logs (no audio or child-identifying data).
-                logsConsent:
+                logsConsentGiven:
                   type: boolean
-                  description: Explicit specialist consent before sending logs (UC
+                  default: false
+                  description: Explicit consent required before diagnostic logs are attached/stored (UC
       responses:
         '201':
           description: Report submitted
@@ -3482,7 +3481,8 @@ paths:
                   $ref: '#/components/schemas/ReadingLevel'
                 timedGamesEnabled:
                   type: boolean
-                  nullable: true
+                  default: false
+                  description: Whether timed game variants (RAN, fluency) are enabled in this plan (UC
       responses:
         '201':
           description: Draft reading plan created (version 1)
@@ -3576,7 +3576,7 @@ paths:
                   $ref: '#/components/schemas/ReadingLevel'
                 timedGamesEnabled:
                   type: boolean
-                  nullable: true
+                  description: Whether timed game variants (RAN, fluency) are enabled in this plan (UC
       responses:
         '200':
           description: Reading plan updated (new version created)
@@ -6154,7 +6154,7 @@ paths:
       tags:
         - Games
       summary: List learning games
-      description: Returns available learning games filtered by reading level or game type.
+      description: Returns available learning games filtered by reading level or game type. Timed variants (when hasTimedVariant = true) are only unlocked for a child if a specialist enables timedGamesEnabled in the child's active ReadingPlan (UC
       operationId: listGames
       x-uc: C10
       security:
@@ -7139,6 +7139,10 @@ components:
           nullable: true
         verificationStatus:
           $ref: '#/components/schemas/VerificationStatus'
+        verifiedAt:
+          type: string
+          format: date-time
+          nullable: true
         status:
           $ref: '#/components/schemas/AccountStatus'
         termsAcceptedAt:
@@ -7188,15 +7192,22 @@ components:
           description: Key-event notifications (account, consent, export, deletion) cannot be disabled.
         isRead:
           type: boolean
+        readAt:
+          type: string
+          format: date-time
+          nullable: true
         createdAt:
           type: string
           format: date-time
-    ReportKind:
+    ProblemCategory:
       type: string
       enum:
-        - AppProblem
-        - ContentProblem
+        - AppIssue
+        - ContentIssue
+        - AudioOrSpeech
+        - AccountOrAccess
         - GeneralFeedback
+        - Other
     ProblemReportStatus:
       type: string
       enum:
@@ -7210,8 +7221,9 @@ components:
         - id
         - referenceNumber
         - reporterRole
+        - category
         - description
-        - logsAttached
+        - logsConsentGiven
         - status
         - createdAt
       properties:
@@ -7223,28 +7235,27 @@ components:
           example: PR-2026-0042
         reporterRole:
           $ref: '#/components/schemas/UserRole'
-        kind:
-          allOf:
-            - $ref: '#/components/schemas/ReportKind'
-          nullable: true
-          description: Used by parents in UC
         category:
-          type: string
-          nullable: true
-          description: Used by specialists in UC
+          $ref: '#/components/schemas/ProblemCategory'
         description:
           type: string
         screenshotUrl:
           type: string
           format: uri
           nullable: true
-        logsAttached:
+        logsUrl:
+          type: string
+          format: uri
+          nullable: true
+          description: URL to sanitized technical logs (no audio or child-identifying data). Null when no logs were attached.
+        logsConsentGiven:
           type: boolean
-        relatedStoryId:
+          description: Explicit user consent recorded before diagnostic logs were attached (UC
+        flaggedItemId:
           type: string
           format: uuid
           nullable: true
-          description: When kind is ContentProblem, links the item added to the admin flagged queue (UC
+          description: Linked FlaggedItem created automatically when category is ContentIssue (UC
         status:
           $ref: '#/components/schemas/ProblemReportStatus'
         reply:
@@ -7494,6 +7505,10 @@ components:
           type: string
           format: date-time
           nullable: true
+        reviewedBy:
+          type: string
+          format: uuid
+          nullable: true
     ConsentStatus:
       type: string
       enum:
@@ -7645,8 +7660,8 @@ components:
           $ref: '#/components/schemas/ReadingLevel'
         timedGamesEnabled:
           type: boolean
-          nullable: true
-          description: 'PENDING DECISION: Whether timed games are allowed in this plan. Not yet in the class diagram — revisit before freezing v1.'
+          default: false
+          description: 'Whether timed game variants (e.g. RAN, fluency) are enabled for this child (UC #C10). Defaults to false.'
         status:
           $ref: '#/components/schemas/PlanStatus'
         currentVersion:
@@ -7697,6 +7712,10 @@ components:
         textLevelRange:
           type: string
           example: 1-3
+        timedGamesEnabled:
+          type: boolean
+          default: false
+          description: Snapshot of whether timed game variants were enabled in this plan version (UC
         editedBy:
           type: string
           format: uuid
@@ -8652,6 +8671,7 @@ components:
         - gameType
         - minLevel
         - maxLevel
+        - hasTimedVariant
         - isActive
       properties:
         id:
@@ -8671,6 +8691,10 @@ components:
         maxLevel:
           type: integer
           minimum: 1
+        hasTimedVariant:
+          type: boolean
+          default: false
+          description: 'True when this game offers a timed variant (e.g. RAN, fluency) that is only unlocked if a specialist enables timedGamesEnabled in the child''s ReadingPlan (UC #C10).'
         isActive:
           type: boolean
     AuditLog:

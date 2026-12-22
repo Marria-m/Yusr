@@ -1,0 +1,9 @@
+# Unified problem report categories for Parents (UC #P13) and Specialists (UC #S11).
+type: string
+enum:
+  - AppIssue
+  - ContentIssue
+  - AudioOrSpeech
+  - AccountOrAccess
+  - GeneralFeedback
+  - Other
