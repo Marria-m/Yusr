@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import '../styles/app_theme.dart';
 import 'icons/app_icons.dart';
 
-// ============================================================================
-// Shared Common UI Components
-// ============================================================================
+/// Shared Common UI Components library containing reusable layouts, buttons,
+/// navigation bars, and dashboard surface cards.
 
 /// [AppScreenLayout] is a common layout wrapper providing safe area, background
 /// color, scrollable view, and centered alignment for all authentication screens.
@@ -58,7 +57,7 @@ class MainCardContainer extends StatelessWidget {
       width: width,
       padding: padding,
       decoration: ShapeDecoration(
-        color: Colors.white.withValues(alpha: 0.93),
+        color: AppColors.background.withValues(alpha: 0.93),
         shape: RoundedRectangleBorder(
           side: const BorderSide(
             width: 0.64,
@@ -132,7 +131,7 @@ class PrimaryActionButton extends StatelessWidget {
             ] else if (iconData != null) ...[
               Icon(
                 iconData,
-                color: Colors.white,
+                color: AppColors.textWhite,
                 size: 19,
               ),
               const SizedBox(width: 8),
@@ -198,7 +197,7 @@ class NotificationButtonSquare extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: AppColors.background,
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap ?? _emptyNotificationAction,
@@ -334,7 +333,7 @@ class DashboardSurfaceCard extends StatelessWidget {
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
-    this.color = Colors.white,
+    this.color = AppColors.background,
     this.radius = 26,
     this.borderColor = const Color(0x7FB8DCF4),
     this.showShadow = true,
@@ -541,3 +540,285 @@ class YusrLogoFooter extends StatelessWidget {
     );
   }
 }
+
+/// [AppFormInputField] is a standardized form text field box used across login, signup, and PIN screens.
+class AppFormInputField extends StatelessWidget {
+  final String label;
+  final String hintText;
+  final TextEditingController? controller;
+  final bool obscureText;
+  final TextInputType keyboardType;
+  final CustomPainter? suffixIconPainter;
+  final IconData? suffixIconData;
+  final Widget? prefixWidget;
+  final VoidCallback? onSuffixTap;
+  final TextAlign textAlign;
+  final double width;
+
+  const AppFormInputField({
+    super.key,
+    required this.label,
+    required this.hintText,
+    this.controller,
+    this.obscureText = false,
+    this.keyboardType = TextInputType.text,
+    this.suffixIconPainter,
+    this.suffixIconData,
+    this.prefixWidget,
+    this.onSuffixTap,
+    this.textAlign = TextAlign.right,
+    this.width = 341.28,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: AppTextStyles.fieldLabel),
+          const SizedBox(height: 8),
+          Container(
+            width: width,
+            height: 54,
+            padding: const EdgeInsets.symmetric(horizontal: 15),
+            decoration: ShapeDecoration(
+              color: AppColors.background,
+              shape: RoundedRectangleBorder(
+                side: const BorderSide(width: 1.28, color: AppColors.borderLightBlue),
+                borderRadius: BorderRadius.circular(17),
+              ),
+            ),
+            child: Row(
+              children: [
+                if (prefixWidget case final widget?) widget,
+                Expanded(
+                  child: TextField(
+                    controller: controller,
+                    obscureText: obscureText,
+                    keyboardType: keyboardType,
+                    textAlign: textAlign,
+                    decoration: InputDecoration(
+                      hintText: hintText,
+                      hintStyle: AppTextStyles.fieldPlaceholder,
+                      border: InputBorder.none,
+                      isDense: true,
+                    ),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontFamily: AppTextStyles.fontFamily,
+                      color: AppColors.primaryNavy,
+                    ),
+                  ),
+                ),
+                if (suffixIconPainter != null || suffixIconData != null) ...[
+                  const SizedBox(width: 10),
+                  GestureDetector(
+                    onTap: onSuffixTap,
+                    child: suffixIconPainter != null
+                        ? CustomPaint(size: const Size(19, 19), painter: suffixIconPainter!)
+                        : Icon(suffixIconData, color: AppColors.primaryBlue, size: 19),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// [FormStepProgressBar] renders a segmented step progress bar for multi-stage registration workflows.
+class FormStepProgressBar extends StatelessWidget {
+  final int currentStep;
+  final int totalSteps;
+  final double width;
+  final double height;
+
+  const FormStepProgressBar({
+    super.key,
+    required this.currentStep,
+    this.totalSteps = 3,
+    this.width = 110,
+    this.height = 5,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width,
+      height: height,
+      child: Row(
+        children: List.generate(totalSteps, (index) {
+          final isCompleted = (index + 1) <= currentStep;
+          return Expanded(
+            child: Container(
+              margin: EdgeInsets.only(left: index < totalSteps - 1 ? 7.0 : 0.0),
+              decoration: ShapeDecoration(
+                color: isCompleted ? AppColors.primaryBlue : const Color(0xFFD8E9F8),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+            ),
+          );
+        }),
+      ),
+    );
+  }
+}
+
+/// [DashboardMetricCard] renders a quick metric overview box for parent and admin dashboards.
+class DashboardMetricCard extends StatelessWidget {
+  final String value;
+  final String label;
+  final IconData? icon;
+  final bool dark;
+  final double height;
+
+  const DashboardMetricCard({
+    super.key,
+    required this.value,
+    required this.label,
+    this.icon,
+    this.dark = false,
+    this.height = 116,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: height,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        gradient: dark ? AppColors.primaryButtonGradient : const LinearGradient(colors: [Colors.white, Color(0xFFE3EFFA)]),
+        borderRadius: BorderRadius.circular(19),
+        border: Border.all(color: dark ? const Color(0x7FB8DDF5) : const Color(0xA5B8DDF5), width: .64),
+        boxShadow: const [BoxShadow(color: Color(0x11123665), blurRadius: 24, offset: Offset(0, 10))],
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            top: -49,
+            left: -37,
+            child: Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(color: const Color(0x72B8DDF5), borderRadius: BorderRadius.circular(40)),
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (icon != null)
+                Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    color: dark ? Colors.white.withValues(alpha: .16) : AppColors.accentGold,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(icon, size: 18, color: dark ? Colors.white : AppColors.primaryNavy),
+                ),
+              const Spacer(),
+              Text(
+                value,
+                style: TextStyle(
+                  color: dark ? const Color(0xFFB8DDF5) : AppColors.primaryNavy,
+                  fontSize: 17,
+                  fontFamily: AppTextStyles.fontFamily,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: dark ? const Color(0xFFB8DDF5) : AppColors.textMuted,
+                  fontSize: 9,
+                  fontFamily: AppTextStyles.fontFamily,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// [SectionHeaderTitle] renders section headings and action links across dashboards.
+class SectionHeaderTitle extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final String? actionText;
+  final VoidCallback? onAction;
+
+  const SectionHeaderTitle({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    this.actionText,
+    this.onAction,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              subtitle,
+              style: const TextStyle(
+                color: Color(0xFF146CC5),
+                fontSize: 14,
+                fontFamily: AppTextStyles.fontFamily,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              title,
+              style: const TextStyle(
+                color: Color(0xFF0B4F9B),
+                fontSize: 24,
+                fontFamily: AppTextStyles.fontFamily,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+        if (actionText != null)
+          GestureDetector(
+            onTap: onAction,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  actionText!,
+                  style: const TextStyle(
+                    color: Color(0xFF146CC5),
+                    fontSize: 16,
+                    fontFamily: AppTextStyles.fontFamily,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                const Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  size: 14,
+                  color: Color(0xFF146CC5),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+

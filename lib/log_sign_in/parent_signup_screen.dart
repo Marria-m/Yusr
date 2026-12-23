@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../styles/app_theme.dart';
 import '../common/icons/app_icons.dart';
 import '../common/common_components.dart';
-import 'parent_dashboard_screen.dart';
+import '../dashboards/parent_dashboard_screen.dart';
 
 /// [ParentSignupScreen] manages the 3 stages of Parent Sign Up dynamically in a single screen.
 class ParentSignupScreen extends StatefulWidget {
@@ -48,7 +48,41 @@ class _ParentSignupScreenState extends State<ParentSignupScreen> {
     }
   }
 
+  bool _isValidEmail(String email) {
+    return RegExp(r'^[\w\-.]+@([\w\-]+\.)+[\w\-]{2,4}$').hasMatch(email);
+  }
+
   void _handleStage1Submit() {
+    final name = _nameController.text.trim();
+    final phone = _phoneController.text.trim();
+    final email = _emailController.text.trim();
+    final password = _passwordController.text.trim();
+
+    if (name.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('الرجاء إدخال اسم ولي الأمر'), backgroundColor: AppColors.primaryNavy),
+      );
+      return;
+    }
+    if (phone.isEmpty || phone.length < 8) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('الرجاء إدخال رقم جوال صحيح'), backgroundColor: AppColors.primaryNavy),
+      );
+      return;
+    }
+    if (email.isEmpty || !_isValidEmail(email)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('الرجاء إدخال بريد إلكتروني صحيح (مثال: name@example.com)'), backgroundColor: AppColors.primaryNavy),
+      );
+      return;
+    }
+    if (password.isEmpty || password.length < 4) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('كلمة المرور يجب أن تكون 4 خانات على الأقل'), backgroundColor: AppColors.primaryNavy),
+      );
+      return;
+    }
+
     setState(() {
       _currentStep = 2;
     });
@@ -122,7 +156,10 @@ class _ParentSignupScreenState extends State<ParentSignupScreen> {
                       ),
                     ),
                     Center(
-                      child: _buildProgressBar(),
+                      child: FormStepProgressBar(
+                        currentStep: _currentStep,
+                        totalSteps: 3,
+                      ),
                     ),
                   ],
                 ),
@@ -147,46 +184,7 @@ class _ParentSignupScreenState extends State<ParentSignupScreen> {
     );
   }
 
-  Widget _buildProgressBar() {
-    return SizedBox(
-      width: 110,
-      height: 5,
-      child: Row(
-        children: [
-          Expanded(
-            child: Container(
-              decoration: ShapeDecoration(
-                color: AppColors.primaryBlue,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              ),
-            ),
-          ),
-          const SizedBox(width: 7),
-          Expanded(
-            child: Container(
-              decoration: ShapeDecoration(
-                color: _currentStep >= 2 ? AppColors.primaryBlue : const Color(0xFFD8E9F8),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              ),
-            ),
-          ),
-          const SizedBox(width: 7),
-          Expanded(
-            child: Container(
-              decoration: ShapeDecoration(
-                color: _currentStep >= 3 ? AppColors.primaryBlue : const Color(0xFFD8E9F8),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ==========================================
-  // STAGE 1 CONTENT
-  // ==========================================
+  /// Renders Stage 1: Personal Details & Registration
   Widget _buildStage1Content() {
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -378,9 +376,7 @@ class _ParentSignupScreenState extends State<ParentSignupScreen> {
     );
   }
 
-  // ==========================================
-  // STAGE 2 CONTENT
-  // ==========================================
+  /// Renders Stage 2: OTP Verification
   Widget _buildStage2Content() {
     final phone = _phoneController.text.trim().isNotEmpty ? _phoneController.text.trim() : '+201097920000';
     return Column(
@@ -529,9 +525,7 @@ class _ParentSignupScreenState extends State<ParentSignupScreen> {
     );
   }
 
-  // ==========================================
-  // STAGE 3 CONTENT
-  // ==========================================
+  /// Renders Stage 3: Terms & Account Activation
   Widget _buildStage3Content() {
     return Column(
       mainAxisSize: MainAxisSize.min,

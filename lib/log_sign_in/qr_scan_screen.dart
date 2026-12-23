@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../styles/app_theme.dart';
 import '../common/common_components.dart';
 import 'parent_pin_screen.dart';
+import '../dashboards/child_home_screen.dart';
 
 /// [QrScanScreen] provides a camera viewfinder interface allowing users
 /// to scan child QR codes for quick and secure login.
@@ -100,6 +101,14 @@ class QrScanScreen extends StatelessWidget {
                   text: 'تشغيل الكاميرا',
                   iconData: Icons.camera_alt_outlined,
                   width: 350.88,
+                  onTap: () {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const ChildHomeScreen(),
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(height: 14),
 

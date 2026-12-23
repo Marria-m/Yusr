@@ -171,7 +171,7 @@ class ChildLoginScreen extends StatelessWidget {
                                 height: 50,
                                 alignment: Alignment.center,
                                 decoration: ShapeDecoration(
-                                  color: Colors.white,
+                                  color: AppColors.background,
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                                   shadows: const [
                                     BoxShadow(color: Color(0x11123665), blurRadius: 15, offset: Offset(0, 5)),

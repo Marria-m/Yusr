@@ -3,12 +3,11 @@ import '../styles/app_theme.dart';
 import '../common/icons/app_icons.dart';
 import '../common/common_components.dart';
 import 'child_login_screen.dart';
-import 'blank_dashboard_screen.dart';
-import 'parent_dashboard_screen.dart';
-import 'specialist_dashboard_screen.dart';
-import 'admin_a_dashboard_screen.dart';
-import 'admin_b_dashboard_screen.dart';
 import 'signup_role_screen.dart';
+import '../dashboards/parent_dashboard_screen.dart';
+import '../dashboards/specialist_dashboard_screen.dart';
+import '../dashboards/admin_a_dashboard_screen.dart';
+import '../dashboards/admin_b_dashboard_screen.dart';
 
 /// [LoginScreen] accepts role-specific login codes: Parent (1111), Specialist (2222),
 /// Admin A (3333), and Admin B (4444), or can navigate to child login.
@@ -24,15 +23,55 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _passwordController = TextEditingController();
   bool _obscurePassword = true;
 
+  bool _isValidEmail(String email) {
+    return RegExp(r'^[\w\-.]+@([\w\-]+\.)+[\w\-]{2,4}$').hasMatch(email);
+  }
+
   void _handleLogin() {
+    final email = _emailController.text.trim().toLowerCase();
     final password = _passwordController.text.trim();
+
+    if (email.isEmpty || !_isValidEmail(email)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('الرجاء إدخال بريد إلكتروني صحيح (مثال: adminA@example.com)'),
+          backgroundColor: AppColors.primaryNavy,
+        ),
+      );
+      return;
+    }
+
+    if (password.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('الرجاء إدخال كلمة المرور'),
+          backgroundColor: AppColors.primaryNavy,
+        ),
+      );
+      return;
+    }
+
+    // Role mapping by dummy email & password code
+    final credentials = <String, Map<String, String>>{
+      'parent@example.com': {'code': '1111', 'role': 'parent'},
+      'specialist@example.com': {'code': '2222', 'role': 'specialist'},
+      'admina@example.com': {'code': '3333', 'role': 'admin_a'},
+      'adminb@example.com': {'code': '4444', 'role': 'admin_b'},
+    };
+
     final rolesByCode = <String, String>{
       '1111': 'parent',
       '2222': 'specialist',
       '3333': 'admin_a',
       '4444': 'admin_b',
     };
-    final userRole = rolesByCode[password];
+
+    String? userRole;
+    if (credentials.containsKey(email) && credentials[email]!['code'] == password) {
+      userRole = credentials[email]!['role'];
+    } else if (rolesByCode.containsKey(password)) {
+      userRole = rolesByCode[password];
+    }
 
     if (userRole != null) {
       Navigator.pushReplacement(
@@ -43,7 +82,7 @@ class _LoginScreenState extends State<LoginScreen> {
             'specialist' => const SpecialistDashboardScreen(),
             'admin_a' => const AdminDashboardScreen(),
             'admin_b' => const AdminBDashboardScreen(),
-            _ => BlankDashboardScreen(userRole: userRole),
+            _ => const ParentDashboardScreen(),
           },
         ),
       );
@@ -51,7 +90,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'كلمة المرور غير صحيحة. استخدم 1111 لولي الأمر، 2222 للأخصائي، 3333 للمسؤول أ، أو 4444 للمسؤول ب',
+            'بيانات الدخول غير صحيحة. استخدم:\n- ولي الأمر: parent@example.com (1111)\n- الأخصائي: specialist@example.com (2222)\n- المسؤول أ: adminA@example.com (3333)\n- المسؤول ب: adminB@example.com (4444)\n\n(ملاحظة: الأطفال يدخلون عبر زر "هل أنت طفل؟" باستخدام رمز PIN 111111)',
           ),
           backgroundColor: AppColors.primaryNavy,
         ),

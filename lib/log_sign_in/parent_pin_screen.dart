@@ -3,10 +3,10 @@ import '../styles/app_theme.dart';
 import '../common/icons/app_icons.dart';
 import '../common/common_components.dart';
 import 'qr_scan_screen.dart';
-import 'blank_dashboard_screen.dart';
+import '../dashboards/child_home_screen.dart';
 
-/// [ParentPinScreen] allows users to enter a PIN code (Child: 222222, Parent: 2222, Specialist: 1111)
-/// to authenticate and navigate to the blank dashboard window.
+/// [ParentPinScreen] allows users to enter a PIN code (Child: 111111)
+/// to authenticate and navigate to the child home page.
 class ParentPinScreen extends StatefulWidget {
   const ParentPinScreen({super.key});
 
@@ -23,7 +23,7 @@ class _ParentPinScreenState extends State<ParentPinScreen> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) => const BlankDashboardScreen(userRole: 'child'),
+          builder: (context) => const ChildHomeScreen(),
         ),
       );
     } else {

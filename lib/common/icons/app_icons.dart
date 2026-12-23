@@ -1,9 +1,8 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../styles/app_theme.dart';
 
-// ============================================================================
-// Custom Vector Painters for SVG Icons & Logos (Reusable Common Icons)
-// ============================================================================
+/// Custom Vector Painters library providing scalable icon graphics and logo emblems.
 
 /// [IconTopLockPainter] paints the top lock icon (28x28, navy #123665).
 class IconTopLockPainter extends CustomPainter {
@@ -275,7 +274,7 @@ class IconYusrLogoPainter extends CustomPainter {
 
     // 1. Top Golden Arc Ring
     final arcPaint = Paint()
-      ..color = const Color(0xFFC58F00)
+      ..color = AppColors.goldArrow
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.2
       ..strokeCap = StrokeCap.round;
@@ -289,9 +288,9 @@ class IconYusrLogoPainter extends CustomPainter {
     canvas.drawPath(arcPath, arcPaint);
 
     // 2. Open Book Pages (Bottom)
-    final navyPaint = Paint()..color = const Color(0xFF123665);
-    final bluePaint = Paint()..color = const Color(0xFF348ED5);
-    final goldPaint = Paint()..color = const Color(0xFFC58F00);
+    final navyPaint = Paint()..color = AppColors.primaryNavy;
+    final bluePaint = Paint()..color = AppColors.primaryBlue;
+    final goldPaint = Paint()..color = AppColors.goldArrow;
     final lavenderPaint = Paint()..color = const Color(0xFFB68CF8);
 
     // Spine base
@@ -354,7 +353,7 @@ class IconYusrLogoPainter extends CustomPainter {
       text: const TextSpan(
         text: 'يُسْر',
         style: TextStyle(
-          color: Color(0xFF123665),
+          color: AppColors.primaryNavy,
           fontSize: 12,
           fontWeight: FontWeight.w900,
           fontFamily: AppTextStyles.fontFamily,
@@ -421,4 +420,111 @@ class IconUserPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
+
+/// [IconFirePainter] paints a flame icon for streak tracking (20x20, gold #BD8700).
+class IconFirePainter extends CustomPainter {
+  final Color color;
+  IconFirePainter({this.color = const Color(0xFFBD8700)});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+
+    final path = Path()
+      ..moveTo(size.width * 0.5, size.height * 0.05)
+      ..cubicTo(size.width * 0.65, size.height * 0.25, size.width * 0.85, size.height * 0.45, size.width * 0.85, size.height * 0.65)
+      ..cubicTo(size.width * 0.85, size.height * 0.85, size.width * 0.70, size.height, size.width * 0.5, size.height)
+      ..cubicTo(size.width * 0.3, size.height, size.width * 0.15, size.height * 0.85, size.width * 0.15, size.height * 0.65)
+      ..cubicTo(size.width * 0.15, size.height * 0.40, size.width * 0.35, size.height * 0.20, size.width * 0.5, size.height * 0.05)
+      ..close();
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// [IconStarPainter] paints a star emblem icon (24x24, gold/yellow).
+class IconStarPainter extends CustomPainter {
+  final Color color;
+  IconStarPainter({this.color = const Color(0xFF745A0B)});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+
+    final double cx = size.width / 2;
+    final double cy = size.height / 2;
+    final double outerRadius = size.width * 0.45;
+    final double innerRadius = size.width * 0.20;
+
+    final path = Path();
+    for (int i = 0; i < 5; i++) {
+      double outerAngle = (i * 72 - 90) * (3.14159 / 180);
+      double innerAngle = (i * 72 + 36 - 90) * (3.14159 / 180);
+
+      double x1 = cx + outerRadius * math.cos(outerAngle);
+      double y1 = cy + outerRadius * math.sin(outerAngle);
+      double x2 = cx + innerRadius * math.cos(innerAngle);
+      double y2 = cy + innerRadius * math.sin(innerAngle);
+
+      if (i == 0) {
+        path.moveTo(x1, y1);
+      } else {
+        path.lineTo(x1, y1);
+      }
+      path.lineTo(x2, y2);
+    }
+    path.close();
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// [IconSpeakerPainter] paints a volume speaker icon (20x20, navy/blue).
+class IconSpeakerPainter extends CustomPainter {
+  final Color color;
+  IconSpeakerPainter({this.color = AppColors.primaryBlue});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final body = Path()
+      ..moveTo(size.width * 0.2, size.height * 0.35)
+      ..lineTo(size.width * 0.38, size.height * 0.35)
+      ..lineTo(size.width * 0.60, size.height * 0.18)
+      ..lineTo(size.width * 0.60, size.height * 0.82)
+      ..lineTo(size.width * 0.38, size.height * 0.65)
+      ..lineTo(size.width * 0.2, size.height * 0.65)
+      ..close();
+
+    final wave1 = Path()
+      ..addArc(
+        Rect.fromCircle(center: Offset(size.width * 0.55, size.height * 0.5), radius: size.width * 0.22),
+        -3.14159 * 0.3,
+        3.14159 * 0.6,
+      );
+
+    canvas.drawPath(body, paint);
+    canvas.drawPath(wave1, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
 

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'log_in/login_screen.dart';
+import 'log_sign_in/login_screen.dart';
 
 /// Entry point of the Yusr (يُسر) application.
 void main() {

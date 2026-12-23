@@ -94,7 +94,7 @@ class SignupRoleScreen extends StatelessWidget {
                                 height: 50,
                                 alignment: Alignment.center,
                                 decoration: ShapeDecoration(
-                                  color: const Color(0xFFE3EFFA),
+                                  color: AppColors.containerSoftBg,
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17)),
                                 ),
                                 child: const Icon(Icons.family_restroom_rounded, color: AppColors.primaryBlue, size: 26),
@@ -151,7 +151,7 @@ class SignupRoleScreen extends StatelessWidget {
                                 height: 50,
                                 alignment: Alignment.center,
                                 decoration: ShapeDecoration(
-                                  color: const Color(0xFFE3EFFA),
+                                  color: AppColors.containerSoftBg,
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17)),
                                 ),
                                 child: const Icon(Icons.medical_services_rounded, color: AppColors.primaryBlue, size: 26),
