@@ -4,10 +4,14 @@ import '../common/icons/app_icons.dart';
 import '../common/common_components.dart';
 import 'child_login_screen.dart';
 import 'blank_dashboard_screen.dart';
+import 'parent_dashboard_screen.dart';
+import 'specialist_dashboard_screen.dart';
+import 'admin_a_dashboard_screen.dart';
+import 'admin_b_dashboard_screen.dart';
 import 'signup_role_screen.dart';
 
-/// [LoginScreen] is the primary authentication screen allowing users (Specialists or Parents)
-/// to log in with email and password (Specialist: 1111, Parent: 2222) or navigate to child login.
+/// [LoginScreen] accepts role-specific login codes: Parent (1111), Specialist (2222),
+/// Admin A (3333), and Admin B (4444), or can navigate to child login.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -22,31 +26,33 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _handleLogin() {
     final password = _passwordController.text.trim();
-    if (password == '1111') {
+    final rolesByCode = <String, String>{
+      '1111': 'parent',
+      '2222': 'specialist',
+      '3333': 'admin_a',
+      '4444': 'admin_b',
+    };
+    final userRole = rolesByCode[password];
+
+    if (userRole != null) {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) => const BlankDashboardScreen(userRole: 'parent'),
-        ),
-      );
-    } else if (password == '2222') {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const BlankDashboardScreen(userRole: 'specialist'),
-        ),
-      );
-    } else if (password == '3333') {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const BlankDashboardScreen(userRole: 'admin'),
+          builder: (context) => switch (userRole) {
+            'parent' => const ParentDashboardScreen(),
+            'specialist' => const SpecialistDashboardScreen(),
+            'admin_a' => const AdminDashboardScreen(),
+            'admin_b' => const AdminBDashboardScreen(),
+            _ => BlankDashboardScreen(userRole: userRole),
+          },
         ),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('كلمة المرور غير صحيحة. استخدم 1111 لولي الأمر، 2222 للأخصائي، أو 3333 للمسؤول'),
+          content: Text(
+            'كلمة المرور غير صحيحة. استخدم 1111 لولي الأمر، 2222 للأخصائي، 3333 للمسؤول أ، أو 4444 للمسؤول ب',
+          ),
           backgroundColor: AppColors.primaryNavy,
         ),
       );

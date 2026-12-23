@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../styles/app_theme.dart';
 import '../common/icons/app_icons.dart';
 import '../common/common_components.dart';
-import 'blank_dashboard_screen.dart';
+import 'specialist_dashboard_screen.dart';
 
 /// [SpecialistSignupScreen] manages the 6 stages of Specialist Sign Up dynamically in a single screen.
 class SpecialistSignupScreen extends StatefulWidget {
@@ -787,7 +787,7 @@ class _SpecialistSignupScreenState extends State<SpecialistSignupScreen> {
         Navigator.pushAndRemoveUntil(
           context,
           MaterialPageRoute(
-            builder: (context) => const BlankDashboardScreen(userRole: 'specialist'),
+            builder: (context) => const SpecialistDashboardScreen(),
           ),
           (route) => false,
         );

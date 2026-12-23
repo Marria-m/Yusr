@@ -48,9 +48,11 @@ class BlankDashboardScreen extends StatelessWidget {
                   ? 'تم تسجيل الدخول بنجاح (حساب ولي أمر)'
                   : userRole == 'specialist'
                       ? 'تم تسجيل الدخول بنجاح (حساب أخصائي)'
-                      : userRole == 'admin'
-                          ? 'تم تسجيل الدخول بنجاح (حساب مسؤول)'
-                          : 'تم تسجيل الدخول بنجاح (حساب طفل)',
+                      : userRole == 'admin_a'
+                          ? 'تم تسجيل الدخول بنجاح (حساب مسؤول أ)'
+                          : userRole == 'admin_b'
+                              ? 'تم تسجيل الدخول بنجاح (حساب مسؤول ب)'
+                              : 'تم تسجيل الدخول بنجاح (حساب طفل)',
               textAlign: TextAlign.center,
               style: AppTextStyles.description,
             ),

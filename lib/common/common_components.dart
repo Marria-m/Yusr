@@ -182,6 +182,279 @@ class BackButtonSquare extends StatelessWidget {
   }
 }
 
+/// Shared square notification control used by dashboard headers.
+class NotificationButtonSquare extends StatelessWidget {
+  final VoidCallback? onTap;
+  final bool showIndicator;
+  final String? badgeLabel;
+
+  const NotificationButtonSquare({
+    super.key,
+    this.onTap,
+    this.showIndicator = false,
+    this.badgeLabel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap ?? _emptyNotificationAction,
+        borderRadius: BorderRadius.circular(14),
+        child: SizedBox(
+          width: 42,
+          height: 42,
+          child: Stack(
+            children: [
+              const Center(
+                child: Icon(
+                  Icons.notifications_none_rounded,
+                  color: AppColors.primaryNavy,
+                  size: 21,
+                ),
+              ),
+              if (badgeLabel != null || showIndicator)
+                Positioned(
+                  top: 4,
+                  right: 4,
+                  child: Container(
+                    constraints: const BoxConstraints(minWidth: 10, minHeight: 10),
+                    padding: badgeLabel == null ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 4),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: AppColors.accentGold,
+                      border: Border.all(color: Colors.white, width: 1),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: badgeLabel == null
+                        ? null
+                        : Text(badgeLabel!, style: const TextStyle(color: AppColors.primaryNavy, fontSize: 9, fontWeight: FontWeight.w800)),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+void _emptyNotificationAction() {}
+
+/// Shared header for parent, specialist, and admin dashboards.
+class DashboardHeader extends StatelessWidget {
+  final String title;
+  final String? subtitle;
+  final String? initials;
+  final double titleSize;
+  final VoidCallback? onBack;
+  final VoidCallback? onNotifications;
+  final bool showNotificationIndicator;
+  final String? notificationLabel;
+  final bool subtitleAbove;
+
+  const DashboardHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.initials,
+    this.titleSize = 18,
+    this.onBack,
+    this.onNotifications,
+    this.showNotificationIndicator = false,
+    this.notificationLabel,
+    this.subtitleAbove = false,
+  });
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          if (initials != null) ...[
+            Container(
+              width: 44,
+              height: 44,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(color: Color(0xFFD8E9F8), shape: BoxShape.circle),
+              child: Text(
+                initials!,
+                style: const TextStyle(
+                  color: AppColors.primaryBlue,
+                  fontSize: 16,
+                  fontFamily: AppTextStyles.fontFamily,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+          ],
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (subtitleAbove && subtitle != null) Text(subtitle!, style: const TextStyle(color: Color(0xFF63758E), fontSize: 12, fontFamily: AppTextStyles.fontFamily)),
+              Text(
+                title,
+                style: TextStyle(
+                  color: const Color(0xFF0B2F5E),
+                  fontSize: titleSize,
+                  fontFamily: AppTextStyles.fontFamily,
+                  fontWeight: titleSize >= 24 ? FontWeight.w800 : FontWeight.w800,
+                ),
+              ),
+              if (!subtitleAbove && subtitle != null)
+                Text(subtitle!, style: TextStyle(color: AppColors.textMuted, fontSize: titleSize >= 24 ? 12 : 11, fontFamily: AppTextStyles.fontFamily)),
+            ],
+          ),
+          const Spacer(),
+          NotificationButtonSquare(
+            onTap: onNotifications,
+            showIndicator: showNotificationIndicator,
+            badgeLabel: notificationLabel,
+          ),
+          if (onBack != null) ...[
+            const SizedBox(width: 8),
+            BackButtonSquare(onTap: onBack!),
+          ],
+        ],
+      );
+}
+
+/// Consistent white dashboard surface used for grouped content and actions.
+class DashboardSurfaceCard extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final Color color;
+  final double radius;
+  final Color borderColor;
+  final bool showShadow;
+  final Clip clipBehavior;
+
+  const DashboardSurfaceCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+    this.color = Colors.white,
+    this.radius = 26,
+    this.borderColor = const Color(0x7FB8DCF4),
+    this.showShadow = true,
+    this.clipBehavior = Clip.none,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+        clipBehavior: clipBehavior,
+        padding: padding,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(radius),
+          border: Border.all(color: borderColor),
+          boxShadow: showShadow
+              ? const [BoxShadow(color: Color(0x10123665), blurRadius: 24, offset: Offset(0, 8))]
+              : null,
+        ),
+        child: child,
+      );
+}
+
+/// Navigation destination displayed in [DashboardBottomNavigation].
+class DashboardNavigationItem {
+  final String label;
+  final IconData icon;
+
+  const DashboardNavigationItem({required this.label, required this.icon});
+}
+
+/// Shared role-specific bottom navigation bar.
+class DashboardBottomNavigation extends StatelessWidget {
+  final List<DashboardNavigationItem> items;
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+  final Color backgroundColor;
+  final Color selectedColor;
+  final Color selectedBackgroundColor;
+  final Color borderColor;
+  final double topRadius;
+  final EdgeInsetsGeometry padding;
+  final double indicatorWidth;
+  final double indicatorHeight;
+  final double iconSize;
+  final double labelSize;
+
+  const DashboardBottomNavigation({
+    super.key,
+    required this.items,
+    required this.selectedIndex,
+    required this.onSelected,
+    this.backgroundColor = const Color(0xF2FFFEFE),
+    this.selectedColor = AppColors.primaryNavy,
+    this.selectedBackgroundColor = const Color(0xFFB8DDF5),
+    this.borderColor = const Color(0x99B8DCF4),
+    this.topRadius = 0,
+    this.padding = const EdgeInsets.fromLTRB(4, 8, 4, 5),
+    this.indicatorWidth = 48,
+    this.indicatorHeight = 30,
+    this.iconSize = 19,
+    this.labelSize = 9,
+  });
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+        top: false,
+        child: Container(
+          padding: padding,
+          decoration: BoxDecoration(
+            color: backgroundColor,
+            border: Border(top: BorderSide(color: borderColor)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(topRadius)),
+          ),
+          child: Row(
+            children: [
+              for (var index = 0; index < items.length; index++)
+                Expanded(
+                  child: InkWell(
+                    onTap: () => onSelected(index),
+                    borderRadius: BorderRadius.circular(22),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: indicatorWidth,
+                            height: indicatorHeight,
+                            decoration: BoxDecoration(
+                              color: index == selectedIndex ? selectedBackgroundColor : Colors.transparent,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Icon(
+                              items[index].icon,
+                              size: iconSize,
+                              color: index == selectedIndex ? selectedColor : const Color(0xFF43474E),
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            items[index].label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: index == selectedIndex ? selectedColor : const Color(0xFF43474E),
+                              fontSize: labelSize,
+                              fontFamily: AppTextStyles.fontFamily,
+                              fontWeight: index == selectedIndex ? FontWeight.w800 : FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+}
 /// [TermsFooterText] displays the standard privacy policy and terms agreement notice footer.
 class TermsFooterText extends StatelessWidget {
   const TermsFooterText({super.key});

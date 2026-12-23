@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../styles/app_theme.dart';
 import '../common/icons/app_icons.dart';
 import '../common/common_components.dart';
-import 'blank_dashboard_screen.dart';
+import 'parent_dashboard_screen.dart';
 
 /// [ParentSignupScreen] manages the 3 stages of Parent Sign Up dynamically in a single screen.
 class ParentSignupScreen extends StatefulWidget {
@@ -90,7 +90,7 @@ class _ParentSignupScreenState extends State<ParentSignupScreen> {
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(
-        builder: (context) => const BlankDashboardScreen(userRole: 'parent'),
+        builder: (context) => const ParentDashboardScreen(),
       ),
       (route) => false,
     );
