@@ -522,6 +522,7 @@ class _SpecialistSignupScreenState extends State<SpecialistSignupScreen> {
                             ],
                           ),
                         ),
+                        const SizedBox(width: 12),
                         Container(
                           width: 36,
                           height: 36,

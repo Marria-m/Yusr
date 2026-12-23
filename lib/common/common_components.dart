@@ -197,21 +197,28 @@ class NotificationButtonSquare extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.background,
-      borderRadius: BorderRadius.circular(14),
+      color: AppColors.containerLightBg,
+      shape: RoundedRectangleBorder(
+        side: const BorderSide(
+          width: 0.64,
+          color: AppColors.borderBlue,
+        ),
+        borderRadius: BorderRadius.circular(13),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap ?? _emptyNotificationAction,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(13),
         child: SizedBox(
-          width: 42,
-          height: 42,
+          width: 39,
+          height: 39,
           child: Stack(
             children: [
               const Center(
                 child: Icon(
                   Icons.notifications_none_rounded,
                   color: AppColors.primaryNavy,
-                  size: 21,
+                  size: 19,
                 ),
               ),
               if (badgeLabel != null || showIndicator)
@@ -241,6 +248,48 @@ class NotificationButtonSquare extends StatelessWidget {
 }
 
 void _emptyNotificationAction() {}
+
+/// Shared dashboard background with subtle blue and gold corner glows.
+class DashboardBackground extends StatelessWidget {
+  final Widget child;
+
+  const DashboardBackground({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        const Positioned(
+          top: -85,
+          left: -65,
+          child: _BackgroundGlow(color: AppColors.glowBlue, size: 220),
+        ),
+        const Positioned(
+          top: -120,
+          right: -80,
+          child: _BackgroundGlow(color: AppColors.glowGold, size: 230),
+        ),
+        child,
+      ],
+    );
+  }
+}
+
+class _BackgroundGlow extends StatelessWidget {
+  final Color color;
+  final double size;
+
+  const _BackgroundGlow({required this.color, required this.size});
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+      );
+}
 
 /// Shared header for parent, specialist, and admin dashboards.
 class DashboardHeader extends StatelessWidget {
@@ -651,18 +700,19 @@ class FormStepProgressBar extends StatelessWidget {
       width: width,
       height: height,
       child: Row(
-        children: List.generate(totalSteps, (index) {
-          final isCompleted = (index + 1) <= currentStep;
-          return Expanded(
-            child: Container(
-              margin: EdgeInsets.only(left: index < totalSteps - 1 ? 7.0 : 0.0),
-              decoration: ShapeDecoration(
-                color: isCompleted ? AppColors.primaryBlue : const Color(0xFFD8E9F8),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        children: [
+          for (var index = 0; index < totalSteps; index++) ...[
+            if (index > 0) const SizedBox(width: 7),
+            Expanded(
+              child: Container(
+                decoration: ShapeDecoration(
+                  color: (index + 1) <= currentStep ? AppColors.primaryBlue : const Color(0xFFD8E9F8),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                ),
               ),
             ),
-          );
-        }),
+          ],
+        ],
       ),
     );
   }

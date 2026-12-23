@@ -20,16 +20,9 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFFE7EEF3),
+        backgroundColor: AppColors.adminBg,
         body: SafeArea(
-          child: Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFFE3EFFA), Color(0xFFFCFEFF)],
-              ),
-            ),
+          child: DashboardBackground(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(14, 18, 14, 24),
               children: [

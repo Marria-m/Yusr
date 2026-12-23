@@ -20,115 +20,117 @@ class _AdminBDashboardScreenState extends State<AdminBDashboardScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF6FAFE),
+        backgroundColor: AppColors.adminBg,
         body: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
-            children: [
-              _header(context),
-              const SizedBox(height: 24),
-              Text('صباح الخير، فُلان', style: _text(28, weight: FontWeight.w800)),
-              const SizedBox(height: 8),
-              const _Pill(label: 'تقرير تقييم واحد قيد الإنشاء', gold: true),
-              const SizedBox(height: 20),
-              _releaseHero(),
-              const SizedBox(height: 20),
-              Row(children: const [
-                Expanded(child: DashboardMetricCard(value: '٢/٣', label: 'ميزات مفعّلة', dark: true)),
-                SizedBox(width: 10),
-                Expanded(child: DashboardMetricCard(value: '٩٢٪', label: 'أجهزة حصلت على التحديث')),
-              ]),
-              const SizedBox(height: 10),
-              Row(children: const [
-                Expanded(child: DashboardMetricCard(value: '١', label: 'نموذج قيد الطرح')),
-                SizedBox(width: 10),
-                Expanded(child: DashboardMetricCard(value: '١', label: 'تقرير قيد الإنشاء')),
-              ]),
-              const SizedBox(height: 20),
-              _section(
-                title: 'قيد الطرح الآن',
-                subtitle: 'كل ما يتوسّع تدريجيًا',
-                icon: Icons.rocket_launch_outlined,
-                child: Column(children: const [
-                  _RolloutRow(title: 'نموذج التعرّف على القراءة v2.5', detail: 'طرح تدريجي · اجتاز التقييم', progress: .25, percent: '٢٥٪'),
-                  _RolloutRow(title: 'لعبة قطار الكلمات', detail: 'المجموعة التجريبية', progress: .25, percent: '٢٥٪'),
-                  _RolloutRow(title: 'حزمة الكلمات الأساسية ٢٫٠', detail: 'تنزيل على الأجهزة المتصلة', progress: .64, percent: '٦٤٪'),
+          child: DashboardBackground(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+              children: [
+                _header(context),
+                const SizedBox(height: 24),
+                Text('صباح الخير، فُلان', style: _text(28, weight: FontWeight.w800)),
+                const SizedBox(height: 8),
+                const _Pill(label: 'تقرير تقييم واحد قيد الإنشاء', gold: true),
+                const SizedBox(height: 20),
+                _releaseHero(),
+                const SizedBox(height: 20),
+                Row(children: const [
+                  Expanded(child: DashboardMetricCard(value: '٢/٣', label: 'ميزات مفعّلة', dark: true)),
+                  SizedBox(width: 10),
+                  Expanded(child: DashboardMetricCard(value: '٩٢٪', label: 'أجهزة حصلت على التحديث')),
                 ]),
-              ),
-              const SizedBox(height: 16),
-              _section(
-                title: 'الإصدارات',
-                subtitle: 'إدارة الميزات والنماذج والتقييمات',
-                icon: Icons.layers_outlined,
-                child: Column(children: const [
-                  _ActionTile(icon: Icons.sports_esports_outlined, title: 'ميزات الألعاب', detail: 'تفعيل كل لعبة وتتبّع الأجهزة المحدَّثة'),
-                  _ActionTile(icon: Icons.auto_awesome_outlined, title: 'إصدارات نماذج الذكاء', detail: 'نسبة الطرح والاسترجاع'),
-                  _ActionTile(icon: Icons.assessment_outlined, title: 'تقارير التقييم', detail: 'WER وCER وPER والزمن والتكلفة', count: '١'),
+                const SizedBox(height: 10),
+                Row(children: const [
+                  Expanded(child: DashboardMetricCard(value: '١', label: 'نموذج قيد الطرح')),
+                  SizedBox(width: 10),
+                  Expanded(child: DashboardMetricCard(value: '١', label: 'تقرير قيد الإنشاء')),
                 ]),
-              ),
-              const SizedBox(height: 16),
-              _section(
-                title: 'آخر تقرير تقييم',
-                subtitle: 'التعرّف على القراءة v2.5',
-                icon: Icons.analytics_outlined,
-                trailing: TextButton(onPressed: () {}, child: const Text('فتح')),
-                child: Column(children: [
-                  Row(children: const [
-                    Expanded(child: _SmallMetric(value: '٨٫٤٪', label: 'WER')),
-                    SizedBox(width: 8),
-                    Expanded(child: _SmallMetric(value: '٣٫١٪', label: 'CER')),
-                    SizedBox(width: 8),
-                    Expanded(child: _SmallMetric(value: '٤٫٩٪', label: 'PER')),
+                const SizedBox(height: 20),
+                _section(
+                  title: 'قيد الطرح الآن',
+                  subtitle: 'كل ما يتوسّع تدريجيًا',
+                  icon: Icons.rocket_launch_outlined,
+                  child: Column(children: const [
+                    _RolloutRow(title: 'نموذج التعرّف على القراءة v2.5', detail: 'طرح تدريجي · اجتاز التقييم', progress: .25, percent: '٢٥٪'),
+                    _RolloutRow(title: 'لعبة قطار الكلمات', detail: 'المجموعة التجريبية', progress: .25, percent: '٢٥٪'),
+                    _RolloutRow(title: 'حزمة الكلمات الأساسية ٢٫٠', detail: 'تنزيل على الأجهزة المتصلة', progress: .64, percent: '٦٤٪'),
                   ]),
-                  const SizedBox(height: 10),
-                  Row(children: [
-                    const _Pill(label: 'اجتاز', green: true),
-                    const SizedBox(width: 10),
-                    Expanded(child: Text('الزمن ٧٩٠ مل ث لكل جلسة', style: _muted(11))),
+                ),
+                const SizedBox(height: 16),
+                _section(
+                  title: 'الإصدارات',
+                  subtitle: 'إدارة الميزات والنماذج والتقييمات',
+                  icon: Icons.layers_outlined,
+                  child: Column(children: const [
+                    _ActionTile(icon: Icons.sports_esports_outlined, title: 'ميزات الألعاب', detail: 'تفعيل كل لعبة وتتبّع الأجهزة المحدَّثة'),
+                    _ActionTile(icon: Icons.auto_awesome_outlined, title: 'إصدارات نماذج الذكاء', detail: 'نسبة الطرح والاسترجاع'),
+                    _ActionTile(icon: Icons.assessment_outlined, title: 'تقارير التقييم', detail: 'WER وCER وPER والزمن والتكلفة', count: '١'),
                   ]),
-                ]),
-              ),
-              const SizedBox(height: 16),
-              _section(
-                title: 'نظرة سريعة',
-                subtitle: 'تبنّي الإصدار آخر ٧ أيام',
-                icon: Icons.insights_outlined,
-                child: Column(children: [
-                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    Text('المستخدمون على ٣٫٢', style: _muted(11)),
-                    Text('+١٢٫٤٪', style: _text(11, color: const Color(0xFF1E6B3A), weight: FontWeight.w800)),
+                ),
+                const SizedBox(height: 16),
+                _section(
+                  title: 'آخر تقرير تقييم',
+                  subtitle: 'التعرّف على القراءة v2.5',
+                  icon: Icons.analytics_outlined,
+                  trailing: TextButton(onPressed: () {}, child: const Text('فتح')),
+                  child: Column(children: [
+                    Row(children: const [
+                      Expanded(child: _SmallMetric(value: '٨٫٤٪', label: 'WER')),
+                      SizedBox(width: 8),
+                      Expanded(child: _SmallMetric(value: '٣٫١٪', label: 'CER')),
+                      SizedBox(width: 8),
+                      Expanded(child: _SmallMetric(value: '٤٫٩٪', label: 'PER')),
+                    ]),
+                    const SizedBox(height: 10),
+                    Row(children: [
+                      const _Pill(label: 'اجتاز', green: true),
+                      const SizedBox(width: 10),
+                      Expanded(child: Text('الزمن ٧٩٠ مل ث لكل جلسة', style: _muted(11))),
+                    ]),
                   ]),
-                  const SizedBox(height: 12),
-                  const _MiniChart(),
-                  const SizedBox(height: 12),
-                  Row(children: const [
-                    Expanded(child: _SmallMetric(value: '٧٨٪', label: 'إكمال الجلسات')),
-                    SizedBox(width: 8),
-                    Expanded(child: _SmallMetric(value: '١٤ د', label: 'متوسط الجلسة')),
+                ),
+                const SizedBox(height: 16),
+                _section(
+                  title: 'نظرة سريعة',
+                  subtitle: 'تبنّي الإصدار آخر ٧ أيام',
+                  icon: Icons.insights_outlined,
+                  child: Column(children: [
+                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                      Text('المستخدمون على ٣٫٢', style: _muted(11)),
+                      Text('+١٢٫٤٪', style: _text(11, color: const Color(0xFF1E6B3A), weight: FontWeight.w800)),
+                    ]),
+                    const SizedBox(height: 12),
+                    const _MiniChart(),
+                    const SizedBox(height: 12),
+                    Row(children: const [
+                      Expanded(child: _SmallMetric(value: '٧٨٪', label: 'إكمال الجلسات')),
+                      SizedBox(width: 8),
+                      Expanded(child: _SmallMetric(value: '١٤ د', label: 'متوسط الجلسة')),
+                    ]),
+                    const SizedBox(height: 8),
+                    Row(children: const [
+                      Expanded(child: _SmallMetric(value: '١٢٬٤٣٠', label: 'نشطون أسبوعيًا')),
+                      SizedBox(width: 8),
+                      Expanded(child: _SmallMetric(value: '٦٤٪', label: 'الاحتفاظ')),
+                    ]),
                   ]),
-                  const SizedBox(height: 8),
-                  Row(children: const [
-                    Expanded(child: _SmallMetric(value: '١٢٬٤٣٠', label: 'نشطون أسبوعيًا')),
-                    SizedBox(width: 8),
-                    Expanded(child: _SmallMetric(value: '٦٤٪', label: 'الاحتفاظ')),
+                ),
+                const SizedBox(height: 16),
+                _section(
+                  title: 'آخر النشاط',
+                  subtitle: 'كل إجراء إداري مسجَّل',
+                  icon: Icons.history,
+                  trailing: TextButton(onPressed: () {}, child: const Text('الكل')),
+                  child: Column(children: const [
+                    _ActivityRow(title: 'نُشرت حزمة الحروف ٣٫١ للجميع', detail: 'يوسف عدنان · قبل ٣ أيام'),
+                    _ActivityRow(title: 'اجتاز تقييم التعرّف على القراءة v2.5 معايير الجودة', detail: 'النظام · أمس'),
+                    _ActivityRow(title: 'رُفعت نسبة طرح نموذج التعرّف v2.5 إلى ٢٥٪', detail: 'ريم الشريف · قبل ساعة'),
+                    _ActivityRow(title: 'فُعّلت لعبة «صيد الحروف» للجميع', detail: 'ريم الشريف · أمس'),
+                    _ActivityRow(title: 'عُلّق حساب ولي أمر #١٩٣٠', detail: 'يوسف عدنان · أمس'),
                   ]),
-                ]),
-              ),
-              const SizedBox(height: 16),
-              _section(
-                title: 'آخر النشاط',
-                subtitle: 'كل إجراء إداري مسجَّل',
-                icon: Icons.history,
-                trailing: TextButton(onPressed: () {}, child: const Text('الكل')),
-                child: Column(children: const [
-                  _ActivityRow(title: 'نُشرت حزمة الحروف ٣٫١ للجميع', detail: 'يوسف عدنان · قبل ٣ أيام'),
-                  _ActivityRow(title: 'اجتاز تقييم التعرّف على القراءة v2.5 معايير الجودة', detail: 'النظام · أمس'),
-                  _ActivityRow(title: 'رُفعت نسبة طرح نموذج التعرّف v2.5 إلى ٢٥٪', detail: 'ريم الشريف · قبل ساعة'),
-                  _ActivityRow(title: 'فُعّلت لعبة «صيد الحروف» للجميع', detail: 'ريم الشريف · أمس'),
-                  _ActivityRow(title: 'عُلّق حساب ولي أمر #١٩٣٠', detail: 'يوسف عدنان · أمس'),
-                ]),
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         ),
         bottomNavigationBar: _navigationBar(),
