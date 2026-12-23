@@ -1,0 +1,2 @@
+type: string
+enum: [Open, UnderReview, Resolved, Dismissed]

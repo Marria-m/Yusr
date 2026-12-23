@@ -1,0 +1,32 @@
+# Owner: Mariam (Specialist Care). UC #A2. Admin Type A and Type B.
+get:
+  tags: [Admin]
+  summary: List specialists awaiting verification (Admin Type A or B)
+  description: "Returns paginated specialist accounts filtered by verificationStatus (defaults to Pending)."
+  operationId: listPendingSpecialists
+  x-uc: A2
+  x-roles: [admin:A, admin:B]
+  security:
+    - adminJwt: []
+  parameters:
+    - $ref: ../../common/parameters.yaml#/Page
+    - $ref: ../../common/parameters.yaml#/Limit
+    - name: status
+      in: query
+      required: false
+      schema: { $ref: ../../schemas/accounts/VerificationStatus.yaml }
+  responses:
+    "200":
+      description: Paginated specialists awaiting verification
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items, meta]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/accounts/SpecialistProfile.yaml }
+              meta: { $ref: ../../common/PageMeta.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }

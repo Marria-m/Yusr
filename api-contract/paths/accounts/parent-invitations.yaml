@@ -1,4 +1,4 @@
-# Owner: Person 1 (Accounts & Access). UC #P10 (Parent.inviteSecondGuardian).
+# Owner: Mariam (Accounts & Access). UC #P10 (Parent.inviteSecondGuardian).
 get:
   tags: [Parent]
   summary: List second-guardian invitations sent by the parent

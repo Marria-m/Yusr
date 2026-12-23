@@ -1,0 +1,28 @@
+get:
+  tags: [Admin]
+  summary: List flagged content items
+  description: Returns a paginated moderation queue of flagged stories, versions, or uploads.
+  operationId: listFlaggedItems
+  x-uc: A3, P6, P7
+  security:
+    - adminJwt: []
+  parameters:
+    - { name: status, in: query, required: false, schema: { $ref: ../../schemas/admin/FlaggedItemStatus.yaml } }
+    - { name: targetType, in: query, required: false, schema: { $ref: ../../schemas/admin/FlaggedItemTargetType.yaml } }
+    - { $ref: ../../common/parameters.yaml#/Page }
+    - { $ref: ../../common/parameters.yaml#/Limit }
+  responses:
+    "200":
+      description: Paginated list of flagged items
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items, meta]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/admin/FlaggedItem.yaml }
+              meta: { $ref: ../../common/PageMeta.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }

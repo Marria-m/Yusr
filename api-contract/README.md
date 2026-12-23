@@ -6,7 +6,7 @@
 
 القسمة بالـdomain (نفس packages الـclass diagram). كل schema وكل endpoint ليها **صاحب واحد**، والتانية بتعمل `$ref` ليها بس.
 
-| | Person 1 | Person 2 |
+| | Mariam | Rahma |
 |---|---|---|
 | Packages | Accounts & Access، Child Profile & Preferences، Specialist Care | Content، Reading & Learning، Platform & Governance |
 | Tags | Auth، Parent، Child، Specialist | Stories، Sessions، Games، Admin، Sync |

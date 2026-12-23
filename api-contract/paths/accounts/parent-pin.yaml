@@ -1,4 +1,4 @@
-# Owner: Person 1 (Accounts & Access). UC #P2 (Parent.changeParentPin).
+# Owner: Mariam (Accounts & Access). UC #P2 (Parent.changeParentPin).
 put:
   tags: [Parent]
   summary: Change or reset the Parent PIN

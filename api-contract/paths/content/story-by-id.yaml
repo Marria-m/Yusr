@@ -1,0 +1,75 @@
+parameters:
+  - name: storyId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+
+get:
+  tags: [Stories]
+  summary: Get story details
+  description: Returns metadata for a single story.
+  operationId: getStory
+  x-uc: C8, P7
+  security:
+    - deviceToken: []
+    - parentJwt: []
+    - specialistJwt: []
+    - adminJwt: []
+  responses:
+    "200":
+      description: Story details
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/content/Story.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+
+patch:
+  tags: [Stories]
+  summary: Update a story (Admin only)
+  description: Updates story metadata or moderation status. Parents must go through POST /v1/stories/{storyId}/reviews instead of changing status directly.
+  operationId: updateStory
+  x-uc: A3
+  security:
+    - adminJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            title:        { type: string }
+            summary:      { type: string }
+            status:       { $ref: ../../schemas/content/StoryStatus.yaml }
+            readingLevel: { type: integer, minimum: 1 }
+            topicIds:
+              type: array
+              items: { type: string, format: uuid }
+  responses:
+    "200":
+      description: Story updated
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/content/Story.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+
+delete:
+  tags: [Stories]
+  summary: Delete a story
+  description: Deletes a story owned by the parent or removes it as an admin.
+  operationId: deleteStory
+  x-uc: P6, A3
+  security:
+    - parentJwt: []
+    - adminJwt: []
+  responses:
+    "204":
+      description: Story deleted
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

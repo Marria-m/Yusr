@@ -14,19 +14,19 @@ servers:
   - url: http://localhost:4010
     description: Prism mock server
 tags:
-  - { name: Auth,       description: "Registration, login, device linking (Person 1)" }
-  - { name: Parent,     description: "Parent zone (Person 1)" }
-  - { name: Child,      description: "Child profile and settings (Person 1)" }
-  - { name: Specialist, description: "Specialist area, plans, notes, consent (Person 1)" }
-  - { name: Stories,    description: "Library, uploads, reviews (Person 2)" }
-  - { name: Sessions,   description: "Reading sessions and analysis (Person 2)" }
-  - { name: Games,      description: "Games and rewards (Person 2)" }
-  - { name: Admin,      description: "Admin back-office (Person 2)" }
-  - { name: Sync,       description: "Offline synchronisation (Person 2)" }
+  - { name: Auth,       description: "Registration, login, device linking (Mariam)" }
+  - { name: Parent,     description: "Parent zone (Mariam)" }
+  - { name: Child,      description: "Child profile and settings (Mariam)" }
+  - { name: Specialist, description: "Specialist area, plans, notes, consent (Mariam)" }
+  - { name: Stories,    description: "Library, uploads, reviews (Rahma)" }
+  - { name: Sessions,   description: "Reading sessions and analysis (Rahma)" }
+  - { name: Games,      description: "Games and rewards (Rahma)" }
+  - { name: Admin,      description: "Admin back-office (Rahma)" }
+  - { name: Sync,       description: "Offline synchronisation (Rahma)" }
 
 # Every operation must declare `security` explicitly (use [] for public endpoints).
 paths:
-  # --- Accounts & Access (Person 1) ---
+  # --- Accounts & Access (Mariam) ---
   /v1/auth/login:
     $ref: paths/accounts/auth-login.yaml
   /v1/auth/refresh:
@@ -107,9 +107,177 @@ paths:
     $ref: paths/accounts/admin-user-role.yaml
   /v1/admin/invitations:
     $ref: paths/accounts/admin-invitations.yaml
-  # --- Content (Person 2) ---
+  # --- Child Profile & Preferences (Mariam) ---
+  /v1/children:
+    $ref: paths/child/children.yaml
+  /v1/children/{childId}:
+    $ref: paths/child/child-by-id.yaml
+  /v1/children/{childId}/picture:
+    $ref: paths/child/child-picture.yaml
+  /v1/children/{childId}/topics:
+    $ref: paths/child/child-topics.yaml
+  /v1/children/{childId}/starting-level:
+    $ref: paths/child/child-starting-level.yaml
+  /v1/children/{childId}/data-corrections:
+    $ref: paths/child/child-data-corrections.yaml
+  /v1/children/{childId}/export:
+    $ref: paths/child/child-export.yaml
+  /v1/children/{childId}/deletion-request:
+    $ref: paths/child/child-deletion-request.yaml
+  /v1/children/{childId}/device-link:
+    $ref: paths/child/child-device-link.yaml
+  /v1/children/{childId}/device-link/regenerate:
+    $ref: paths/child/child-device-link-regenerate.yaml
+  /v1/children/{childId}/setup-answers:
+    $ref: paths/child/child-setup-answers.yaml
+  /v1/children/{childId}/reading-settings:
+    $ref: paths/child/child-reading-settings.yaml
+  /v1/children/{childId}/reading-settings/reset:
+    $ref: paths/child/child-reading-settings-reset.yaml
+  /v1/children/{childId}/screen-time-limit:
+    $ref: paths/child/child-screen-time-limit.yaml
+  /v1/children/{childId}/reading-reminders:
+    $ref: paths/child/child-reading-reminders.yaml
+  /v1/children/{childId}/reading-reminders/{reminderId}:
+    $ref: paths/child/child-reading-reminder-by-id.yaml
+  # --- Specialist Care (Mariam) ---
+  /v1/specialist/licences:
+    $ref: paths/specialist/licences.yaml
+  /v1/specialist/licences/{licenceId}:
+    $ref: paths/specialist/licence-by-id.yaml
+  /v1/specialist/licences/{licenceId}/file:
+    $ref: paths/specialist/licence-file.yaml
+  /v1/admin/specialists/pending:
+    $ref: paths/specialist/admin-specialist-verifications.yaml
+  /v1/admin/specialists/{specialistId}:
+    $ref: paths/specialist/admin-specialist-detail.yaml
+  /v1/admin/specialists/{specialistId}/verify:
+    $ref: paths/specialist/admin-specialist-verify.yaml
+  /v1/admin/licences/{licenceId}/review:
+    $ref: paths/specialist/admin-licence-review.yaml
+  /v1/specialists:
+    $ref: paths/specialist/specialists-search.yaml
+  /v1/children/{childId}/consent-links:
+    $ref: paths/specialist/child-consent-links.yaml
+  /v1/children/{childId}/consent-links/{consentId}/withdraw:
+    $ref: paths/specialist/child-consent-link-withdraw.yaml
+  /v1/specialist/consent-requests:
+    $ref: paths/specialist/specialist-consent-requests.yaml
+  /v1/specialist/consent-requests/{consentId}/respond:
+    $ref: paths/specialist/specialist-consent-request-respond.yaml
+  /v1/specialist/children:
+    $ref: paths/specialist/specialist-children.yaml
+  /v1/children/{childId}/reading-plans:
+    $ref: paths/specialist/child-reading-plans.yaml
+  /v1/children/{childId}/reading-plans/{planId}:
+    $ref: paths/specialist/child-reading-plan-by-id.yaml
+  /v1/children/{childId}/reading-plans/{planId}/status:
+    $ref: paths/specialist/child-reading-plan-status.yaml
+  /v1/children/{childId}/reading-plans/{planId}/versions:
+    $ref: paths/specialist/child-reading-plan-versions.yaml
+  /v1/children/{childId}/feedback-budget:
+    $ref: paths/specialist/child-feedback-budget.yaml
+  /v1/children/{childId}/feedback-budget/reset:
+    $ref: paths/specialist/child-feedback-budget-reset.yaml
+  /v1/children/{childId}/feedback-budget/history:
+    $ref: paths/specialist/child-feedback-budget-history.yaml
+  /v1/children/{childId}/initial-analysis:
+    $ref: paths/specialist/child-initial-analysis.yaml
+  /v1/children/{childId}/initial-analysis/summary:
+    $ref: paths/specialist/child-initial-analysis-summary.yaml
+  /v1/children/{childId}/initial-analysis/outside-reports:
+    $ref: paths/specialist/child-initial-analysis-reports.yaml
+  /v1/children/{childId}/initial-analysis/outside-reports/{reportId}:
+    $ref: paths/specialist/child-outside-report-by-id.yaml
+  /v1/children/{childId}/specialist-notes:
+    $ref: paths/specialist/child-specialist-notes.yaml
+  /v1/children/{childId}/specialist-notes/{noteId}:
+    $ref: paths/specialist/child-specialist-note-by-id.yaml
+  /v1/children/{childId}/shared-notes:
+    $ref: paths/specialist/child-shared-notes.yaml
+  # --- Content (Rahma) ---
+  /v1/stories:
+    $ref: paths/content/stories.yaml
+  /v1/stories/{storyId}:
+    $ref: paths/content/story-by-id.yaml
+  /v1/stories/{storyId}/versions:
+    $ref: paths/content/story-versions.yaml
+  /v1/stories/{storyId}/versions/{versionId}:
+    $ref: paths/content/story-version-by-id.yaml
+  /v1/stories/{storyId}/versions/{versionId}/pages:
+    $ref: paths/content/story-pages.yaml
+  /v1/stories/{storyId}/versions/{versionId}/pages/{pageId}/illustration:
+    $ref: paths/content/page-illustration.yaml
   /v1/stories/{storyId}/reviews:
     $ref: paths/content/story-reviews.yaml
+  /v1/stories/{storyId}/questions:
+    $ref: paths/content/story-questions.yaml
+  /v1/material-uploads:
+    $ref: paths/content/material-uploads.yaml
+  /v1/material-uploads/{uploadId}:
+    $ref: paths/content/material-upload-by-id.yaml
+  /v1/topics:
+    $ref: paths/content/topics.yaml
+  /v1/children/{childId}/downloaded-stories:
+    $ref: paths/content/downloaded-stories.yaml
+  /v1/children/{childId}/downloaded-stories/{storyId}:
+    $ref: paths/content/downloaded-story-by-id.yaml
+  /v1/encouragement-messages:
+    $ref: paths/content/encouragement-messages.yaml
+  # --- Reading & Learning (Rahma) ---
+  # --- Reading & Learning (Person 2) ---
+  /v1/sessions:
+    $ref: paths/reading/sessions.yaml
+  /v1/sessions/{sessionId}:
+    $ref: paths/reading/session-by-id.yaml
+  /v1/sessions/{sessionId}/page-progress:
+    $ref: paths/reading/session-page-progress.yaml
+  /v1/sessions/{sessionId}/page-attempts:
+    $ref: paths/reading/session-page-attempts.yaml
+  /v1/sessions/{sessionId}/page-attempts/{attemptId}/word-results:
+    $ref: paths/reading/session-word-results.yaml
+  /v1/sessions/{sessionId}/comprehension-answers:
+    $ref: paths/reading/session-comprehension-answers.yaml
+  /v1/children/{childId}/tricky-words:
+    $ref: paths/reading/child-tricky-words.yaml
+  /v1/children/{childId}/assessments:
+    $ref: paths/reading/child-assessments.yaml
+  /v1/children/{childId}/mood-check-ins:
+    $ref: paths/reading/child-mood-check-ins.yaml
+  /v1/children/{childId}/game-results:
+    $ref: paths/reading/child-game-results.yaml
+  /v1/children/{childId}/stars:
+    $ref: paths/reading/child-stars.yaml
+  /v1/children/{childId}/streak:
+    $ref: paths/reading/child-streak.yaml
+  /v1/children/{childId}/certificates:
+    $ref: paths/reading/child-certificates.yaml
+  /v1/games:
+    $ref: paths/reading/games.yaml
+  # --- Platform & Governance (Rahma) ---
+  # --- Platform & Governance (Person 2) ---
+  /v1/admin/audit-logs:
+    $ref: paths/admin/audit-logs.yaml
+  /v1/admin/flagged-items:
+    $ref: paths/admin/flagged-items.yaml
+  /v1/admin/flagged-items/{flaggedItemId}:
+    $ref: paths/admin/flagged-item-by-id.yaml
+  /v1/admin/feature-flags:
+    $ref: paths/admin/feature-flags.yaml
+  /v1/admin/feature-flags/{flagKey}:
+    $ref: paths/admin/feature-flag-by-key.yaml
+  /v1/admin/game-packs:
+    $ref: paths/admin/game-packs.yaml
+  /v1/admin/game-packs/{packId}:
+    $ref: paths/admin/game-pack-by-id.yaml
+  /v1/admin/models:
+    $ref: paths/admin/models.yaml
+  /v1/admin/models/{modelId}/activate:
+    $ref: paths/admin/model-activate.yaml
+  /v1/admin/models/{modelId}/rollback:
+    $ref: paths/admin/model-rollback.yaml
+  /v1/admin/evaluation-reports:
+    $ref: paths/admin/evaluation-reports.yaml
 
 components:
   securitySchemes:

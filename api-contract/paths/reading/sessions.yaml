@@ -1,0 +1,65 @@
+get:
+  tags: [Sessions]
+  summary: List reading sessions
+  description: Returns a paginated list of reading sessions ordered by startedAt descending. Specialist access requires an active consent link.
+  operationId: listReadingSessions
+  x-uc: C2, C9, C11
+  security:
+    - deviceToken: []
+    - parentJwt: []
+    - specialistJwt: []
+  parameters:
+    - { name: childId, in: query, required: false, schema: { type: string, format: uuid } }
+    - { $ref: ../../common/parameters.yaml#/Page }
+    - { $ref: ../../common/parameters.yaml#/Limit }
+  responses:
+    "200":
+      description: Paginated list of reading sessions
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items, meta]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/reading/ReadingSession.yaml }
+              meta: { $ref: ../../common/PageMeta.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+
+post:
+  tags: [Sessions, Sync]
+  summary: Create or sync a reading session
+  description: Starts a new reading session or syncs an offline session using clientId for idempotency.
+  operationId: createReadingSession
+  x-uc: C2, C9
+  security:
+    - deviceToken: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [childId, storyId, storyVersionId, startedAt]
+          properties:
+            clientId:        { type: string, format: uuid }
+            childId:         { type: string, format: uuid }
+            storyId:         { type: string, format: uuid }
+            storyVersionId:  { type: string, format: uuid }
+            status:          { $ref: ../../schemas/reading/ReadingSessionStatus.yaml }
+            reducedAnalysis: { type: boolean, default: false }
+            isOffline:       { type: boolean, default: false }
+            startedAt:       { type: string, format: date-time }
+            endedAt:         { type: string, format: date-time }
+  responses:
+    "201":
+      description: Reading session created
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/reading/ReadingSession.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }

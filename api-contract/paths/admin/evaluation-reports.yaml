@@ -1,0 +1,65 @@
+get:
+  tags: [Admin]
+  summary: List model evaluation reports
+  description: Returns evaluation reports with accuracy, WER, CER, PER, latency, cost, and per-label metrics.
+  operationId: listEvaluationReports
+  x-uc: A7
+  security:
+    - adminJwt: []
+  parameters:
+    - { name: modelVersionId, in: query, required: false, schema: { type: string, format: uuid } }
+    - { $ref: ../../common/parameters.yaml#/Page }
+    - { $ref: ../../common/parameters.yaml#/Limit }
+  responses:
+    "200":
+      description: Paginated list of evaluation reports
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items, meta]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/admin/EvaluationReport.yaml }
+              meta: { $ref: ../../common/PageMeta.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+
+post:
+  tags: [Admin]
+  summary: Record a model evaluation report
+  description: Stores a new evaluation report for a model version.
+  operationId: createEvaluationReport
+  x-uc: A7
+  security:
+    - adminJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [modelVersionId, sampleSize, overallAccuracy, wordErrorRate, cer, per, latencyMs, costUsd, errorMetrics]
+          properties:
+            modelVersionId:  { type: string, format: uuid }
+            sampleSize:      { type: integer, minimum: 1 }
+            overallAccuracy: { type: number, format: float, minimum: 0, maximum: 1 }
+            wordErrorRate:   { type: number, format: float, minimum: 0, maximum: 1 }
+            cer:             { type: number, format: float, minimum: 0, maximum: 1 }
+            per:             { type: number, format: float, minimum: 0, maximum: 1 }
+            latencyMs:       { type: number, format: float, minimum: 0 }
+            costUsd:         { type: number, format: float, minimum: 0 }
+            errorMetrics:
+              type: array
+              items: { $ref: ../../schemas/admin/ErrorTypeMetric.yaml }
+  responses:
+    "201":
+      description: Evaluation report recorded
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/admin/EvaluationReport.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

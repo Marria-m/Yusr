@@ -1,0 +1,35 @@
+# Owner: Mariam (Specialist Care). UC #S4. Verified specialists only.
+get:
+  tags: [Specialist]
+  summary: View supervised children dashboard
+  description: "Returns only children with an Active consent link. Children matching attention rules are returned first with their reasons, followed by others ordered by last activity. Unverified/blocked specialists receive 403."
+  operationId: listSupervisedChildren
+  x-uc: S4
+  security:
+    - specialistJwt: []
+  parameters:
+    - $ref: ../../common/parameters.yaml#/Page
+    - $ref: ../../common/parameters.yaml#/Limit
+    - name: query
+      in: query
+      required: false
+      schema: { type: string }
+    - name: status
+      in: query
+      required: false
+      schema: { type: string }
+  responses:
+    "200":
+      description: Paginated list of supervised children
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items, meta]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/specialist/SupervisedChildSummary.yaml }
+              meta: { $ref: ../../common/PageMeta.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }

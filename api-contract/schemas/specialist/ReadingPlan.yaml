@@ -1,0 +1,39 @@
+type: object
+required:
+  - id
+  - childProfileId
+  - specialistId
+  - clinicalGoal
+  - targetSkills
+  - startDate
+  - endDate
+  - sessionsPerWeek
+  - minTextLevel
+  - maxTextLevel
+  - status
+  - currentVersion
+properties:
+  id:              { type: string, format: uuid }
+  childProfileId:  { type: string, format: uuid }
+  specialistId:    { type: string, format: uuid }
+  clinicalGoal:    { type: string }
+  targetSkills:
+    type: array
+    items: { type: string }
+  startDate:       { type: string, format: date }
+  endDate:         { type: string, format: date }
+  sessionsPerWeek: { type: integer, minimum: 1, maximum: 14 }
+  minTextLevel:    { $ref: ../child/ReadingLevel.yaml }
+  maxTextLevel:    { $ref: ../child/ReadingLevel.yaml }
+  timedGamesEnabled:
+    type: boolean
+    default: false
+    description: "Whether timed game variants (e.g. RAN, fluency) are enabled for this child (UC #C10). Defaults to false."
+  status:          { $ref: ./PlanStatus.yaml }
+  currentVersion:  { type: integer, minimum: 1 }
+  progress:
+    type: number
+    format: float
+    minimum: 0
+    maximum: 100
+    description: Computed completion percentage returned by ReadingPlan.getProgress().

@@ -1,0 +1,65 @@
+# Child Profile & Preferences. UC #P4. Multiplicity 0..1 per child.
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+get:
+  tags: [Child]
+  summary: Get the child's daily screen time limit
+  description: "Returns the daily screen time limit configured for the child, or 404 if no limit is set."
+  operationId: getChildScreenTimeLimit
+  x-uc: P4
+  security:
+    - parentJwt: []
+    - deviceToken: []
+  responses:
+    "200":
+      description: Daily screen time limit
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/child/ScreenTimeLimit.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+put:
+  tags: [Child]
+  summary: Set or update the child's daily screen time limit
+  description: "Creates or updates the child's daily screen time limit in minutes (UC #P4). Parent only."
+  operationId: setChildScreenTimeLimit
+  x-uc: P4
+  security:
+    - parentJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [dailyLimitMinutes]
+          properties:
+            dailyLimitMinutes: { type: integer, minimum: 5, maximum: 240, example: 30 }
+  responses:
+    "200":
+      description: Screen time limit saved
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/child/ScreenTimeLimit.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+delete:
+  tags: [Child]
+  summary: Remove the child's daily screen time limit
+  description: "Deletes the daily screen time limit for the child (UC #P4). Parent only."
+  operationId: deleteChildScreenTimeLimit
+  x-uc: P4
+  security:
+    - parentJwt: []
+  responses:
+    "204":
+      description: Screen time limit removed
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

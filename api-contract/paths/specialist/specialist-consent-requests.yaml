@@ -1,0 +1,31 @@
+# Owner: Mariam (Specialist Care). UC #S8. Verified specialists only.
+get:
+  tags: [Specialist]
+  summary: List parent consent requests received by the specialist
+  description: "Returns paginated consent requests (filterable by status, e.g. Pending). Requires verificationStatus = Verified."
+  operationId: listSpecialistConsentRequests
+  x-uc: S8
+  security:
+    - specialistJwt: []
+  parameters:
+    - $ref: ../../common/parameters.yaml#/Page
+    - $ref: ../../common/parameters.yaml#/Limit
+    - name: status
+      in: query
+      required: false
+      schema: { $ref: ../../schemas/specialist/ConsentStatus.yaml }
+  responses:
+    "200":
+      description: Paginated consent requests
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items, meta]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/specialist/ConsentLink.yaml }
+              meta: { $ref: ../../common/PageMeta.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }

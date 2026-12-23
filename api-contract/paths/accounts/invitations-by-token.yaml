@@ -1,4 +1,4 @@
-# Owner: Person 1 (Accounts & Access). UC #P10, #A9.
+# Owner: Mariam (Accounts & Access). UC #P10, #A9.
 parameters:
   - name: token
     in: path

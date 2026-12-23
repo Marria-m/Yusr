@@ -1,0 +1,62 @@
+# Owner: Mariam (Child Profile & Preferences). UC #P3.
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+get:
+  tags: [Child]
+  summary: List initial setup answers for a child
+  description: "Returns the parent's initial calibration setup answers recorded for the child profile (UC #P3)."
+  operationId: listChildSetupAnswers
+  x-uc: P3
+  security:
+    - parentJwt: []
+  responses:
+    "200":
+      description: List of setup answers
+      content:
+        application/json:
+          schema:
+            type: array
+            items: { $ref: ../../schemas/child/SetupAnswer.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+put:
+  tags: [Child]
+  summary: Replace initial setup answers for a child
+  description: "Saves or updates the parent's setup answers for the child profile (UC #P3)."
+  operationId: setChildSetupAnswers
+  x-uc: P3
+  security:
+    - parentJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [answers]
+          properties:
+            answers:
+              type: array
+              minItems: 1
+              items:
+                type: object
+                required: [questionId, answer]
+                properties:
+                  questionId: { type: string }
+                  answer:     { type: string }
+  responses:
+    "200":
+      description: Setup answers saved
+      content:
+        application/json:
+          schema:
+            type: array
+            items: { $ref: ../../schemas/child/SetupAnswer.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

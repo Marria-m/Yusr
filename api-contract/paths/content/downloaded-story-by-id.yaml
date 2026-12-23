@@ -1,0 +1,25 @@
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+  - name: storyId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+
+delete:
+  tags: [Sync]
+  summary: Remove a downloaded story
+  description: Removes a story from the child's offline downloaded list.
+  operationId: removeDownloadedStory
+  x-uc: C9
+  security:
+    - deviceToken: []
+    - parentJwt: []
+  responses:
+    "204":
+      description: Downloaded story removed
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

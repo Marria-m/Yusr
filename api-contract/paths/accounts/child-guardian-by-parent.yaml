@@ -1,4 +1,4 @@
-# Owner: Person 1 (Accounts & Access). UC #P10 (composite key: childId + parentId).
+# Owner: Mariam (Accounts & Access). UC #P10 (composite key: childId + parentId).
 parameters:
   - name: childId
     in: path

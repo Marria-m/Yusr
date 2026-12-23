@@ -1,0 +1,6 @@
+type: object
+required: [id, dailyLimitMinutes, updatedAt]
+properties:
+  id:                { type: string, format: uuid }
+  dailyLimitMinutes: { type: integer, minimum: 5, maximum: 240, example: 30 }
+  updatedAt:         { type: string, format: date-time }

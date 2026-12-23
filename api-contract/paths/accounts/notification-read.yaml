@@ -1,4 +1,4 @@
-# Owner: Person 1 (Accounts & Access). Maps to Notification.markAsRead().
+# Owner: Mariam (Accounts & Access). Maps to Notification.markAsRead().
 parameters:
   - name: notificationId
     in: path

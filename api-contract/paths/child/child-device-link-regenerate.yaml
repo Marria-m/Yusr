@@ -1,0 +1,23 @@
+# Owner: Mariam (Child Profile & Preferences). UC #P12, #C1 (2.4). Maps to DeviceLink.regenerate().
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+post:
+  tags: [Child]
+  summary: Regenerate the child's pairing PIN and QR code
+  description: "Issues a fresh PIN and QR token and immediately invalidates the previous code (UC #C1 2.4). The new plaintext PIN is returned only in this response."
+  operationId: regenerateChildDeviceLink
+  x-uc: "P12, C1"
+  security:
+    - parentJwt: []
+  responses:
+    "200":
+      description: New pairing credentials generated
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/child/DeviceLinkCredentials.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

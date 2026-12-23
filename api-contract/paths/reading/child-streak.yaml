@@ -1,0 +1,25 @@
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+
+get:
+  tags: [Games]
+  summary: Get child reading streak
+  description: Returns current and longest reading streak for a child. Specialist access requires an active consent link.
+  operationId: getChildStreak
+  x-uc: C12
+  security:
+    - deviceToken: []
+    - parentJwt: []
+    - specialistJwt: []
+  responses:
+    "200":
+      description: Child reading streak
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/reading/Streak.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

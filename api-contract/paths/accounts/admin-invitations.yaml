@@ -1,4 +1,4 @@
-# Owner: Person 1 (Accounts & Access). UC #A1, #A9. Admin Type B only.
+# Owner: Mariam (Accounts & Access). UC #A1, #A9. Admin Type B only.
 get:
   tags: [Admin]
   summary: List admin invitations (Admin Type B)

@@ -1,0 +1,36 @@
+parameters:
+  - name: packId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+
+patch:
+  tags: [Admin]
+  summary: Update a game pack
+  description: Enables/disables a game pack, updates its version or included games, and triggers device updates.
+  operationId: updateGamePack
+  x-uc: A5
+  security:
+    - adminJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            version: { type: string }
+            enabled: { type: boolean }
+            gameIds:
+              type: array
+              items: { type: string, format: uuid }
+  responses:
+    "200":
+      description: Game pack updated
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/admin/GamePack.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

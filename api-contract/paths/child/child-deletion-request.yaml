@@ -1,0 +1,39 @@
+# Owner: Mariam (Child Profile & Preferences). UC #P12. Maps to ChildProfile.requestDeletion(password, scope).
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+post:
+  tags: [Child]
+  summary: Request deletion of a child profile or selected child data
+  description: "Confirms the parent's password, creates a pending DataRequest with type, deadline, and status, and sends a key-event email in Arabic (UC #P12 1.5)."
+  operationId: requestChildDeletion
+  x-uc: P12
+  security:
+    - parentJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [password]
+          properties:
+            password: { type: string, format: password }
+            scope:
+              type: string
+              nullable: true
+              description: Omit or set to 'all' for full profile deletion; specify selected data scope for partial deletion.
+  responses:
+    "201":
+      description: Child data deletion request created
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/accounts/DataRequest.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }
+    "429": { $ref: ../../common/responses.yaml#/TooManyRequests }

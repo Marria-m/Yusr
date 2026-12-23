@@ -1,0 +1,52 @@
+# Owner: Mariam (Specialist Care). UC #S6.
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+get:
+  tags: [Specialist]
+  summary: Get the child's feedback budget
+  description: "Returns the maximum number of corrections per session, default value, and effectiveFrom timestamp. Specialists require Verified status and an Active consent link."
+  operationId: getChildFeedbackBudget
+  x-uc: S6
+  security:
+    - specialistJwt: []
+    - parentJwt: []
+    - deviceToken: []
+  responses:
+    "200":
+      description: Child feedback budget
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/specialist/FeedbackBudget.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+put:
+  tags: [Specialist]
+  summary: Set the child's feedback budget
+  description: "Verified specialist with an Active consent link only. Applies from the child's next reading session (never mid-session) and records an audit log entry. Submitting the current value makes no change and logs nothing."
+  operationId: setChildFeedbackBudget
+  x-uc: S6
+  security:
+    - specialistJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [maxCorrectionsPerSession]
+          properties:
+            maxCorrectionsPerSession: { type: integer, minimum: 0, maximum: 50 }
+  responses:
+    "200":
+      description: Updated feedback budget
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/specialist/FeedbackBudget.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

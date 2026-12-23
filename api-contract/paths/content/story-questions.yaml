@@ -1,0 +1,31 @@
+parameters:
+  - name: storyId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+
+get:
+  tags: [Stories]
+  summary: List comprehension questions for a story
+  description: Returns ordered comprehension questions associated with a story.
+  operationId: listStoryQuestions
+  x-uc: C8
+  security:
+    - deviceToken: []
+    - parentJwt: []
+    - specialistJwt: []
+  responses:
+    "200":
+      description: Ordered list of comprehension questions
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/content/Question.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

@@ -1,0 +1,64 @@
+parameters:
+  - name: sessionId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+
+get:
+  tags: [Sessions]
+  summary: List page reading attempts
+  description: Returns reading attempts and analysis results for a session. Raw audio is never returned.
+  operationId: listPageAttempts
+  x-uc: C2
+  security:
+    - deviceToken: []
+    - parentJwt: []
+    - specialistJwt: []
+  parameters:
+    - { name: pageId, in: query, required: false, schema: { type: string, format: uuid } }
+  responses:
+    "200":
+      description: List of page attempts
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/reading/PageAttempt.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+
+post:
+  tags: [Sessions]
+  summary: Submit a page reading audio attempt
+  description: Uploads child reading audio for speech analysis. Audio is deleted after processing and never exposed via any endpoint.
+  operationId: submitPageAttempt
+  x-uc: C2
+  security:
+    - deviceToken: []
+  requestBody:
+    required: true
+    content:
+      multipart/form-data:
+        schema:
+          type: object
+          required: [pageId, attemptNumber, audio]
+          properties:
+            pageId:          { type: string, format: uuid }
+            attemptNumber:   { type: integer, minimum: 1 }
+            durationSeconds: { type: integer, minimum: 0 }
+            audio:           { type: string, format: binary }
+  responses:
+    "201":
+      description: Attempt recorded and queued for speech analysis
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/reading/PageAttempt.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

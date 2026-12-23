@@ -1,0 +1,6 @@
+type: object
+required: [label, count, rate]
+properties:
+  label: { $ref: ../reading/WordLabel.yaml }
+  count: { type: integer, minimum: 0 }
+  rate:  { type: number, format: float, minimum: 0, maximum: 1 }

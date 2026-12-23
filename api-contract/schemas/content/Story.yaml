@@ -1,0 +1,18 @@
+type: object
+required: [id, title, source, status, readingLevel, topicIds, createdAt]
+properties:
+  id:               { type: string, format: uuid }
+  title:            { type: string }
+  summary:          { type: string }
+  source:           { $ref: ./StorySource.yaml }
+  status:           { $ref: ./StoryStatus.yaml }
+  readingLevel:     { type: integer, minimum: 1 }
+  topicIds:
+    type: array
+    items: { type: string, format: uuid }
+  childId:          { type: string, format: uuid, nullable: true }
+  currentVersionId: { type: string, format: uuid, nullable: true }
+  coverImageUrl:    { type: string, format: uri, nullable: true }
+  estimatedMinutes: { type: integer, minimum: 1 }
+  createdAt:        { type: string, format: date-time }
+  updatedAt:        { type: string, format: date-time }

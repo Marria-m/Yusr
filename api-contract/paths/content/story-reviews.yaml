@@ -1,4 +1,4 @@
-# Seed example (UC P7). Owner: Person 2.
+# Seed example (UC P7). Owner: Rahma.
 # The review is recorded against the story's current pending version
 # (StoryReview belongs to StoryVersion in the class diagram).
 parameters:
@@ -6,6 +6,36 @@ parameters:
     in: path
     required: true
     schema: { type: string, format: uuid }
+
+get:
+  tags: [Stories]
+  summary: List story reviews
+  description: Returns the review history for a story across its versions.
+  operationId: listStoryReviews
+  x-uc: P7, A3
+  security:
+    - parentJwt: []
+    - adminJwt: []
+  parameters:
+    - { $ref: ../../common/parameters.yaml#/Page }
+    - { $ref: ../../common/parameters.yaml#/Limit }
+  responses:
+    "200":
+      description: Paginated list of story reviews
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items, meta]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/content/StoryReview.yaml }
+              meta: { $ref: ../../common/PageMeta.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+
 post:
   tags: [Stories]
   summary: Parent reviews an AI-generated story

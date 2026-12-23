@@ -1,0 +1,36 @@
+# Owner: Mariam (Specialist Care). UC #S7.
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+post:
+  tags: [Specialist]
+  summary: Attach an outside report to the child's initial analysis
+  description: "Verified specialist with an Active consent link only. Accepts PDF, JPG, JPEG, or PNG within size limits."
+  operationId: uploadOutsideReport
+  x-uc: S7
+  security:
+    - specialistJwt: []
+  requestBody:
+    required: true
+    content:
+      multipart/form-data:
+        schema:
+          type: object
+          required: [file]
+          properties:
+            file:
+              type: string
+              format: binary
+              description: External report file (PDF, JPG, JPEG, PNG).
+  responses:
+    "201":
+      description: Outside report uploaded
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/specialist/OutsideReport.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

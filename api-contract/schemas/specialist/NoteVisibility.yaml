@@ -1,0 +1,3 @@
+# Same values as the NoteVisibility enum diagram.
+type: string
+enum: [Private, Shared]

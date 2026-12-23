@@ -1,0 +1,20 @@
+type: object
+required:
+  - id
+  - childProfileId
+  - alias
+  - status
+  - needsAttention
+  - attentionReasons
+properties:
+  id:               { type: string, format: uuid }
+  childProfileId:   { type: string, format: uuid }
+  alias:            { type: string, example: Salma }
+  picture:          { type: string, nullable: true }
+  lastActivityAt:   { type: string, format: date-time, nullable: true }
+  status:           { type: string, example: OnTrack }
+  needsAttention:   { type: boolean }
+  attentionReasons:
+    type: array
+    items: { type: string }
+    description: Reasons flagging this child (e.g. inactivity, accuracy drop, repeated error type, off-track plan goal).

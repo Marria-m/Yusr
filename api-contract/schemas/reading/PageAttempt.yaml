@@ -1,0 +1,14 @@
+type: object
+required: [id, sessionId, pageId, attemptNumber, analysisStatus, createdAt]
+properties:
+  id:              { type: string, format: uuid }
+  sessionId:       { type: string, format: uuid }
+  pageId:          { type: string, format: uuid }
+  attemptNumber:   { type: integer, minimum: 1 }
+  analysisStatus:  { $ref: ./AnalysisStatus.yaml }
+  durationSeconds: { type: integer, minimum: 0 }
+  accuracyRate:    { type: number, format: float, minimum: 0, maximum: 1, nullable: true }
+  wordResults:
+    type: array
+    items: { $ref: ./WordResult.yaml }
+  createdAt:       { type: string, format: date-time }

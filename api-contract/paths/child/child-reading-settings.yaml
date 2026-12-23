@@ -1,0 +1,58 @@
+# Owner: Mariam (Child Profile & Preferences). UC #C6, #C13, #P4.
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+get:
+  tags: [Child]
+  summary: Get a child's reading settings
+  description: "Returns visual reading preferences (Maqroo font size, spacing, line width, syllable colors, highlight color, Focus Mode). Accessible by the linked parent or the child's device token."
+  operationId: getChildReadingSettings
+  x-uc: "C6, C13, P4"
+  security:
+    - parentJwt: []
+    - deviceToken: []
+  responses:
+    "200":
+      description: Child reading settings
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/child/ReadingSettings.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+patch:
+  tags: [Child]
+  summary: Update a child's reading settings
+  description: "Validates and updates one or more reading display settings without affecting stars or progress. Accessible by the parent (UC #P4) or child app (UC #C6, #C13)."
+  operationId: updateChildReadingSettings
+  x-uc: "C6, C13, P4"
+  security:
+    - parentJwt: []
+    - deviceToken: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            fontSize:              { type: integer, minimum: 14, maximum: 48 }
+            letterSpacing:         { type: number, format: float, minimum: 0, maximum: 10 }
+            wordSpacing:           { type: number, format: float, minimum: 0, maximum: 20 }
+            lineSpacing:           { type: number, format: float, minimum: 1.0, maximum: 3.0 }
+            lineWidth:             { type: number, format: float, minimum: 40, maximum: 100 }
+            syllableColorsEnabled: { type: boolean }
+            highlightColor:        { type: string, pattern: "^#[0-9A-Fa-f]{6}$" }
+            focusModeEnabled:      { type: boolean }
+  responses:
+    "200":
+      description: Updated reading settings
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/child/ReadingSettings.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

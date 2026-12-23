@@ -1,0 +1,61 @@
+parameters:
+  - name: sessionId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+
+get:
+  tags: [Sessions]
+  summary: List comprehension answers for a session
+  description: Returns comprehension answer records for a reading session without exposing pass/fail scores to the child.
+  operationId: listComprehensionAnswers
+  x-uc: C2, C8
+  security:
+    - deviceToken: []
+    - parentJwt: []
+    - specialistJwt: []
+  responses:
+    "200":
+      description: List of comprehension answers
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/reading/ComprehensionAnswer.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+
+post:
+  tags: [Sessions]
+  summary: Submit a voice comprehension answer
+  description: Uploads the child's voice answer for a comprehension question. The server transcribes it, scores meaning internally, deletes the audio, and returns without transcript or pass/fail score.
+  operationId: submitComprehensionAnswer
+  x-uc: C2, C8
+  security:
+    - deviceToken: []
+  requestBody:
+    required: true
+    content:
+      multipart/form-data:
+        schema:
+          type: object
+          required: [questionId, audio]
+          properties:
+            questionId: { type: string, format: uuid }
+            audio:      { type: string, format: binary }
+  responses:
+    "201":
+      description: Comprehension answer recorded
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/reading/ComprehensionAnswer.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }

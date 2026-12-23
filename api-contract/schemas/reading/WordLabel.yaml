@@ -1,0 +1,10 @@
+type: string
+enum:
+  - Correct
+  - Substitution
+  - Omission
+  - Insertion
+  - Repetition
+  - SelfCorrection
+  - Reversal
+  - Hesitation

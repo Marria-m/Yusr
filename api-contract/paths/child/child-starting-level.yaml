@@ -1,0 +1,35 @@
+# Owner: Mariam (Child Profile & Preferences). UC #C1. Maps to ChildProfile.setStartingLevel.
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+put:
+  tags: [Child]
+  summary: Set the child's starting reading level
+  description: "Saves the starting level computed by initial assessment (or a provisional beginner level if speech recognition was unavailable in UC #C1 2.6)."
+  operationId: setChildStartingLevel
+  x-uc: C1
+  security:
+    - parentJwt: []
+    - deviceToken: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [startingLevel, isLevelProvisional]
+          properties:
+            startingLevel:      { $ref: ../../schemas/child/ReadingLevel.yaml }
+            isLevelProvisional: { type: boolean }
+  responses:
+    "200":
+      description: Starting level updated
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/child/ChildProfile.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

@@ -1,0 +1,8 @@
+type: object
+required: [id, trigger, text]
+properties:
+  id:            { type: string, format: uuid }
+  trigger:       { $ref: ./EncouragementTrigger.yaml }
+  text:          { type: string }
+  audioUrl:      { type: string, format: uri, nullable: true }
+  characterName: { type: string }

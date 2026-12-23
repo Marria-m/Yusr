@@ -1,4 +1,4 @@
-# Seed example (UC C1). Owner: Person 1.
+# Seed example (UC C1). Owner: Mariam.
 post:
   tags: [Auth]
   summary: Link a child's device using the QR code or PIN

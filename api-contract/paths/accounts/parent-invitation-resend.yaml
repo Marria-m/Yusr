@@ -1,4 +1,4 @@
-# Owner: Person 1 (Accounts & Access). UC #P10 (resend pending invitation).
+# Owner: Mariam (Accounts & Access). UC #P10 (resend pending invitation).
 parameters:
   - name: invitationId
     in: path

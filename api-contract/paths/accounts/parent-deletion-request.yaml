@@ -1,4 +1,4 @@
-# Owner: Person 1 (Accounts & Access). UC #P2 (Parent.requestAccountDeletion / cancelDeletionRequest).
+# Owner: Mariam (Accounts & Access). UC #P2 (Parent.requestAccountDeletion / cancelDeletionRequest).
 get:
   tags: [Parent]
   summary: Get the pending account deletion request, if any

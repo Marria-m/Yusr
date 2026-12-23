@@ -1,0 +1,3 @@
+# Same values as the PlanStatus enum diagram.
+type: string
+enum: [Draft, Active, Completed, Archived]

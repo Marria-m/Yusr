@@ -1,0 +1,56 @@
+get:
+  tags: [Stories]
+  summary: List material uploads
+  description: Returns a paginated list of materials uploaded by the parent.
+  operationId: listMaterialUploads
+  x-uc: P6
+  security:
+    - parentJwt: []
+  parameters:
+    - { name: childId, in: query, required: false, schema: { type: string, format: uuid } }
+    - { $ref: ../../common/parameters.yaml#/Page }
+    - { $ref: ../../common/parameters.yaml#/Limit }
+  responses:
+    "200":
+      description: Paginated list of material uploads
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items, meta]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/content/MaterialUpload.yaml }
+              meta: { $ref: ../../common/PageMeta.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+
+post:
+  tags: [Stories]
+  summary: Upload material to generate a story
+  description: Uploads parent-provided text or document material for safety filtering and story adaptation.
+  operationId: uploadMaterial
+  x-uc: P6
+  security:
+    - parentJwt: []
+  requestBody:
+    required: true
+    content:
+      multipart/form-data:
+        schema:
+          type: object
+          required: [childId, title, file]
+          properties:
+            childId: { type: string, format: uuid }
+            title:   { type: string }
+            file:    { type: string, format: binary }
+  responses:
+    "201":
+      description: Material uploaded and queued for processing
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/content/MaterialUpload.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }

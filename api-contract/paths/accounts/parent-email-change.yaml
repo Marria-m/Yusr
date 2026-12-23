@@ -1,4 +1,4 @@
-# Owner: Person 1 (Accounts & Access). UC #P2 (User.changeEmail).
+# Owner: Mariam (Accounts & Access). UC #P2 (User.changeEmail).
 post:
   tags: [Parent]
   summary: Request a login email change

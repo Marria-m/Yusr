@@ -1,0 +1,40 @@
+# Owner: Mariam (Specialist Care). UC #A2. Maps to LicenceDocument.approve / deny.
+parameters:
+  - name: licenceId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+post:
+  tags: [Admin]
+  summary: Approve or deny a specialist licence document (Admin Type A or B)
+  description: "Records approval or denial (with required denialReason when denied) and notifies the specialist."
+  operationId: reviewLicenceDocument
+  x-uc: A2
+  x-roles: [admin:A, admin:B]
+  security:
+    - adminJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [decision]
+          properties:
+            decision:
+              type: string
+              enum: [Approve, Deny]
+            denialReason:
+              type: string
+              description: Required when decision is Deny.
+  responses:
+    "200":
+      description: Licence review recorded
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/specialist/LicenceDocument.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }

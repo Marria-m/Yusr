@@ -1,0 +1,29 @@
+parameters:
+  - name: storyId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+  - name: versionId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+
+get:
+  tags: [Stories]
+  summary: Get a specific story version
+  description: Returns the text and metadata of a specific story version.
+  operationId: getStoryVersion
+  x-uc: C9, P7, A3
+  security:
+    - deviceToken: []
+    - parentJwt: []
+    - adminJwt: []
+  responses:
+    "200":
+      description: Story version details
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/content/StoryVersion.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

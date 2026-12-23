@@ -1,0 +1,56 @@
+parameters:
+  - name: flaggedItemId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+
+get:
+  tags: [Admin]
+  summary: Get flagged item details
+  description: Returns details of a flagged content item.
+  operationId: getFlaggedItem
+  x-uc: A3
+  security:
+    - adminJwt: []
+  responses:
+    "200":
+      description: Flagged item details
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/admin/FlaggedItem.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+
+patch:
+  tags: [Admin]
+  summary: Decide on a flagged item
+  description: Records an admin moderation decision (Approve, Edit, or Remove). When decision is Edit, editedText creates a new StoryVersion.
+  operationId: resolveFlaggedItem
+  x-uc: A3, P6, P7
+  security:
+    - adminJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [decision]
+          properties:
+            decision:       { $ref: ../../schemas/admin/FlaggedItemDecision.yaml }
+            editedText:
+              type: string
+              description: Required when decision is Edit; creates a new StoryVersion.
+            resolutionNote: { type: string }
+  responses:
+    "200":
+      description: Flagged item moderated
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/admin/FlaggedItem.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }

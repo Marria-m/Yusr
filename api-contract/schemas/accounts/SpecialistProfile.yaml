@@ -13,6 +13,7 @@ properties:
     description: Requested specialty awaiting admin approval (UC #S3).
   workplace:           { type: string, nullable: true }
   verificationStatus:  { $ref: ./VerificationStatus.yaml }
+  verifiedAt:          { type: string, format: date-time, nullable: true }
   status:              { $ref: ./AccountStatus.yaml }
   termsAcceptedAt:     { type: string, format: date-time }
   linkedChildrenCount:

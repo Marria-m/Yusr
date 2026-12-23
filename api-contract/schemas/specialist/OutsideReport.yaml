@@ -1,0 +1,9 @@
+type: object
+required: [id, fileName, fileType, fileUrl, sizeKb, uploadedAt]
+properties:
+  id:         { type: string, format: uuid }
+  fileName:   { type: string }
+  fileType:   { $ref: ./FileType.yaml }
+  fileUrl:    { type: string, format: uri }
+  sizeKb:     { type: integer, minimum: 1 }
+  uploadedAt: { type: string, format: date-time }

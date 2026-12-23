@@ -1,0 +1,40 @@
+# Owner: Mariam (Specialist Care). UC #S5. Maps to activate / complete / archive.
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+  - name: planId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+post:
+  tags: [Specialist]
+  summary: Transition a reading plan's status (Activate, Complete, Archive)
+  description: "Verified specialist with an Active consent link only. Only one plan may be Active per child at a time; attempting to activate a second returns 409."
+  operationId: transitionReadingPlanStatus
+  x-uc: S5
+  security:
+    - specialistJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [status]
+          properties:
+            status:
+              type: string
+              enum: [Active, Completed, Archived]
+  responses:
+    "200":
+      description: Reading plan status updated
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/specialist/ReadingPlan.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }

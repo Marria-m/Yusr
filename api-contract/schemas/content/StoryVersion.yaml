@@ -1,0 +1,9 @@
+type: object
+required: [id, storyId, versionNumber, status, text, createdAt]
+properties:
+  id:            { type: string, format: uuid }
+  storyId:       { type: string, format: uuid }
+  versionNumber: { type: integer, minimum: 1 }
+  status:        { $ref: ./StoryStatus.yaml }
+  text:          { type: string }
+  createdAt:     { type: string, format: date-time }

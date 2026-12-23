@@ -1,0 +1,20 @@
+# Consent link between a child and a specialist (never exposes raw token in responses).
+type: object
+required: [id, childProfileId, specialistId, status, sharedData, requestedByParentId, requestedAt]
+properties:
+  id:                  { type: string, format: uuid }
+  childProfileId:      { type: string, format: uuid }
+  childAlias:          { type: string }
+  specialistId:        { type: string, format: uuid }
+  specialistName:      { type: string }
+  parentName:          { type: string }
+  status:              { $ref: ./ConsentStatus.yaml }
+  sharedData:
+    type: array
+    items: { type: string }
+    description: Data scopes the parent agreed to share (e.g. progressReports, readingSessions, activityHistory).
+  requestedByParentId: { type: string, format: uuid }
+  requestedAt:         { type: string, format: date-time }
+  respondedAt:         { type: string, format: date-time, nullable: true }
+  expiresAt:           { type: string, format: date-time, nullable: true }
+  endedAt:             { type: string, format: date-time, nullable: true }

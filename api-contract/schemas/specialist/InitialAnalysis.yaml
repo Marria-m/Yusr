@@ -1,0 +1,39 @@
+type: object
+required:
+  - id
+  - childProfileId
+  - specialistId
+  - difficultyType
+  - errorPatterns
+  - strengths
+  - recommendedLevel
+  - summary
+  - analysisDate
+  - sharedFields
+  - version
+  - isActive
+  - editedBy
+  - editedAt
+properties:
+  id:               { type: string, format: uuid }
+  childProfileId:   { type: string, format: uuid }
+  specialistId:     { type: string, format: uuid }
+  difficultyType:   { type: string }
+  errorPatterns:
+    type: array
+    items: { type: string }
+  strengths:        { type: string }
+  recommendedLevel: { $ref: ../child/ReadingLevel.yaml }
+  summary:          { type: string }
+  analysisDate:     { type: string, format: date }
+  sharedFields:
+    type: array
+    items: { type: string }
+    description: Clinical fields the specialist explicitly approved for sharing with the parent.
+  version:          { type: integer, minimum: 1 }
+  isActive:         { type: boolean }
+  editedBy:         { type: string, format: uuid }
+  editedAt:         { type: string, format: date-time }
+  outsideReports:
+    type: array
+    items: { $ref: ./OutsideReport.yaml }

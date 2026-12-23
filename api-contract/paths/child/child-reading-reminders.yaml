@@ -1,0 +1,62 @@
+# Owner: Mariam (Child Profile & Preferences). UC #P4. Multiplicity 0..* per child.
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+get:
+  tags: [Child]
+  summary: List reading reminders for a child
+  description: "Returns all scheduled reading reminders configured for the child (UC #P4)."
+  operationId: listChildReadingReminders
+  x-uc: P4
+  security:
+    - parentJwt: []
+  responses:
+    "200":
+      description: List of reading reminders
+      content:
+        application/json:
+          schema:
+            type: array
+            items: { $ref: ../../schemas/child/ReadingReminder.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+post:
+  tags: [Child]
+  summary: Create a reading reminder for a child
+  description: "Adds a scheduled reading reminder with time (HH:mm), days of week, and enabled flag (UC #P4)."
+  operationId: createChildReadingReminder
+  x-uc: P4
+  security:
+    - parentJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [time, daysOfWeek]
+          properties:
+            time:
+              type: string
+              pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+              example: "18:30"
+            daysOfWeek:
+              type: array
+              minItems: 1
+              items: { $ref: ../../schemas/child/DayOfWeek.yaml }
+            isEnabled:
+              type: boolean
+              default: true
+  responses:
+    "201":
+      description: Reading reminder created
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/child/ReadingReminder.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

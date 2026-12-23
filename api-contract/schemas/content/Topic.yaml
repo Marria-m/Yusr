@@ -1,0 +1,8 @@
+type: object
+required: [id, name, slug]
+properties:
+  id:          { type: string, format: uuid }
+  name:        { type: string }
+  slug:        { type: string }
+  description: { type: string }
+  iconUrl:     { type: string, format: uri, nullable: true }

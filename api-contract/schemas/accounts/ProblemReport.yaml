@@ -1,28 +1,35 @@
 # Problem report submitted by a Parent (UC #P13) or Specialist (UC #S11).
 type: object
-required: [id, referenceNumber, reporterRole, description, logsAttached, status, createdAt]
+required:
+  - id
+  - referenceNumber
+  - reporterRole
+  - category
+  - description
+  - logsConsentGiven
+  - status
+  - createdAt
 properties:
-  id:              { type: string, format: uuid }
-  referenceNumber: { type: string, example: PR-2026-0042 }
-  reporterRole:    { $ref: ./UserRole.yaml }
-  kind:
-    allOf:
-      - $ref: ./ReportKind.yaml
-    nullable: true
-    description: Used by parents in UC #P13.
-  category:
+  id:               { type: string, format: uuid }
+  referenceNumber:  { type: string, example: PR-2026-0042 }
+  reporterRole:     { $ref: ./UserRole.yaml }
+  category:         { $ref: ./ProblemCategory.yaml }
+  description:      { type: string }
+  screenshotUrl:    { type: string, format: uri, nullable: true }
+  logsUrl:
     type: string
+    format: uri
     nullable: true
-    description: Used by specialists in UC #S11.
-  description:     { type: string }
-  screenshotUrl:   { type: string, format: uri, nullable: true }
-  logsAttached:    { type: boolean }
-  relatedStoryId:
+    description: URL to sanitized technical logs (no audio or child-identifying data). Null when no logs were attached.
+  logsConsentGiven:
+    type: boolean
+    description: Explicit user consent recorded before diagnostic logs were attached (UC #S11).
+  flaggedItemId:
     type: string
     format: uuid
     nullable: true
-    description: When kind is ContentProblem, links the item added to the admin flagged queue (UC #A3).
-  status:          { $ref: ./ProblemReportStatus.yaml }
-  reply:           { type: string, nullable: true }
-  repliedAt:       { type: string, format: date-time, nullable: true }
-  createdAt:       { type: string, format: date-time }
+    description: Linked FlaggedItem created automatically when category is ContentIssue (UC #A3).
+  status:           { $ref: ./ProblemReportStatus.yaml }
+  reply:            { type: string, nullable: true }
+  repliedAt:        { type: string, format: date-time, nullable: true }
+  createdAt:        { type: string, format: date-time }

@@ -1,0 +1,11 @@
+# Public DeviceLink view for parents (never exposes pinHash or plain PIN after generation).
+type: object
+required: [id, qrToken, failedAttempts, generatedAt, isLinked]
+properties:
+  id:             { type: string, format: uuid }
+  qrToken:        { type: string }
+  failedAttempts: { type: integer, minimum: 0 }
+  lockedUntil:    { type: string, format: date-time, nullable: true }
+  generatedAt:    { type: string, format: date-time }
+  linkedAt:       { type: string, format: date-time, nullable: true }
+  isLinked:       { type: boolean }

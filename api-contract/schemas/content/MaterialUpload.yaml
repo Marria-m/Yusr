@@ -1,0 +1,12 @@
+type: object
+required: [id, childId, title, fileName, contentType, fileSizeBytes, status, createdAt]
+properties:
+  id:               { type: string, format: uuid }
+  childId:          { type: string, format: uuid }
+  title:            { type: string }
+  fileName:         { type: string }
+  contentType:      { type: string }
+  fileSizeBytes:    { type: integer, minimum: 1 }
+  status:           { $ref: ./MaterialUploadStatus.yaml }
+  generatedStoryId: { type: string, format: uuid, nullable: true }
+  createdAt:        { type: string, format: date-time }

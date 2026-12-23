@@ -1,0 +1,33 @@
+parameters:
+  - name: modelId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+
+post:
+  tags: [Admin]
+  summary: Activate a model version with rollout percentage
+  description: Promotes the specified model version to Active with a target rollout percentage.
+  operationId: activateModelVersion
+  x-uc: A6
+  security:
+    - adminJwt: []
+  requestBody:
+    required: false
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            rolloutPercentage: { type: integer, minimum: 1, maximum: 100, default: 100 }
+  responses:
+    "200":
+      description: Model version activated
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/admin/ModelVersion.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }

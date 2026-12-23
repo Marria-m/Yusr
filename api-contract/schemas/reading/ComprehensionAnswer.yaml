@@ -1,0 +1,7 @@
+type: object
+required: [id, sessionId, questionId, recordedAt]
+properties:
+  id:         { type: string, format: uuid }
+  sessionId:  { type: string, format: uuid }
+  questionId: { type: string, format: uuid }
+  recordedAt: { type: string, format: date-time }

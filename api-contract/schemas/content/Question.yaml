@@ -1,0 +1,7 @@
+type: object
+required: [id, storyId, prompt, orderIndex]
+properties:
+  id:         { type: string, format: uuid }
+  storyId:    { type: string, format: uuid }
+  prompt:     { type: string }
+  orderIndex: { type: integer, minimum: 0 }

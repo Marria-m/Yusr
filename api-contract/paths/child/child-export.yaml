@@ -1,0 +1,35 @@
+# Owner: Mariam (Child Profile & Preferences). UC #P12. Maps to ChildProfile.exportData(format).
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+post:
+  tags: [Child]
+  summary: Export a child's data as PDF or CSV
+  description: "Exports the child's data excluding raw audio and private specialist notes, and sends a key-event email in Arabic to the parent (UC #P12)."
+  operationId: exportChildData
+  x-uc: P12
+  security:
+    - parentJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [format]
+          properties:
+            format: { $ref: ../../schemas/child/ExportFormat.yaml }
+  responses:
+    "200":
+      description: Exported file (PDF or CSV)
+      content:
+        application/pdf:
+          schema: { type: string, format: binary }
+        text/csv:
+          schema: { type: string, format: binary }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

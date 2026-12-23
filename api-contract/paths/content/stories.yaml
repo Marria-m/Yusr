@@ -1,0 +1,72 @@
+get:
+  tags: [Stories]
+  summary: List stories
+  description: Returns a paginated list of stories filtered by topic, reading level, source, status, or child.
+  operationId: listStories
+  x-uc: C8, P6, P7
+  security:
+    - deviceToken: []
+    - parentJwt: []
+    - specialistJwt: []
+    - adminJwt: []
+  parameters:
+    - { name: topicId, in: query, required: false, schema: { type: string, format: uuid } }
+    - { name: readingLevel, in: query, required: false, schema: { type: integer, minimum: 1 } }
+    - { name: source, in: query, required: false, schema: { $ref: ../../schemas/content/StorySource.yaml } }
+    - { name: status, in: query, required: false, schema: { $ref: ../../schemas/content/StoryStatus.yaml } }
+    - { name: childId, in: query, required: false, schema: { type: string, format: uuid } }
+    - { $ref: ../../common/parameters.yaml#/Page }
+    - { $ref: ../../common/parameters.yaml#/Limit }
+  responses:
+    "200":
+      description: Paginated list of stories
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items, meta]
+            properties:
+              items:
+                type: array
+                items: { $ref: ../../schemas/content/Story.yaml }
+              meta: { $ref: ../../common/PageMeta.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+
+post:
+  tags: [Stories]
+  summary: Create a ready story
+  description: Creates a new admin-curated ready story. Parents create stories by uploading materials via POST /v1/material-uploads.
+  operationId: createStory
+  x-uc: A3
+  security:
+    - adminJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [title, source, readingLevel, topicIds]
+          properties:
+            title:            { type: string }
+            summary:          { type: string }
+            source:           { $ref: ../../schemas/content/StorySource.yaml }
+            readingLevel:     { type: integer, minimum: 1 }
+            topicIds:
+              type: array
+              minItems: 1
+              items: { type: string, format: uuid }
+            childId:          { type: string, format: uuid }
+            estimatedMinutes: { type: integer, minimum: 1 }
+            text:             { type: string }
+  responses:
+    "201":
+      description: Story created
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/content/Story.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }

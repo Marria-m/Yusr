@@ -1,0 +1,39 @@
+# Owner: Mariam (Child Profile & Preferences). UC #P12. Maps to ChildProfile.correctData(item, value).
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+post:
+  tags: [Child]
+  summary: Submit a correction to a child's recorded data item
+  description: "Saves the parent's correction as a new version and logs it in the audit log (UC #P12 1.4)."
+  operationId: correctChildData
+  x-uc: P12
+  security:
+    - parentJwt: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [item, value]
+          properties:
+            item:
+              type: string
+              description: Name/identifier of the child data item being corrected.
+              example: alias
+            value:
+              type: string
+              description: Corrected value.
+  responses:
+    "200":
+      description: Correction recorded
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/child/ChildProfile.yaml }
+    "400": { $ref: ../../common/responses.yaml#/BadRequest }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }

@@ -1,4 +1,4 @@
-# Owner: Person 1 (Accounts & Access). UC #S3.
+# Owner: Mariam (Accounts & Access). UC #S3.
 get:
   tags: [Specialist]
   summary: View the signed-in specialist's profile

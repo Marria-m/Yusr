@@ -1,0 +1,32 @@
+parameters:
+  - name: modelId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+
+post:
+  tags: [Admin]
+  summary: Roll back a model version
+  description: Rolls back the specified active model version and restores the previous stable version.
+  operationId: rollbackModelVersion
+  x-uc: A6
+  security:
+    - adminJwt: []
+  requestBody:
+    required: false
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            reason: { type: string }
+  responses:
+    "200":
+      description: Model version rolled back
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/admin/ModelVersion.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }

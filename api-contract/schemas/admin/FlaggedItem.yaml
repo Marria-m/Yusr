@@ -1,0 +1,16 @@
+type: object
+required: [id, source, targetType, targetId, reason, status, createdAt]
+properties:
+  id:                      { type: string, format: uuid }
+  source:                  { $ref: ./FlaggedItemSource.yaml }
+  targetType:              { $ref: ./FlaggedItemTargetType.yaml }
+  targetId:                { type: string, format: uuid }
+  reason:                  { type: string }
+  status:                  { $ref: ./FlaggedItemStatus.yaml }
+  decision:                { $ref: ./FlaggedItemDecision.yaml, nullable: true }
+  resultingStoryVersionId: { type: string, format: uuid, nullable: true }
+  reportedByUserId:        { type: string, format: uuid, nullable: true }
+  reviewedByAdminId:       { type: string, format: uuid, nullable: true }
+  resolutionNote:          { type: string }
+  createdAt:               { type: string, format: date-time }
+  resolvedAt:              { type: string, format: date-time, nullable: true }

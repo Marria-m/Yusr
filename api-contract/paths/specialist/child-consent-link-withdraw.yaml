@@ -1,0 +1,28 @@
+# Owner: Mariam (Specialist Care). UC #P11, #S8. Maps to ConsentLink.withdraw / revoke.
+parameters:
+  - name: childId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+  - name: consentId
+    in: path
+    required: true
+    schema: { type: string, format: uuid }
+post:
+  tags: [Parent]
+  summary: Withdraw a pending request or revoke an active specialist consent link
+  description: "Immediately ends the consent link (Withdrawn if Pending, Revoked if Active), removes the child from the specialist's dashboard, notifies the specialist, and sends a key-event email in Arabic to the parent. Already shared specialist notes remain visible to the parent."
+  operationId: withdrawConsentLink
+  x-uc: "P11, S8"
+  security:
+    - parentJwt: []
+  responses:
+    "200":
+      description: Consent link withdrawn or revoked
+      content:
+        application/json:
+          schema: { $ref: ../../schemas/specialist/ConsentLink.yaml }
+    "401": { $ref: ../../common/responses.yaml#/Unauthorized }
+    "403": { $ref: ../../common/responses.yaml#/Forbidden }
+    "404": { $ref: ../../common/responses.yaml#/NotFound }
+    "409": { $ref: ../../common/responses.yaml#/Conflict }

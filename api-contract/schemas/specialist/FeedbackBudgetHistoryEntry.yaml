@@ -1,0 +1,8 @@
+type: object
+required: [id, changedBy, changedAt, oldValue, newValue]
+properties:
+  id:        { type: string, format: uuid }
+  changedBy: { type: string, format: uuid }
+  changedAt: { type: string, format: date-time }
+  oldValue:  { type: integer, minimum: 0 }
+  newValue:  { type: integer, minimum: 0 }
