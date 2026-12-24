@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../styles/app_theme.dart';
 import '../common/icons/app_icons.dart';
+import '../common/child_setup_components.dart';
 import '../common/common_components.dart';
 import 'parent_pin_screen.dart';
 
@@ -10,7 +11,8 @@ class ChildLoginScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppScreenLayout(
+    return ChildFontScope(
+      child: AppScreenLayout(
       width: 412,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -63,11 +65,11 @@ class ChildLoginScreen extends StatelessWidget {
                 const SizedBox(height: 14),
 
                 // Header Text Section
-                const Text('دخول الطفل', textAlign: TextAlign.center, style: AppTextStyles.topSubtitle),
+                Text('دخول الطفل', textAlign: TextAlign.center, style: AppTextStyles.topSubtitle.copyWith(fontFamily: AppTextStyles.childFontFamily)),
                 const SizedBox(height: 5),
-                const Text('أهلًا يا بطل!', textAlign: TextAlign.center, style: AppTextStyles.mainTitle),
+                Text('أهلًا يا بطل!', textAlign: TextAlign.center, style: AppTextStyles.mainTitle.copyWith(fontFamily: AppTextStyles.childFontFamily)),
                 const SizedBox(height: 6),
-                const Text('أدخل رمز وليّ أمرك للدخول إلى مساحتك.', textAlign: TextAlign.center, style: AppTextStyles.description),
+                Text('اختر الطريقة التي أعدّها لك وليّ أمرك للدخول إلى مساحتك.', textAlign: TextAlign.center, style: AppTextStyles.description.copyWith(fontFamily: AppTextStyles.childFontFamily)),
                 const SizedBox(height: 27),
 
                 // Login Option
@@ -75,7 +77,61 @@ class ChildLoginScreen extends StatelessWidget {
                   width: 350.88,
                   child: Column(
                     children: [
-                      // Enter Parent PIN Code Card
+                      // Option 1: Scan QR Code Card
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const QrScanScreen(),
+                            ),
+                          );
+                        },
+                        child: Container(
+                          width: 350.88,
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+                          decoration: ShapeDecoration(
+                            gradient: AppColors.goldCardGradient,
+                            shape: RoundedRectangleBorder(
+                              side: const BorderSide(width: 0.64, color: AppColors.borderYellow),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              CustomPaint(size: const Size(19, 19), painter: IconArrowNavyPainter()),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text('مسح رمز QR', textAlign: TextAlign.right, style: AppTextStyles.cardTitle.copyWith(fontFamily: AppTextStyles.childFontFamily)),
+                                    const SizedBox(height: 3),
+                                    Text('افتح الرمز من تطبيق وليّ الأمر ووجّه الكاميرا إليه', textAlign: TextAlign.right, style: AppTextStyles.cardSubtitle.copyWith(fontFamily: AppTextStyles.childFontFamily)),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Container(
+                                width: 50,
+                                height: 50,
+                                alignment: Alignment.center,
+                                decoration: ShapeDecoration(
+                                  color: AppColors.accentGold,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                  shadows: const [
+                                    BoxShadow(color: Color(0x11123665), blurRadius: 15, offset: Offset(0, 5)),
+                                  ],
+                                ),
+                                child: CustomPaint(size: const Size(29, 29), painter: IconQrCodePainter()),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 11),
+
+                      // Option 2: Enter Parent PIN Code Card
                       GestureDetector(
                         onTap: () {
                           Navigator.push(
@@ -102,10 +158,10 @@ class ChildLoginScreen extends StatelessWidget {
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: const [
-                                    Text('إدخال رمز وليّ الأمر', textAlign: TextAlign.right, style: AppTextStyles.cardTitle),
-                                    SizedBox(height: 3),
-                                    Text('اكتب الرمز المكوّن من 6 أرقام', textAlign: TextAlign.right, style: AppTextStyles.cardSubtitle),
+                                  children: [
+                                    Text('إدخال رمز وليّ الأمر', textAlign: TextAlign.right, style: AppTextStyles.cardTitle.copyWith(fontFamily: AppTextStyles.childFontFamily)),
+                                    const SizedBox(height: 3),
+                                    Text('اكتب الرمز المكوّن من 6 أرقام', textAlign: TextAlign.right, style: AppTextStyles.cardSubtitle.copyWith(fontFamily: AppTextStyles.childFontFamily)),
                                   ],
                                 ),
                               ),
@@ -141,16 +197,16 @@ class ChildLoginScreen extends StatelessWidget {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
                   child: Row(
-                    children: const [
+                    children: [
                       Expanded(
                         child: Text(
                           'لا تحتاج إلى بريد إلكتروني أو كلمة مرور. دخولك مرتبط بوليّ أمرك دائمًا.',
                           textAlign: TextAlign.right,
-                          style: AppTextStyles.cardSubtitle,
+                          style: AppTextStyles.cardSubtitle.copyWith(fontFamily: AppTextStyles.childFontFamily),
                         ),
                       ),
-                      SizedBox(width: 10),
-                      Icon(Icons.info_outline_rounded, size: 18, color: AppColors.primaryBlue),
+                      const SizedBox(width: 10),
+                      const Icon(Icons.info_outline_rounded, size: 18, color: AppColors.primaryBlue),
                     ],
                   ),
                 ),
@@ -165,6 +221,7 @@ class ChildLoginScreen extends StatelessWidget {
           const SizedBox(height: 20),
         ],
       ),
+    ),
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../styles/app_theme.dart';
 import '../common/icons/app_icons.dart';
+import '../common/child_setup_components.dart';
 import '../common/common_components.dart';
 import '../dashboards/child_home_screen.dart';
 
@@ -43,7 +44,8 @@ class _ParentPinScreenState extends State<ParentPinScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return AppScreenLayout(
+    return ChildFontScope(
+      child: AppScreenLayout(
       width: 412,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -87,16 +89,16 @@ class _ParentPinScreenState extends State<ParentPinScreen> {
                 const SizedBox(height: 14),
 
                 // Header Text Section
-                const Text('رمز الدخول', textAlign: TextAlign.center, style: AppTextStyles.topSubtitle),
+                Text('رمز الدخول', textAlign: TextAlign.center, style: AppTextStyles.topSubtitle.copyWith(fontFamily: AppTextStyles.childFontFamily)),
                 const SizedBox(height: 5),
-                const Text('أدخل رمز الدخول', textAlign: TextAlign.center, style: AppTextStyles.mainTitle),
+                Text('أدخل رمز الدخول', textAlign: TextAlign.center, style: AppTextStyles.mainTitle.copyWith(fontFamily: AppTextStyles.childFontFamily)),
                 const SizedBox(height: 6),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Text(
                     'أدخل رمز الطفل المكون من 6 أرقام.',
                     textAlign: TextAlign.center,
-                    style: AppTextStyles.description,
+                    style: AppTextStyles.description.copyWith(fontFamily: AppTextStyles.childFontFamily),
                   ),
                 ),
                 const SizedBox(height: 25),
@@ -112,7 +114,7 @@ class _ParentPinScreenState extends State<ParentPinScreen> {
                         style: TextStyle(
                           color: AppColors.primaryNavy,
                           fontSize: 11,
-                          fontFamily: AppTextStyles.fontFamily,
+                          fontFamily: AppTextStyles.childFontFamily,
                           fontWeight: FontWeight.w400,
                           height: 1.50,
                         ),
@@ -176,7 +178,7 @@ class _ParentPinScreenState extends State<ParentPinScreen> {
                             style: TextStyle(
                               color: AppColors.textMuted,
                               fontSize: 9,
-                              fontFamily: AppTextStyles.fontFamily,
+                              fontFamily: AppTextStyles.childFontFamily,
                               fontWeight: FontWeight.w400,
                               height: 1.50,
                             ),
@@ -192,6 +194,24 @@ class _ParentPinScreenState extends State<ParentPinScreen> {
                         width: 350.88,
                         onTap: _handlePinSubmit,
                       ),
+                      const SizedBox(height: 14),
+
+                      // Switch to QR Option Link
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const QrScanScreen(),
+                            ),
+                          );
+                        },
+                        child: Text(
+                          'المسح باستخدام رمز QR بدلًا من ذلك',
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.linkText.copyWith(fontFamily: AppTextStyles.childFontFamily),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -206,6 +226,7 @@ class _ParentPinScreenState extends State<ParentPinScreen> {
           const SizedBox(height: 20),
         ],
       ),
+    ),
     );
   }
 }

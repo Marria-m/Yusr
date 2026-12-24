@@ -520,72 +520,61 @@ class TermsFooterText extends StatelessWidget {
   }
 }
 
+/// [YusrBrandLogo] renders the official unified Yusr (يُسر — من عُسر إلى يُسر)
+/// logo image from Figma across all screens.
+class YusrBrandLogo extends StatelessWidget {
+  final double size;
+
+  const YusrBrandLogo({
+    super.key,
+    this.size = 64,
+  });
+
+  static const String assetPath = 'assets/images/yusr_logo.jpg';
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Image.asset(
+        assetPath,
+        width: size,
+        height: size,
+        fit: BoxFit.contain,
+        semanticLabel: 'يُسر — من عُسر إلى يُسر',
+      ),
+    );
+  }
+}
+
 /// [YusrLogoFooter] renders the bottom Yusr (يُسر) branding logo and tagline footer.
 class YusrLogoFooter extends StatelessWidget {
   const YusrLogoFooter({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 43,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const SizedBox(height: 2),
-              Opacity(
-                opacity: 0.72,
-                child: const Text(
-                  'مساحة آمنة لنمو طفلك',
-                  style: TextStyle(
-                    color: AppColors.primaryNavy,
-                    fontSize: 9,
-                    fontFamily: AppTextStyles.fontFamily,
-                    fontWeight: FontWeight.w400,
-                    height: 1,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(width: 12),
-          Container(
-            width: 43,
-            height: 43,
-            decoration: ShapeDecoration(
-              color: const Color(0xFFFFDC64),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-              shadows: const [
-                BoxShadow(
-                  color: Color(0x330F2C5A),
-                  blurRadius: 24,
-                  offset: Offset(0, 8),
-                  spreadRadius: 0,
-                )
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: Center(
-                child: SizedBox(
-                  width: 36,
-                  height: 36,
-                  child: CustomPaint(
-                    painter: IconYusrLogoPainter(),
-                  ),
-                ),
-              ),
+    return const Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Opacity(
+          opacity: 0.72,
+          child: Text(
+            'مساحة آمنة لنمو طفلك',
+            style: TextStyle(
+              color: AppColors.primaryNavy,
+              fontSize: 9,
+              fontFamily: AppTextStyles.fontFamily,
+              fontWeight: FontWeight.w400,
+              height: 1,
             ),
           ),
-        ],
-      ),
+        ),
+        SizedBox(width: 8),
+        YusrBrandLogo(size: 56),
+      ],
     );
   }
 }
