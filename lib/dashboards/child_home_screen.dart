@@ -324,13 +324,13 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
-                              children: const [
-                                Icon(
+                              children: [
+                                const Icon(
                                   Icons.auto_awesome_rounded,
                                   color: Color(0xFFBD8700),
                                   size: 15,
                                 ),
-                                SizedBox(width: 6),
+                                const SizedBox(width: 6),
                                 Text(
                                   'صباحُ الخير يا ${widget.childName}',
                                   style: const TextStyle(
@@ -588,16 +588,16 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                                     ),
                                   ),
                                 ),
-                              ),
 
-                              // Sparkle Badge Corner
-                              const Positioned(
-                                top: 4,
-                                right: 10,
-                                child: Icon(
-                                  Icons.auto_awesome_rounded,
-                                  color: Color(0xFFFFF0AE),
-                                  size: 26,
+                                // Sparkle Badge Corner
+                                const Positioned(
+                                  top: 4,
+                                  right: 10,
+                                  child: Icon(
+                                    Icons.auto_awesome_rounded,
+                                    color: Color(0xFFFFF0AE),
+                                    size: 26,
+                                  ),
                                 ),
                               ],
                             ),

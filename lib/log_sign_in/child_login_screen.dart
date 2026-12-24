@@ -69,7 +69,7 @@ class ChildLoginScreen extends StatelessWidget {
                 const SizedBox(height: 5),
                 Text('أهلًا يا بطل!', textAlign: TextAlign.center, style: AppTextStyles.mainTitle.copyWith(fontFamily: AppTextStyles.childFontFamily)),
                 const SizedBox(height: 6),
-                Text('اختر الطريقة التي أعدّها لك وليّ أمرك للدخول إلى مساحتك.', textAlign: TextAlign.center, style: AppTextStyles.description.copyWith(fontFamily: AppTextStyles.childFontFamily)),
+                Text('أدخل رمز وليّ أمرك للدخول إلى مساحتك.', textAlign: TextAlign.center, style: AppTextStyles.description.copyWith(fontFamily: AppTextStyles.childFontFamily)),
                 const SizedBox(height: 27),
 
                 // Login Option
@@ -77,61 +77,7 @@ class ChildLoginScreen extends StatelessWidget {
                   width: 350.88,
                   child: Column(
                     children: [
-                      // Option 1: Scan QR Code Card
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const QrScanScreen(),
-                            ),
-                          );
-                        },
-                        child: Container(
-                          width: 350.88,
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-                          decoration: ShapeDecoration(
-                            gradient: AppColors.goldCardGradient,
-                            shape: RoundedRectangleBorder(
-                              side: const BorderSide(width: 0.64, color: AppColors.borderYellow),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              CustomPaint(size: const Size(19, 19), painter: IconArrowNavyPainter()),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    Text('مسح رمز QR', textAlign: TextAlign.right, style: AppTextStyles.cardTitle.copyWith(fontFamily: AppTextStyles.childFontFamily)),
-                                    const SizedBox(height: 3),
-                                    Text('افتح الرمز من تطبيق وليّ الأمر ووجّه الكاميرا إليه', textAlign: TextAlign.right, style: AppTextStyles.cardSubtitle.copyWith(fontFamily: AppTextStyles.childFontFamily)),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Container(
-                                width: 50,
-                                height: 50,
-                                alignment: Alignment.center,
-                                decoration: ShapeDecoration(
-                                  color: AppColors.accentGold,
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                                  shadows: const [
-                                    BoxShadow(color: Color(0x11123665), blurRadius: 15, offset: Offset(0, 5)),
-                                  ],
-                                ),
-                                child: CustomPaint(size: const Size(29, 29), painter: IconQrCodePainter()),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 11),
-
-                      // Option 2: Enter Parent PIN Code Card
+                      // Enter Parent PIN Code Card
                       GestureDetector(
                         onTap: () {
                           Navigator.push(

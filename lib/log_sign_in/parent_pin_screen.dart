@@ -194,24 +194,6 @@ class _ParentPinScreenState extends State<ParentPinScreen> {
                         width: 350.88,
                         onTap: _handlePinSubmit,
                       ),
-                      const SizedBox(height: 14),
-
-                      // Switch to QR Option Link
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const QrScanScreen(),
-                            ),
-                          );
-                        },
-                        child: Text(
-                          'المسح باستخدام رمز QR بدلًا من ذلك',
-                          textAlign: TextAlign.center,
-                          style: AppTextStyles.linkText.copyWith(fontFamily: AppTextStyles.childFontFamily),
-                        ),
-                      ),
                     ],
                   ),
                 ),
