@@ -15,11 +15,18 @@ class SpecialistSignupScreen extends StatefulWidget {
 class _SpecialistSignupScreenState extends State<SpecialistSignupScreen> {
   int _currentStep = 1;
 
+  static const List<String> _specialties = [
+    'أخصائي نطق وتخاطب',
+    'أخصائي نفسي',
+    'أخصائي تربية خاصة',
+    'علاج وظيفي',
+  ];
+
   // Stage 1 Controllers
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _specialtyController = TextEditingController();
+  String? _selectedSpecialty;
   final TextEditingController _workplaceController = TextEditingController();
   bool _agreedTerms = false;
 
@@ -37,7 +44,6 @@ class _SpecialistSignupScreenState extends State<SpecialistSignupScreen> {
     _nameController.dispose();
     _phoneController.dispose();
     _emailController.dispose();
-    _specialtyController.dispose();
     _workplaceController.dispose();
     _pinController.dispose();
     _certNameController.dispose();
@@ -149,7 +155,7 @@ class _SpecialistSignupScreenState extends State<SpecialistSignupScreen> {
 
               const Text('التخصص', textAlign: TextAlign.right, style: AppTextStyles.fieldLabel),
               const SizedBox(height: 8),
-              _buildTextField(_specialtyController, 'اختر التخصص', const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.primaryNavy)),
+              _buildSpecialtyDropdown(),
               const SizedBox(height: 16),
 
               const Text('جهة العمل (اختياري)', textAlign: TextAlign.right, style: AppTextStyles.fieldLabel),
@@ -217,6 +223,12 @@ class _SpecialistSignupScreenState extends State<SpecialistSignupScreen> {
                   if (email.isEmpty || !_isValidEmail(email)) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('الرجاء إدخال بريد إلكتروني صحيح (مثال: name@example.com)'), backgroundColor: AppColors.primaryNavy),
+                    );
+                    return;
+                  }
+                  if (_selectedSpecialty == null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('الرجاء اختيار التخصص'), backgroundColor: AppColors.primaryNavy),
                     );
                     return;
                   }
@@ -882,6 +894,58 @@ class _SpecialistSignupScreenState extends State<SpecialistSignupScreen> {
           const SizedBox(width: 10),
           trailingIcon,
         ],
+      ),
+    );
+  }
+
+  Widget _buildSpecialtyDropdown() {
+    return Container(
+      width: 350.88,
+      height: 54,
+      padding: const EdgeInsets.symmetric(horizontal: 15),
+      decoration: ShapeDecoration(
+        color: AppColors.background,
+        shape: RoundedRectangleBorder(
+          side: const BorderSide(width: 1.28, color: AppColors.borderLightBlue),
+          borderRadius: BorderRadius.circular(17),
+        ),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: DropdownButton<String>(
+            value: _selectedSpecialty,
+            isExpanded: true,
+            borderRadius: BorderRadius.circular(17),
+            dropdownColor: AppColors.background,
+            icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.primaryNavy),
+            hint: const Align(
+              alignment: Alignment.centerRight,
+              child: Text('اختر التخصص', style: AppTextStyles.fieldPlaceholder),
+            ),
+            style: const TextStyle(
+              fontSize: 13,
+              fontFamily: AppTextStyles.fontFamily,
+              color: AppColors.primaryNavy,
+            ),
+            items: _specialties
+                .map(
+                  (specialty) => DropdownMenuItem<String>(
+                    value: specialty,
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: Text(specialty),
+                    ),
+                  ),
+                )
+                .toList(),
+            onChanged: (value) {
+              setState(() {
+                _selectedSpecialty = value;
+              });
+            },
+          ),
+        ),
       ),
     );
   }

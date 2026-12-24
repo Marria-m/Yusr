@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../styles/app_theme.dart';
 import '../common/icons/app_icons.dart';
 import '../common/common_components.dart';
-import 'qr_scan_screen.dart';
 import '../dashboards/child_home_screen.dart';
 
 /// [ParentPinScreen] allows users to enter a PIN code (Child: 111111)
@@ -192,24 +191,6 @@ class _ParentPinScreenState extends State<ParentPinScreen> {
                         iconPainter: IconArrowWhitePainter(),
                         width: 350.88,
                         onTap: _handlePinSubmit,
-                      ),
-                      const SizedBox(height: 14),
-
-                      // Switch to QR Option Link
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const QrScanScreen(),
-                            ),
-                          );
-                        },
-                        child: const Text(
-                          'المسح باستخدام رمز QR بدلًا من ذلك',
-                          textAlign: TextAlign.center,
-                          style: AppTextStyles.linkText,
-                        ),
                       ),
                     ],
                   ),

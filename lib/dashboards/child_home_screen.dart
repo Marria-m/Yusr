@@ -357,6 +357,12 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: const [
+                                Icon(
+                                  Icons.auto_awesome_rounded,
+                                  color: Color(0xFFBD8700),
+                                  size: 15,
+                                ),
+                                SizedBox(width: 6),
                                 Text(
                                   'صباحُ الخير يا ليان',
                                   style: TextStyle(
@@ -365,11 +371,6 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                                     fontFamily: AppTextStyles.fontFamily,
                                     fontWeight: FontWeight.w700,
                                   ),
-                                ),
-                                SizedBox(width: 6),
-                                Text(
-                                  '✦',
-                                  style: TextStyle(color: Color(0xFFBD8700), fontSize: 14),
                                 ),
                               ],
                             ),
@@ -420,83 +421,87 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                           // Action Buttons Row
                           Wrap(
                             spacing: 12,
-                            runSpacing: 10,
+                            runSpacing: 12,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               // Primary Action: "ابدئي قصة اليوم"
-                              ElevatedButton(
-                                onPressed: () {},
-                                style: ElevatedButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                                  backgroundColor: Colors.transparent,
-                                  shadowColor: Colors.transparent,
+                              Container(
+                                height: 52,
+                                decoration: ShapeDecoration(
+                                  gradient: const LinearGradient(
+                                    colors: [Color(0xFF348ED5), Color(0xFF2873AC)],
+                                  ),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(18),
                                   ),
-                                ).copyWith(
-                                  elevation: WidgetStateProperty.all(0),
+                                  shadows: const [
+                                    BoxShadow(
+                                      color: Color(0x33123665),
+                                      blurRadius: 12,
+                                      offset: Offset(0, 6),
+                                    )
+                                  ],
                                 ),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
-                                  decoration: ShapeDecoration(
-                                    gradient: const LinearGradient(
-                                      colors: [Color(0xFF348ED5), Color(0xFF2873AC)],
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(18),
-                                    ),
-                                    shadows: const [
-                                      BoxShadow(
-                                        color: Color(0x33123665),
-                                        blurRadius: 12,
-                                        offset: Offset(0, 6),
-                                      )
-                                    ],
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: const [
-                                      Text(
-                                        'ابدئي قصة اليوم',
-                                        style: TextStyle(
-                                          color: Color(0xFFF5F9FD),
-                                          fontSize: 18,
-                                          fontFamily: AppTextStyles.fontFamily,
-                                          fontWeight: FontWeight.w700,
-                                        ),
+                                child: Material(
+                                  color: Colors.transparent,
+                                  borderRadius: BorderRadius.circular(18),
+                                  clipBehavior: Clip.antiAlias,
+                                  child: InkWell(
+                                    onTap: () {},
+                                    borderRadius: BorderRadius.circular(18),
+                                    child: const Padding(
+                                      padding: EdgeInsets.symmetric(horizontal: 22),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            'ابدئي قصة اليوم',
+                                            style: TextStyle(
+                                              color: Color(0xFFF5F9FD),
+                                              fontSize: 18,
+                                              fontFamily: AppTextStyles.fontFamily,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                          SizedBox(width: 8),
+                                          Icon(Icons.play_arrow_rounded, color: AppColors.textWhite, size: 22),
+                                        ],
                                       ),
-                                      SizedBox(width: 8),
-                                      Icon(Icons.play_arrow_rounded, color: AppColors.textWhite, size: 22),
-                                    ],
+                                    ),
                                   ),
                                 ),
                               ),
 
                               // Secondary Action: "استمعي إلى يُسر"
-                              OutlinedButton(
-                                onPressed: () {},
-                                style: OutlinedButton.styleFrom(
-                                  backgroundColor: const Color(0xFFFFF4C4),
-                                  side: const BorderSide(color: Color(0xFFFFF4C4)),
-                                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(18),
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: const [
-                                    Text(
-                                      'استمعي إلى يُسر',
-                                      style: TextStyle(
-                                        color: Color(0xFF0B4F9B),
-                                        fontSize: 18,
-                                        fontFamily: AppTextStyles.fontFamily,
-                                        fontWeight: FontWeight.w700,
+                              Material(
+                                color: const Color(0xFFFFF4C4),
+                                borderRadius: BorderRadius.circular(18),
+                                clipBehavior: Clip.antiAlias,
+                                child: InkWell(
+                                  onTap: () {},
+                                  borderRadius: BorderRadius.circular(18),
+                                  child: const SizedBox(
+                                    height: 52,
+                                    child: Padding(
+                                      padding: EdgeInsets.symmetric(horizontal: 22),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            'استمعي إلى يُسر',
+                                            style: TextStyle(
+                                              color: Color(0xFF0B4F9B),
+                                              fontSize: 18,
+                                              fontFamily: AppTextStyles.fontFamily,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                          SizedBox(width: 8),
+                                          Icon(Icons.volume_up_rounded, color: Color(0xFF0B4F9B), size: 20),
+                                        ],
                                       ),
                                     ),
-                                    SizedBox(width: 8),
-                                    Icon(Icons.volume_up_rounded, color: Color(0xFF0B4F9B), size: 20),
-                                  ],
+                                  ),
                                 ),
                               ),
                             ],
@@ -598,9 +603,10 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                               const Positioned(
                                 top: 4,
                                 right: 10,
-                                child: Text(
-                                  '✦',
-                                  style: TextStyle(color: Color(0xFFFFF0AE), fontSize: 26),
+                                child: Icon(
+                                  Icons.auto_awesome_rounded,
+                                  color: Color(0xFFFFF0AE),
+                                  size: 26,
                                 ),
                               ),
                             ],
@@ -637,8 +643,8 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                           ),
                         ),
                         child: const Icon(
-                          Icons.stars_rounded,
-                          color: Color(0xFF745A0B),
+                          Icons.star_rounded,
+                          color: Color(0xFF17324F),
                           size: 24,
                         ),
                       ),
