@@ -3,6 +3,7 @@ import '../styles/app_theme.dart';
 import '../common/icons/app_icons.dart';
 import '../common/common_components.dart';
 import 'child_login_screen.dart';
+import 'forgot_password_screen.dart';
 import 'signup_role_screen.dart';
 import '../dashboards/parent_dashboard_screen.dart';
 import '../dashboards/specialist_dashboard_screen.dart';
@@ -22,6 +23,14 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   bool _obscurePassword = true;
+
+  // In-memory mock credentials shared across login/reset so updated passwords persist for the session.
+  static final Map<String, Map<String, String>> _credentials = <String, Map<String, String>>{
+    'parent@example.com': {'code': '1111', 'role': 'parent'},
+    'specialist@example.com': {'code': '2222', 'role': 'specialist'},
+    'admina@example.com': {'code': '3333', 'role': 'admin_a'},
+    'adminb@example.com': {'code': '4444', 'role': 'admin_b'},
+  };
 
   bool _isValidEmail(String email) {
     return RegExp(r'^[\w\-.]+@([\w\-]+\.)+[\w\-]{2,4}$').hasMatch(email);
@@ -51,26 +60,18 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    // Role mapping by dummy email & password code
-    final credentials = <String, Map<String, String>>{
-      'parent@example.com': {'code': '1111', 'role': 'parent'},
-      'specialist@example.com': {'code': '2222', 'role': 'specialist'},
-      'admina@example.com': {'code': '3333', 'role': 'admin_a'},
-      'adminb@example.com': {'code': '4444', 'role': 'admin_b'},
-    };
-
-    final rolesByCode = <String, String>{
-      '1111': 'parent',
-      '2222': 'specialist',
-      '3333': 'admin_a',
-      '4444': 'admin_b',
-    };
-
     String? userRole;
-    if (credentials.containsKey(email) && credentials[email]!['code'] == password) {
-      userRole = credentials[email]!['role'];
-    } else if (rolesByCode.containsKey(password)) {
-      userRole = rolesByCode[password];
+    if (_credentials.containsKey(email)) {
+      if (_credentials[email]!['code'] == password) {
+        userRole = _credentials[email]!['role'];
+      }
+    } else {
+      for (final account in _credentials.values) {
+        if (account['code'] == password) {
+          userRole = account['role'];
+          break;
+        }
+      }
     }
 
     if (userRole != null) {
@@ -247,9 +248,38 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 9),
 
                       // Forgot password link
-                      const Align(
+                      Align(
                         alignment: Alignment.centerLeft,
-                        child: Text('نسيت كلمة المرور؟', style: AppTextStyles.linkText),
+                        child: GestureDetector(
+                          onTap: () async {
+                            final messenger = ScaffoldMessenger.of(context);
+                            final updatedEmail = await Navigator.push<String>(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => ForgotPasswordScreen(
+                                  initialEmail: _emailController.text.trim(),
+                                  getCurrentPassword: (email) => _credentials[email]?['code'],
+                                  onPasswordUpdated: (email, newPassword) {
+                                    _credentials[email]!['code'] = newPassword;
+                                  },
+                                ),
+                              ),
+                            );
+                            if (updatedEmail != null && mounted) {
+                              setState(() {
+                                _emailController.text = updatedEmail;
+                                _passwordController.clear();
+                              });
+                              messenger.showSnackBar(
+                                const SnackBar(
+                                  content: Text('تم تغيير كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول بالكلمة الجديدة'),
+                                  backgroundColor: AppColors.primaryBlue,
+                                ),
+                              );
+                            }
+                          },
+                          child: const Text('نسيت كلمة المرور؟', style: AppTextStyles.linkText),
+                        ),
                       ),
                       const SizedBox(height: 16),
 
