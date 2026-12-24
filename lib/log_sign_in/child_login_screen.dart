@@ -4,10 +4,8 @@ import '../common/icons/app_icons.dart';
 import '../common/child_setup_components.dart';
 import '../common/common_components.dart';
 import 'parent_pin_screen.dart';
-import 'qr_scan_screen.dart';
 
-/// [ChildLoginScreen] provides child login options, allowing children to sign in
-/// securely via QR code scanning or entering parent/child PIN codes.
+/// [ChildLoginScreen] provides child login via entering the parent/child PIN code.
 class ChildLoginScreen extends StatelessWidget {
   const ChildLoginScreen({super.key});
 
@@ -74,7 +72,7 @@ class ChildLoginScreen extends StatelessWidget {
                 Text('اختر الطريقة التي أعدّها لك وليّ أمرك للدخول إلى مساحتك.', textAlign: TextAlign.center, style: AppTextStyles.description.copyWith(fontFamily: AppTextStyles.childFontFamily)),
                 const SizedBox(height: 27),
 
-                // Login Options
+                // Login Option
                 SizedBox(
                   width: 350.88,
                   child: Column(

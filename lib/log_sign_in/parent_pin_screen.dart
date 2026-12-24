@@ -3,7 +3,6 @@ import '../styles/app_theme.dart';
 import '../common/icons/app_icons.dart';
 import '../common/child_setup_components.dart';
 import '../common/common_components.dart';
-import 'qr_scan_screen.dart';
 import '../dashboards/child_home_screen.dart';
 
 /// [ParentPinScreen] allows users to enter a PIN code (Child: 111111)
