@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../common/child_setup_components.dart';
 import '../styles/app_theme.dart';
 import 'child_setup_assessment_intro_screen.dart';
-import 'link_device_screen.dart';
+import 'child_setup_models.dart';
 
-/// Represents the reading companion avatar chosen by the child.
-enum ChildAvatar { boy, girl }
+export 'child_setup_models.dart' show ChildAvatar;
 
 /// [ChildSetupAvatarScreen] combines Figma nodes `481:2392` (boy selected) and
 /// `476:2184` (girl selected) into one interactive stateful screen.
@@ -27,19 +27,6 @@ class ChildSetupAvatarScreen extends StatefulWidget {
 }
 
 class _ChildSetupAvatarScreenState extends State<ChildSetupAvatarScreen> {
-  static const Color _selectedCardBg = Color(0xFFE8F2FA);
-  static const Color _selectedBorder = Color(0xFF146CC5);
-  static const Color _selectedShadow = Color(0x38146CC5);
-  static const Color _unselectedCardBg = Color(0xFFF5F9FD);
-  static const Color _unselectedBorder = Color(0xFFB7CADD);
-  static const Color _unselectedShadow = Color(0x291C5382);
-  static const Color _titleColor = Color(0xFF17324F);
-  static const Color _nextButtonBg = Color(0xFF176DA5);
-  static const Color _nextButtonText = Color(0xFFEAF5FC);
-  static const Color _girlCircleBg = Color(0xFFD5E9FB);
-  static const Color _bgGradStart = Color(0xFFEDF5FC);
-  static const Color _bgGradEnd = Color(0xFFE5F1FA);
-
   static const String _imageBase = 'assets/images/child_setup';
 
   late ChildAvatar _selectedAvatar;
@@ -96,17 +83,14 @@ class _ChildSetupAvatarScreenState extends State<ChildSetupAvatarScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: _bgGradStart,
+    return ChildFontScope(
+      child: Scaffold(
+      backgroundColor: AppColors.containerLightBg,
       body: Container(
         width: double.infinity,
         height: double.infinity,
         decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [_bgGradStart, _bgGradEnd],
-          ),
+          gradient: AppColors.setupSoftBackgroundGradient,
         ),
         child: SafeArea(
           child: LayoutBuilder(
@@ -162,7 +146,7 @@ class _ChildSetupAvatarScreenState extends State<ChildSetupAvatarScreen> {
                                   textDirection: TextDirection.rtl,
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
-                                    color: _titleColor,
+                                    color: AppColors.setupTitleNavy,
                                     fontSize: (36 * scale).clamp(20, 36),
                                     fontWeight: FontWeight.w800,
                                     height: 1.25,
@@ -203,6 +187,7 @@ class _ChildSetupAvatarScreenState extends State<ChildSetupAvatarScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 
@@ -233,7 +218,7 @@ class _ChildSetupAvatarScreenState extends State<ChildSetupAvatarScreen> {
             width: cardWidth,
             height: cardHeight,
             isSelected: _selectedAvatar == ChildAvatar.girl,
-            circleColor: _girlCircleBg,
+            circleColor: AppColors.setupIconCircle,
             imageAsset: '$_imageBase/yusr_girl.png',
             title: 'يُسر البنت',
             subtitle: 'سأكون رفيقتك في كل قصة',
@@ -262,15 +247,21 @@ class _ChildSetupAvatarScreenState extends State<ChildSetupAvatarScreen> {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: isSelected ? _selectedCardBg : _unselectedCardBg,
+        color: isSelected
+            ? AppColors.setupSelectedCardBg
+            : AppColors.setupSurfaceLight,
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(
-          color: isSelected ? _selectedBorder : _unselectedBorder,
+          color: isSelected
+              ? AppColors.setupSelectedBlue
+              : AppColors.setupBorderMuted,
           width: isSelected ? 2.7 : 1.4,
         ),
         boxShadow: [
           BoxShadow(
-            color: isSelected ? _selectedShadow : _unselectedShadow,
+            color: isSelected
+                ? AppColors.setupSelectedShadow
+                : AppColors.setupUnselectedShadow,
             blurRadius: isSelected ? 35 : 32,
             offset: const Offset(0, 15),
           ),
@@ -293,7 +284,7 @@ class _ChildSetupAvatarScreenState extends State<ChildSetupAvatarScreen> {
                   isSelected
                       ? Icons.check_circle_rounded
                       : Icons.radio_button_unchecked_rounded,
-                  color: _selectedBorder,
+                  color: AppColors.setupSelectedBlue,
                   size: (32 * ratio).clamp(20, 32),
                 ),
               ),
@@ -331,7 +322,7 @@ class _ChildSetupAvatarScreenState extends State<ChildSetupAvatarScreen> {
                     title,
                     textDirection: TextDirection.rtl,
                     style: TextStyle(
-                      color: _titleColor,
+                      color: AppColors.setupTitleNavy,
                       fontSize: (21.6 * ratio).clamp(13, 21.6),
                       fontWeight: FontWeight.w700,
                       height: 1.4,
@@ -367,7 +358,7 @@ class _ChildSetupAvatarScreenState extends State<ChildSetupAvatarScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Material(
-              color: _nextButtonBg,
+              color: AppColors.setupPrimaryAction,
               borderRadius: BorderRadius.circular(32),
               child: InkWell(
                 onTap: _handleNext,
@@ -386,7 +377,7 @@ class _ChildSetupAvatarScreenState extends State<ChildSetupAvatarScreen> {
                     children: [
                       Icon(
                         Icons.arrow_back_rounded,
-                        color: _nextButtonText,
+                        color: AppColors.setupNextButtonText,
                         size: (23 * scale).clamp(18, 23),
                       ),
                       SizedBox(width: (10 * scale).clamp(6, 10)),
@@ -394,7 +385,7 @@ class _ChildSetupAvatarScreenState extends State<ChildSetupAvatarScreen> {
                         'التالي',
                         textDirection: TextDirection.rtl,
                         style: TextStyle(
-                          color: _nextButtonText,
+                          color: AppColors.setupNextButtonText,
                           fontSize: (16 * scale).clamp(13, 16),
                           fontWeight: FontWeight.w700,
                         ),

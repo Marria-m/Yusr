@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../styles/app_theme.dart';
+import '../common/child_setup_components.dart';
 import '../common/common_components.dart';
 import 'parent_pin_screen.dart';
 import '../dashboards/child_home_screen.dart';
@@ -11,7 +12,8 @@ class QrScanScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppScreenLayout(
+    return ChildFontScope(
+      child: AppScreenLayout(
       width: 412,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -34,16 +36,16 @@ class QrScanScreen extends StatelessWidget {
                 const SizedBox(height: 10),
 
                 // Header Text Section
-                const Text('دخول سريع وآمن', textAlign: TextAlign.center, style: AppTextStyles.topSubtitle),
+                Text('دخول سريع وآمن', textAlign: TextAlign.center, style: AppTextStyles.topSubtitle.copyWith(fontFamily: AppTextStyles.childFontFamily)),
                 const SizedBox(height: 5),
-                const Text('امسح رمز QR', textAlign: TextAlign.center, style: AppTextStyles.mainTitle),
+                Text('امسح رمز QR', textAlign: TextAlign.center, style: AppTextStyles.mainTitle.copyWith(fontFamily: AppTextStyles.childFontFamily)),
                 const SizedBox(height: 6),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Text(
                     'من تطبيق وليّ الأمر: افتح ملف طفلك، ثم اختر «رمز دخول الطفل».',
                     textAlign: TextAlign.center,
-                    style: AppTextStyles.description,
+                    style: AppTextStyles.description.copyWith(fontFamily: AppTextStyles.childFontFamily),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -86,9 +88,9 @@ class QrScanScreen extends StatelessWidget {
                             child: const Icon(Icons.camera_alt_rounded, color: AppColors.primaryNavy, size: 32),
                           ),
                           const SizedBox(height: 12),
-                          const Text('الكاميرا جاهزة للمسح', textAlign: TextAlign.center, style: AppTextStyles.cardTitle),
+                          Text('الكاميرا جاهزة للمسح', textAlign: TextAlign.center, style: AppTextStyles.cardTitle.copyWith(fontFamily: AppTextStyles.childFontFamily)),
                           const SizedBox(height: 2),
-                          const Text('لن نحفظ أي صورة على جهازك', textAlign: TextAlign.center, style: AppTextStyles.logoSubtitle),
+                          Text('لن نحفظ أي صورة على جهازك', textAlign: TextAlign.center, style: AppTextStyles.logoSubtitle.copyWith(fontFamily: AppTextStyles.childFontFamily)),
                         ],
                       ),
                     ],
@@ -122,7 +124,7 @@ class QrScanScreen extends StatelessWidget {
                       ),
                     );
                   },
-                  child: const Text('لا تستطيع استخدام الكاميرا؟ أدخل رمز وليّ الأمر', textAlign: TextAlign.center, style: AppTextStyles.linkText),
+                  child: Text('لا تستطيع استخدام الكاميرا؟ أدخل رمز وليّ الأمر', textAlign: TextAlign.center, style: AppTextStyles.linkText.copyWith(fontFamily: AppTextStyles.childFontFamily)),
                 ),
               ],
             ),
@@ -135,6 +137,7 @@ class QrScanScreen extends StatelessWidget {
           const SizedBox(height: 20),
         ],
       ),
+    ),
     );
   }
 

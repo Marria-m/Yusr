@@ -90,6 +90,80 @@ class AppColors {
   static const Color goldCardStart = Color(0xFFFFFDF4);
   static const Color goldCardEnd = Color(0xFFFFF9DF);
 
+  // Child Profile Setup shared palette
+  static const Color setupBgTop = Color(0xFFF4F8FB);
+  static const Color setupBgBottom = Color(0xFFE6F1FB);
+  static const Color setupBgSoftEnd = Color(0xFFE5F1FA);
+  static const Color setupPageOffWhite = Color(0xFFF7FAFD);
+  static const Color setupHeaderBg = Color(0xFFB8DDF5);
+  static const Color setupHeaderBorder = Color(0x4D73777F);
+  static const Color setupStepRing = Color(0xFFFAF7FC);
+  static const Color setupStepLineShadow = Color(0x1F62377E);
+  static const Color setupStepDotShadow = Color(0x33123665);
+  static const Color setupTitleNavy = Color(0xFF17324F);
+  static const Color setupPrimaryAction = Color(0xFF176DA5);
+  static const Color setupPrimaryActionBright = Color(0xFF239BE7);
+  static const Color setupSelectedBlue = Color(0xFF146CC5);
+  static const Color setupSelectedCardBg = Color(0xFFE8F2FA);
+  static const Color setupSelectedShadow = Color(0x38146CC5);
+  static const Color setupUnselectedShadow = Color(0x291C5382);
+  static const Color setupSurfaceLight = Color(0xFFF5F9FD);
+  static const Color setupIconCircle = Color(0xFFD5E9FB);
+  static const Color setupIconSoftBlue = Color(0xFFD8EDFC);
+  static const Color setupSoftBlueBox = Color(0xFFD2EAFF);
+  static const Color setupBottomBarBg = Color(0xFFE2EEF8);
+  static const Color setupSecondaryBtnBg = Color(0xFFDDEBF7);
+  static const Color setupSecondaryBtnBorder = Color(0xFFB4CDDF);
+  static const Color setupOuterCardBorder = Color(0xFFDBE7F1);
+  static const Color setupBorderMuted = Color(0xFFB7CADD);
+  static const Color setupSubtitleOnDark = Color(0xFFCBDFF5);
+  static const Color setupLetterLightBlue = Color(0xFF9BCDFA);
+  static const Color setupInactiveWord = Color(0xFF9FB0C2);
+  static const Color setupPurpleBorder = Color(0x1F7056C9);
+  static const Color setupPurpleCardBg = Color(0xFFE7DEF9);
+  static const Color setupPurpleSidebar = Color(0xFFF3F0FC);
+  static const Color setupPurpleBlob = Color(0x1FB89FEE);
+  static const Color setupStepCardGradStart = Color(0xFFFDFBFF);
+  static const Color setupStepCardGradEnd = Color(0xFFF2EDFF);
+  static const Color setupCompleteCardEnd = Color(0xFFFFFDF8);
+  static const Color setupYellowStart = Color(0xFFFFFDF7);
+  static const Color setupYellowEnd = Color(0xFFFFF8DC);
+  static const Color setupYellowCardBg = Color(0xA6F9F2C9);
+  static const Color setupBubbleAudioBg = Color(0x52F5C84B);
+  static const Color setupBubbleAudioIcon = Color(0xFF634D0A);
+  static const Color setupHeartBadgeBg = Color(0x4DF5C84B);
+  static const Color setupDialogBarrier = Color(0x6B131D36);
+  static const Color setupDialogBorder = Color(0xFFD8E3EC);
+  static const Color setupDialogShadow = Color(0x3D123665);
+  static const Color setupAlertIcon = Color(0xFF322359);
+  static const Color setupCloseBg = Color(0xFFE4F0F9);
+  static const Color setupCloseIcon = Color(0xFF4F6580);
+  static const Color setupSpeakerDark = Color(0xFF1769A4);
+  static const Color setupSuccessPillBg = Color(0xFFD9F5E6);
+  static const Color setupSuccessText = Color(0xFF145334);
+  static const Color setupSuccessDark = Color(0xFF1B5E20);
+  static const Color setupErrorText = Color(0xFFC62828);
+  static const Color setupErrorBg = Color(0xFFFFEBEE);
+  static const Color setupCardShadow = Color(0x171C5382);
+  static const Color setupCardShadowStrong = Color(0x1C1C5382);
+  static const Color setupCardShadowSoft = Color(0x1A1C5382);
+  static const Color setupKeyShadow = Color(0x171F5785);
+  static const Color setupCameraShadow = Color(0x331F5785);
+  static const Color setupMutedShadow = Color(0x1A123665);
+  static const Color setupOuterCardShadow = Color(0x14123665);
+  static const Color setupStartButtonShadow = Color(0x730A2347);
+  static const Color setupPrototypeBorder = Color(0x40123665);
+  static const Color setupTileIconBg = Color(0xADF5F9FD);
+  static const Color setupNextButtonText = Color(0xFFEAF5FC);
+  static const Color setupTopicPink = Color(0xFFF8DCEC);
+  static const Color setupTopicAmber = Color(0xFFFBE9AD);
+  static const Color setupTopicMusic = Color(0xFFFBE9B7);
+  static const Color setupTopicSports = Color(0xFFDCEFF9);
+  static const Color setupTopicNature = Color(0xFFDFF3EC);
+  static const Color setupTopicArt = Color(0xFFDCCFF7);
+  static const Color setupBlobBlue = Color(0xBFD2EAFF);
+  static const Color setupBlobYellow = Color(0xA6FFF0AE);
+
   static const LinearGradient primaryButtonGradient = LinearGradient(
     begin: Alignment(0.00, 0.00),
     end: Alignment(1.00, 1.00),
@@ -113,11 +187,34 @@ class AppColors {
     end: Alignment(0.85, 1.00),
     colors: [AppColors.background, AppColors.containerLightBg],
   );
+
+  static const LinearGradient setupBackgroundGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [AppColors.setupBgTop, AppColors.setupBgBottom],
+  );
+
+  static const LinearGradient setupSoftBackgroundGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [AppColors.containerLightBg, AppColors.setupBgSoftEnd],
+  );
+
+  static const LinearGradient setupActionGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [AppColors.setupPrimaryActionBright, AppColors.setupSelectedBlue],
+  );
 }
 
 /// Centralized App Typography Styles and text scales used across the application.
 class AppTextStyles {
+  /// Default font family for Parent, Specialist, Admin, and adult auth screens.
   static const String fontFamily = 'Arimo';
+
+  /// Dyslexia-friendly font family reserved exclusively for child screens
+  /// and the child dashboard (`ChildHomeScreen`).
+  static const String childFontFamily = 'Maqroo';
 
   static const TextStyle topSubtitle = TextStyle(
     color: AppColors.primaryBlue,

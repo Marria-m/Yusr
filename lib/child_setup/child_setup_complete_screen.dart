@@ -1,20 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../common/child_setup_components.dart';
 import '../dashboards/child_home_screen.dart';
 import '../styles/app_theme.dart';
-import 'child_setup_avatar_screen.dart';
-import 'link_device_screen.dart';
+import 'child_setup_models.dart';
 
 /// [ChildSetupCompleteScreen] implements the final celebration screen of the
 /// child profile setup flow from Figma node `481:2607`
 /// ("اكتمل ملفّكِ بنجاح" / "أحسنتِ يا نورة!").
 ///
-/// Includes a back button (added for navigation safety) and routes to
-/// [ChildHomeScreen] when tapping "ابدأي أول قِصة لكِ".
+/// Mirrors `ChildProfile.yaml` fields: [childName] (`alias`), [selectedAvatar]
+/// (`companion`), [startingLevelUpdate] (`startingLevel` + `isLevelProvisional`),
+/// and [selectedTopicSlugs] (`favouriteTopics`).
 class ChildSetupCompleteScreen extends StatefulWidget {
   final ChildAvatar selectedAvatar;
   final String childName;
+  final StartingLevelUpdate startingLevelUpdate;
+  final List<String> selectedTopicSlugs;
   final List<String> selectedTopics;
   final VoidCallback? onStartFirstStory;
 
@@ -22,6 +25,8 @@ class ChildSetupCompleteScreen extends StatefulWidget {
     super.key,
     this.selectedAvatar = ChildAvatar.girl,
     this.childName = 'نورة',
+    this.startingLevelUpdate = StartingLevelUpdate.provisionalBeginner,
+    this.selectedTopicSlugs = const [],
     this.selectedTopics = const [],
     this.onStartFirstStory,
   });
@@ -32,22 +37,6 @@ class ChildSetupCompleteScreen extends StatefulWidget {
 }
 
 class _ChildSetupCompleteScreenState extends State<ChildSetupCompleteScreen> {
-  static const Color _pageBg = Color(0xFFF7FAFD);
-  static const Color _cardGradStart = Color(0xFFF1EBFF);
-  static const Color _cardGradEnd = Color(0xFFFFFDF8);
-  static const Color _cardBorder = Color(0x66BEAEE1);
-  static const Color _cardShadow = Color(0x14463875);
-  static const Color _successPillBg = Color(0xFFD9F5E6);
-  static const Color _successText = Color(0xFF145334);
-  static const Color _primaryBtnBg = Color(0xFF176DA5);
-  static const Color _blueBlob = Color(0xBFD2EAFF);
-  static const Color _yellowBlob = Color(0xA6FFF0AE);
-  static const Color _purpleCardBg = Color(0xFFE7DEF9);
-  static const Color _yellowCardBg = Color(0xA6F9F2C9);
-  static const Color _tileIconBg = Color(0xADF5F9FD);
-  static const Color _tileTitleColor = Color(0xFF17324F);
-  static const Color _tileShadow = Color(0x1A1C5382);
-
   static const String _assetBase = 'assets/icons/link_device';
 
   bool get _isBoy => widget.selectedAvatar == ChildAvatar.boy;
@@ -79,15 +68,21 @@ class _ChildSetupCompleteScreenState extends State<ChildSetupCompleteScreen> {
     }
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(builder: (context) => const ChildHomeScreen()),
+      MaterialPageRoute(
+        builder: (context) => ChildHomeScreen(
+          selectedAvatar: widget.selectedAvatar,
+          childName: widget.childName,
+        ),
+      ),
       (route) => false,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: _pageBg,
+    return ChildFontScope(
+      child: Scaffold(
+      backgroundColor: AppColors.setupPageOffWhite,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -100,6 +95,9 @@ class _ChildSetupCompleteScreenState extends State<ChildSetupCompleteScreen> {
             final String topicsSubtitle = widget.selectedTopics.isNotEmpty
                 ? widget.selectedTopics.take(2).join(' • ')
                 : (_isBoy ? 'استمتع بقصصك الخاصة' : 'استمتعي بقصصك الخاصة');
+            final String levelSubtitle = widget.startingLevelUpdate.isLevelProvisional
+                ? 'المستوى ${widget.startingLevelUpdate.startingLevel} (مؤقت)'
+                : 'المستوى ${widget.startingLevelUpdate.startingLevel}';
 
             return Center(
               child: Padding(
@@ -113,15 +111,18 @@ class _ChildSetupCompleteScreenState extends State<ChildSetupCompleteScreen> {
                   decoration: BoxDecoration(
                     borderRadius:
                         BorderRadius.circular((28 * scale).clamp(20, 28)),
-                    border: Border.all(color: _cardBorder, width: 1.37),
+                    border: Border.all(color: AppColors.borderReview, width: 1.37),
                     gradient: const LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [_cardGradStart, _cardGradEnd],
+                      colors: [
+                        AppColors.lavenderBg,
+                        AppColors.setupCompleteCardEnd,
+                      ],
                     ),
                     boxShadow: const [
                       BoxShadow(
-                        color: _cardShadow,
+                        color: AppColors.shadowReviewCard,
                         blurRadius: 38,
                         offset: Offset(0, 15),
                       ),
@@ -140,7 +141,7 @@ class _ChildSetupCompleteScreenState extends State<ChildSetupCompleteScreen> {
                             width: 220 * scale,
                             height: 220 * scale,
                             decoration: const BoxDecoration(
-                              color: _blueBlob,
+                              color: AppColors.setupBlobBlue,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -153,7 +154,7 @@ class _ChildSetupCompleteScreenState extends State<ChildSetupCompleteScreen> {
                             width: 150 * scale,
                             height: 150 * scale,
                             decoration: const BoxDecoration(
-                              color: _yellowBlob,
+                              color: AppColors.setupBlobYellow,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -181,7 +182,7 @@ class _ChildSetupCompleteScreenState extends State<ChildSetupCompleteScreen> {
                                     vertical: (8 * scale).clamp(5, 8),
                                   ),
                                   decoration: BoxDecoration(
-                                    color: _successPillBg,
+                                    color: AppColors.setupSuccessPillBg,
                                     borderRadius: BorderRadius.circular(26),
                                   ),
                                   child: Directionality(
@@ -201,7 +202,7 @@ class _ChildSetupCompleteScreenState extends State<ChildSetupCompleteScreen> {
                                               : 'اكتمل ملفّكِ بنجاح',
                                           textDirection: TextDirection.rtl,
                                           style: TextStyle(
-                                            color: _successText,
+                                            color: AppColors.setupSuccessText,
                                             fontSize:
                                                 (18 * scale).clamp(13, 18),
                                             fontWeight: FontWeight.w500,
@@ -214,7 +215,7 @@ class _ChildSetupCompleteScreenState extends State<ChildSetupCompleteScreen> {
                                 SizedBox(height: (22 * scale).clamp(10, 22)),
                                 Text(
                                   _isBoy
-                                      ? 'أحسنتَ يا بطل!\nكل شيء جاهز لنبدأ القراءة'
+                                      ? 'أحسنتَ يا ${widget.childName}!\nكل شيء جاهز لنبدأ القراءة'
                                       : 'أحسنتِ يا ${widget.childName}!\nكل شيء جاهز لنبدأ القراءة',
                                   textDirection: TextDirection.rtl,
                                   textAlign: TextAlign.center,
@@ -237,19 +238,19 @@ class _ChildSetupCompleteScreenState extends State<ChildSetupCompleteScreen> {
                                     children: [
                                       _buildSummaryCard(
                                         scale: scale,
-                                        backgroundColor: _yellowCardBg,
+                                        backgroundColor:
+                                            AppColors.setupYellowCardBg,
                                         icon: Icons.person_outline_rounded,
                                         title: 'المواضيع المفضلة',
                                         subtitle: topicsSubtitle,
                                       ),
                                       _buildSummaryCard(
                                         scale: scale,
-                                        backgroundColor: _purpleCardBg,
+                                        backgroundColor:
+                                            AppColors.setupPurpleCardBg,
                                         icon: Icons.star_outline_rounded,
                                         title: 'مستوى البداية',
-                                        subtitle: _isBoy
-                                            ? 'استعد للمحاولة الأولى'
-                                            : 'استعدي للمحاولة الأولى',
+                                        subtitle: levelSubtitle,
                                       ),
                                     ],
                                   ),
@@ -257,7 +258,7 @@ class _ChildSetupCompleteScreenState extends State<ChildSetupCompleteScreen> {
                                 SizedBox(height: (40 * scale).clamp(18, 44)),
                                 // Primary CTA button
                                 Material(
-                                  color: _primaryBtnBg,
+                                  color: AppColors.setupPrimaryAction,
                                   borderRadius: BorderRadius.circular(32),
                                   child: InkWell(
                                     onTap: _handleStartFirstStory,
@@ -299,6 +300,7 @@ class _ChildSetupCompleteScreenState extends State<ChildSetupCompleteScreen> {
           },
         ),
       ),
+    ),
     );
   }
 
@@ -324,7 +326,7 @@ class _ChildSetupCompleteScreenState extends State<ChildSetupCompleteScreen> {
         border: Border.all(color: AppColors.borderCard, width: 1.37),
         boxShadow: const [
           BoxShadow(
-            color: _tileShadow,
+            color: AppColors.setupCardShadowSoft,
             blurRadius: 19,
             offset: Offset(0, 8),
           ),
@@ -340,7 +342,7 @@ class _ChildSetupCompleteScreenState extends State<ChildSetupCompleteScreen> {
                   title,
                   textDirection: TextDirection.rtl,
                   style: TextStyle(
-                    color: _tileTitleColor,
+                    color: AppColors.setupTitleNavy,
                     fontSize: (19 * scale).clamp(13, 19),
                     fontWeight: FontWeight.w400,
                   ),
@@ -367,7 +369,7 @@ class _ChildSetupCompleteScreenState extends State<ChildSetupCompleteScreen> {
             height: iconSize,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: _tileIconBg,
+              color: AppColors.setupTileIconBg,
               borderRadius: BorderRadius.circular((20 * scale).clamp(14, 20)),
             ),
             child: Icon(

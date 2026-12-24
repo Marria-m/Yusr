@@ -1,13 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../child_setup/child_setup_avatar_screen.dart';
 import '../styles/app_theme.dart';
+import '../common/child_setup_components.dart';
+import '../common/common_components.dart';
 import '../common/icons/app_icons.dart';
 import '../log_sign_in/login_screen.dart';
 
 /// [ChildHomeScreen] provides the interactive child dashboard in landscape orientation,
 /// featuring daily goals, stories, word review games, and floating bottom navigation.
 class ChildHomeScreen extends StatefulWidget {
-  const ChildHomeScreen({super.key});
+  final ChildAvatar selectedAvatar;
+  final String childName;
+
+  const ChildHomeScreen({
+    super.key,
+    this.selectedAvatar = ChildAvatar.girl,
+    this.childName = 'ليان',
+  });
 
   @override
   State<ChildHomeScreen> createState() => _ChildHomeScreenState();
@@ -15,6 +25,15 @@ class ChildHomeScreen extends StatefulWidget {
 
 class _ChildHomeScreenState extends State<ChildHomeScreen> {
   int _selectedNavIndex = 0;
+
+  bool get _isBoy => widget.selectedAvatar == ChildAvatar.boy;
+
+  String get _avatarAsset => _isBoy
+      ? 'assets/images/child_setup/yusr_boy.png'
+      : 'assets/images/child_setup/yusr_welcome_girl.png';
+
+  String get _childInitial =>
+      widget.childName.isNotEmpty ? widget.childName.characters.first : 'ل';
 
   // Selected feedback ratings for words (1: Easy/سهلة, 2: Hard/صعبة)
   final Map<String, int> _wordFeedback = {
@@ -61,9 +80,10 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
+    return ChildFontScope(
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
         backgroundColor: AppColors.backgroundLight,
         body: Container(
           decoration: const BoxDecoration(
@@ -93,9 +113,9 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                         _buildHeroBannerCard(),
                         const SizedBox(height: 36),
 
-                        // 3. Section 1: "حكاياتكِ مع يُسر" (Personalized Stories)
+                        // 3. Section 1: "حكاياتك مع يُسر" (Personalized Stories)
                         _buildSectionHeader(
-                          title: 'حكاياتكِ مع يُسر',
+                          title: _isBoy ? 'حكاياتكَ مع يُسر' : 'حكاياتكِ مع يُسر',
                           subtitle: 'تُكتب من أجلك',
                           actionText: 'عرض الحكايات',
                           onAction: () {},
@@ -117,10 +137,10 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                         _buildWordReviewSection(),
                         const SizedBox(height: 36),
 
-                        // 6. Section 4: "وقت الألعاب" / "تعلّمي باللعب" (Game Time)
+                        // 6. Section 4: "وقت الألعاب" (Game Time)
                         _buildSectionHeader(
                           title: 'وقت الألعاب',
-                          subtitle: 'تعلّمي باللعب',
+                          subtitle: _isBoy ? 'تعلّم باللعب' : 'تعلّمي باللعب',
                           actionText: 'كل الألعاب',
                           onAction: () {},
                         ),
@@ -146,6 +166,7 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 
@@ -170,13 +191,13 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                   side: BorderSide(color: AppColors.purpleText.withValues(alpha: 0.3), width: 1),
                 ),
               ),
-              child: const Text(
-                'ل',
+              child: Text(
+                _childInitial,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   color: AppColors.purpleText,
                   fontSize: 18,
-                  fontFamily: AppTextStyles.fontFamily,
+                  fontFamily: AppTextStyles.childFontFamily,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -213,7 +234,7 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                     style: TextStyle(
                       color: AppColors.goldDark,
                       fontSize: 14,
-                      fontFamily: AppTextStyles.fontFamily,
+                      fontFamily: AppTextStyles.childFontFamily,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -223,61 +244,8 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
           ],
         ),
 
-        // Right Side (RTL): App Branding Logo "يُسر"
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: const [
-                Text(
-                  'يُسْر',
-                  style: TextStyle(
-                    color: AppColors.primaryNavy,
-                    fontSize: 22,
-                    fontFamily: AppTextStyles.fontFamily,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                Text(
-                  'من عُسر إلى يُسر',
-                  style: TextStyle(
-                    color: AppColors.primaryBlue,
-                    fontSize: 10,
-                    fontFamily: AppTextStyles.fontFamily,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(width: 10),
-            Container(
-              width: 44,
-              height: 44,
-              alignment: Alignment.center,
-              decoration: ShapeDecoration(
-                color: const Color(0xFFFFDC64),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                shadows: const [
-                  BoxShadow(
-                    color: Color(0x23123665),
-                    blurRadius: 15,
-                    offset: Offset(0, 5),
-                  )
-                ],
-              ),
-              child: SizedBox(
-                width: 32,
-                height: 32,
-                child: CustomPaint(
-                  painter: IconYusrLogoPainter(),
-                ),
-              ),
-            ),
-          ],
-        ),
+        // Right Side (RTL): Official unified Yusr brand logo (Figma node 905:14526)
+        const YusrBrandLogo(size: 74),
       ],
     );
   }
@@ -356,18 +324,18 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
-                              children: const [
+                              children: [
                                 Text(
-                                  'صباحُ الخير يا ليان',
-                                  style: TextStyle(
+                                  'صباحُ الخير يا ${widget.childName}',
+                                  style: const TextStyle(
                                     color: Color(0xFF131D36),
                                     fontSize: 14,
-                                    fontFamily: AppTextStyles.fontFamily,
+                                    fontFamily: AppTextStyles.childFontFamily,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
-                                SizedBox(width: 6),
-                                Text(
+                                const SizedBox(width: 6),
+                                const Text(
                                   '✦',
                                   style: TextStyle(color: Color(0xFFBD8700), fontSize: 14),
                                 ),
@@ -378,24 +346,28 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
 
                           // Main Banner Headline RichText
                           RichText(
-                            text: const TextSpan(
+                            text: TextSpan(
                               children: [
                                 TextSpan(
-                                  text: 'كلُّ كلمةٍ تقرئينها\n',
-                                  style: TextStyle(
+                                  text: _isBoy
+                                      ? 'كلُّ كلمةٍ تقرؤها\n'
+                                      : 'كلُّ كلمةٍ تقرئينها\n',
+                                  style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 34,
-                                    fontFamily: AppTextStyles.fontFamily,
+                                    fontFamily: AppTextStyles.childFontFamily,
                                     fontWeight: FontWeight.w700,
                                     height: 1.2,
                                   ),
                                 ),
                                 TextSpan(
-                                  text: 'تفتحُ لكِ عالمًا',
-                                  style: TextStyle(
+                                  text: _isBoy
+                                      ? 'تفتحُ لكَ عالمًا'
+                                      : 'تفتحُ لكِ عالمًا',
+                                  style: const TextStyle(
                                     color: Color(0xFFFFF0AE),
                                     fontSize: 34,
-                                    fontFamily: AppTextStyles.fontFamily,
+                                    fontFamily: AppTextStyles.childFontFamily,
                                     fontWeight: FontWeight.w700,
                                     height: 1.2,
                                   ),
@@ -411,7 +383,7 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                             style: TextStyle(
                               color: Color(0xFFCADFF4),
                               fontSize: 18,
-                              fontFamily: AppTextStyles.fontFamily,
+                              fontFamily: AppTextStyles.childFontFamily,
                               fontWeight: FontWeight.w400,
                             ),
                           ),
@@ -454,18 +426,18 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                                   ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
-                                    children: const [
+                                    children: [
                                       Text(
-                                        'ابدئي قصة اليوم',
-                                        style: TextStyle(
+                                        _isBoy ? 'ابدأ قصة اليوم' : 'ابدئي قصة اليوم',
+                                        style: const TextStyle(
                                           color: Color(0xFFF5F9FD),
                                           fontSize: 18,
-                                          fontFamily: AppTextStyles.fontFamily,
+                                          fontFamily: AppTextStyles.childFontFamily,
                                           fontWeight: FontWeight.w700,
                                         ),
                                       ),
-                                      SizedBox(width: 8),
-                                      Icon(Icons.play_arrow_rounded, color: AppColors.textWhite, size: 22),
+                                      const SizedBox(width: 8),
+                                      const Icon(Icons.play_arrow_rounded, color: AppColors.textWhite, size: 22),
                                     ],
                                   ),
                                 ),
@@ -484,18 +456,18 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
-                                  children: const [
+                                  children: [
                                     Text(
-                                      'استمعي إلى يُسر',
-                                      style: TextStyle(
+                                      _isBoy ? 'استمع إلى يُسر' : 'استمعي إلى يُسر',
+                                      style: const TextStyle(
                                         color: Color(0xFF0B4F9B),
                                         fontSize: 18,
-                                        fontFamily: AppTextStyles.fontFamily,
+                                        fontFamily: AppTextStyles.childFontFamily,
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
-                                    SizedBox(width: 8),
-                                    Icon(Icons.volume_up_rounded, color: Color(0xFF0B4F9B), size: 20),
+                                    const SizedBox(width: 8),
+                                    const Icon(Icons.volume_up_rounded, color: Color(0xFF0B4F9B), size: 20),
                                   ],
                                 ),
                               ),
@@ -534,76 +506,93 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                                 )
                               ],
                             ),
-                            child: const Text(
-                              'مستعدةٌ لمغامرةٍ جديدة؟',
+                            child: Text(
+                              _isBoy
+                                  ? 'مستعدٌ لمغامرةٍ جديدة؟'
+                                  : 'مستعدةٌ لمغامرةٍ جديدة؟',
                               textAlign: TextAlign.center,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 color: Color(0xFF0B4F9B),
                                 fontSize: 16,
-                                fontFamily: AppTextStyles.fontFamily,
+                                fontFamily: AppTextStyles.childFontFamily,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
                           const SizedBox(height: 14),
 
-                          // Avatar Container with Backdrop Glow
-                          Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              // Glowing Outer Halo
-                              Container(
-                                width: 150,
-                                height: 150,
-                                decoration: ShapeDecoration(
-                                  gradient: const LinearGradient(
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
-                                    colors: [Color(0xFFDFF0FC), Color(0xFF123665)],
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(75),
+                          // Avatar Illustration with Soft Backdrop Halo (Figma node 905:14530)
+                          SizedBox(
+                            width: 240,
+                            height: 220,
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                // Soft Circular Gradient Halo
+                                Opacity(
+                                  opacity: 0.72,
+                                  child: Container(
+                                    width: 196,
+                                    height: 196,
+                                    decoration: const BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        colors: [
+                                          Color(0xFFDFF0FC),
+                                          Color(0xFF123665),
+                                        ],
+                                      ),
+                                    ),
                                   ),
                                 ),
-                              ),
 
-                              // Inner Avatar Circle
-                              Container(
-                                width: 140,
-                                height: 140,
-                                decoration: ShapeDecoration(
-                                  color: const Color(0xFFE3F0FB),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(70),
-                                    side: const BorderSide(color: Color(0xFF85C7EC), width: 3),
-                                  ),
-                                  shadows: const [
-                                    BoxShadow(
-                                      color: Color(0x38123665),
-                                      blurRadius: 25,
-                                      offset: Offset(0, 10),
-                                    )
-                                  ],
-                                ),
-                                child: const Center(
-                                  child: Icon(
-                                    Icons.face_rounded,
-                                    size: 90,
-                                    color: Color(0xFF123665),
+                                // Yusr Guide Character (boy/girl)
+                                Positioned(
+                                  bottom: 0,
+                                  child: Image.asset(
+                                    _avatarAsset,
+                                    height: 210,
+                                    fit: BoxFit.contain,
                                   ),
                                 ),
-                              ),
 
-                              // Sparkle Badge Corner
-                              const Positioned(
-                                top: 4,
-                                right: 10,
-                                child: Text(
-                                  '✦',
-                                  style: TextStyle(color: Color(0xFFFFF0AE), fontSize: 26),
+                                // Decorative Light-Blue Dots & Sparkle Badge
+                                Positioned(
+                                  top: 26,
+                                  right: 16,
+                                  child: Container(
+                                    width: 10,
+                                    height: 10,
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFF85C7EC),
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ],
+                                Positioned(
+                                  bottom: 24,
+                                  left: 16,
+                                  child: Container(
+                                    width: 8,
+                                    height: 8,
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFF85C7EC),
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                ),
+                                const Positioned(
+                                  top: 4,
+                                  right: 8,
+                                  child: Text(
+                                    '✦',
+                                    style: TextStyle(color: Color(0xFFFFF0AE), fontSize: 24),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -653,7 +642,7 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                             style: TextStyle(
                               color: Color(0xFF647B93),
                               fontSize: 13,
-                              fontFamily: AppTextStyles.fontFamily,
+                              fontFamily: AppTextStyles.childFontFamily,
                               fontWeight: FontWeight.w400,
                             ),
                           ),
@@ -662,7 +651,7 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                             style: TextStyle(
                               color: Color(0xFF17324F),
                               fontSize: 16,
-                              fontFamily: AppTextStyles.fontFamily,
+                              fontFamily: AppTextStyles.childFontFamily,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -690,7 +679,7 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                         style: TextStyle(
                           color: Color(0xFF0B4F9B),
                           fontSize: 16,
-                          fontFamily: AppTextStyles.fontFamily,
+                          fontFamily: AppTextStyles.childFontFamily,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -724,7 +713,7 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
               style: const TextStyle(
                 color: Color(0xFF146CC5),
                 fontSize: 14,
-                fontFamily: AppTextStyles.fontFamily,
+                fontFamily: AppTextStyles.childFontFamily,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -734,7 +723,7 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
               style: const TextStyle(
                 color: Color(0xFF0B4F9B),
                 fontSize: 26,
-                fontFamily: AppTextStyles.fontFamily,
+                fontFamily: AppTextStyles.childFontFamily,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -751,7 +740,7 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                   style: const TextStyle(
                     color: Color(0xFF146CC5),
                     fontSize: 16,
-                    fontFamily: AppTextStyles.fontFamily,
+                    fontFamily: AppTextStyles.childFontFamily,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -852,7 +841,7 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                       style: TextStyle(
                         color: item['letterColor'] as Color,
                         fontSize: 42,
-                        fontFamily: AppTextStyles.fontFamily,
+                        fontFamily: AppTextStyles.childFontFamily,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -881,7 +870,7 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                               style: const TextStyle(
                                 color: Color(0xFF0B4F9B),
                                 fontSize: 13,
-                                fontFamily: AppTextStyles.fontFamily,
+                                fontFamily: AppTextStyles.childFontFamily,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -902,7 +891,7 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                                     style: TextStyle(
                                       color: Color(0xFF131D36),
                                       fontSize: 12,
-                                      fontFamily: AppTextStyles.fontFamily,
+                                      fontFamily: AppTextStyles.childFontFamily,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -920,7 +909,7 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                         style: const TextStyle(
                           color: Color(0xFF131D36),
                           fontSize: 17,
-                          fontFamily: AppTextStyles.fontFamily,
+                          fontFamily: AppTextStyles.childFontFamily,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -1049,7 +1038,7 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                               style: const TextStyle(
                                 color: Color(0xFF146CC5),
                                 fontSize: 13,
-                                fontFamily: AppTextStyles.fontFamily,
+                                fontFamily: AppTextStyles.childFontFamily,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -1059,7 +1048,7 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                             style: const TextStyle(
                               color: Color(0xFF647B93),
                               fontSize: 12,
-                              fontFamily: AppTextStyles.fontFamily,
+                              fontFamily: AppTextStyles.childFontFamily,
                               fontWeight: FontWeight.w400,
                             ),
                           ),
@@ -1074,7 +1063,7 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                         style: const TextStyle(
                           color: Color(0xFF131D36),
                           fontSize: 18,
-                          fontFamily: AppTextStyles.fontFamily,
+                          fontFamily: AppTextStyles.childFontFamily,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -1099,7 +1088,7 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                               style: TextStyle(
                                 color: Color(0xFFEAF4FC),
                                 fontSize: 16,
-                                fontFamily: AppTextStyles.fontFamily,
+                                fontFamily: AppTextStyles.childFontFamily,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -1168,7 +1157,7 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                         style: TextStyle(
                           color: Color(0xFF131D36),
                           fontSize: 18,
-                          fontFamily: AppTextStyles.fontFamily,
+                          fontFamily: AppTextStyles.childFontFamily,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -1181,7 +1170,7 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                   style: TextStyle(
                     color: Color(0xFF647B93),
                     fontSize: 14,
-                    fontFamily: AppTextStyles.fontFamily,
+                    fontFamily: AppTextStyles.childFontFamily,
                     fontWeight: FontWeight.w400,
                     height: 1.4,
                   ),
@@ -1246,7 +1235,7 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                   style: const TextStyle(
                     color: Color(0xFF647B93),
                     fontSize: 12,
-                    fontFamily: AppTextStyles.fontFamily,
+                    fontFamily: AppTextStyles.childFontFamily,
                   ),
                 ),
               ),
@@ -1270,7 +1259,7 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
               style: const TextStyle(
                 color: Color(0xFF131D36),
                 fontSize: 26,
-                fontFamily: AppTextStyles.fontFamily,
+                fontFamily: AppTextStyles.childFontFamily,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -1307,7 +1296,7 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                           style: TextStyle(
                             color: currentChoice == 1 ? const Color(0xFF131D36) : const Color(0xFF647B93),
                             fontSize: 13,
-                            fontFamily: AppTextStyles.fontFamily,
+                            fontFamily: AppTextStyles.childFontFamily,
                             fontWeight: currentChoice == 1 ? FontWeight.w700 : FontWeight.w500,
                           ),
                         ),
@@ -1338,7 +1327,7 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                       style: TextStyle(
                         color: currentChoice == 2 ? const Color(0xFF131D36) : const Color(0xFF647B93),
                         fontSize: 13,
-                        fontFamily: AppTextStyles.fontFamily,
+                        fontFamily: AppTextStyles.childFontFamily,
                         fontWeight: currentChoice == 2 ? FontWeight.w700 : FontWeight.w500,
                       ),
                     ),
@@ -1417,7 +1406,7 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                         style: const TextStyle(
                           color: Color(0xFF647B93),
                           fontSize: 12,
-                          fontFamily: AppTextStyles.fontFamily,
+                          fontFamily: AppTextStyles.childFontFamily,
                         ),
                       ),
                       Text(
@@ -1425,7 +1414,7 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                         style: const TextStyle(
                           color: Color(0xFF131D36),
                           fontSize: 20,
-                          fontFamily: AppTextStyles.fontFamily,
+                          fontFamily: AppTextStyles.childFontFamily,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -1437,7 +1426,7 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                         style: const TextStyle(
                           color: Color(0xFF647B93),
                           fontSize: 13,
-                          fontFamily: AppTextStyles.fontFamily,
+                          fontFamily: AppTextStyles.childFontFamily,
                         ),
                       ),
                     ],
@@ -1462,7 +1451,7 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                       style: TextStyle(
                         color: game['badgeColor'] as Color,
                         fontSize: 28,
-                        fontFamily: AppTextStyles.fontFamily,
+                        fontFamily: AppTextStyles.childFontFamily,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -1554,7 +1543,7 @@ class _ChildHomeScreenState extends State<ChildHomeScreen> {
                         style: TextStyle(
                           color: isSelected ? AppColors.textDark : AppColors.textWhite,
                           fontSize: 15,
-                          fontFamily: AppTextStyles.fontFamily,
+                          fontFamily: AppTextStyles.childFontFamily,
                           fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
                         ),
                       ),

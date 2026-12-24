@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import 'log_sign_in/link_device_screen.dart';
+import 'child_setup/link_device_screen.dart';
+import 'styles/app_theme.dart';
 
 /// Standalone preview entrypoint for the child profile setup flow
-/// (`LinkDeviceScreen` -> QR / PIN -> Welcome -> Avatar -> Assessment Intro).
+/// (`LinkDeviceScreen` -> QR / PIN -> Welcome -> Avatar -> Assessment ->
+/// Topics -> Complete -> `ChildHomeScreen`).
 ///
 /// Run without modifying `lib/main.dart` or `LoginScreen`:
 /// ```powershell
@@ -17,9 +19,10 @@ class ChildSetupPreviewApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: LinkDeviceScreen(),
+      theme: ThemeData(fontFamily: AppTextStyles.childFontFamily),
+      home: const LinkDeviceScreen(),
     );
   }
 }

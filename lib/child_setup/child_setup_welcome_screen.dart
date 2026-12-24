@@ -2,9 +2,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../common/child_setup_components.dart';
 import '../styles/app_theme.dart';
 import 'child_setup_avatar_screen.dart';
-import 'link_device_screen.dart';
 
 /// [ChildSetupWelcomeScreen] implements the dark-navy welcome screen
 /// ("تم ربط الجهاز" / "أهلاً بكم في يُسر") from Figma node 976:1799.
@@ -27,10 +27,6 @@ class ChildSetupWelcomeScreen extends StatefulWidget {
 }
 
 class _ChildSetupWelcomeScreenState extends State<ChildSetupWelcomeScreen> {
-  static const Color _subtitleColor = Color(0xFFCBDFF5);
-  static const Color _letterLightBlue = Color(0xFF9BCDFA);
-  static const Color _startButtonShadow = Color(0x730A2347);
-
   static const String _iconBase = 'assets/icons/link_device';
   static const String _imageBase = 'assets/images/child_setup';
 
@@ -116,7 +112,8 @@ class _ChildSetupWelcomeScreenState extends State<ChildSetupWelcomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return ChildFontScope(
+      child: Scaffold(
       backgroundColor: AppColors.primaryNavy,
       body: LayoutBuilder(
         builder: (context, constraints) {
@@ -196,6 +193,7 @@ class _ChildSetupWelcomeScreenState extends State<ChildSetupWelcomeScreen> {
           );
         },
       ),
+    ),
     );
   }
 
@@ -290,7 +288,7 @@ class _ChildSetupWelcomeScreenState extends State<ChildSetupWelcomeScreen> {
           textDirection: TextDirection.rtl,
           textAlign: TextAlign.right,
           style: TextStyle(
-            color: _subtitleColor,
+            color: AppColors.setupSubtitleOnDark,
             fontSize: (28 * scale).clamp(14, 28),
             fontWeight: FontWeight.w400,
             height: 1.65,
@@ -310,7 +308,7 @@ class _ChildSetupWelcomeScreenState extends State<ChildSetupWelcomeScreen> {
                   borderRadius: BorderRadius.circular((34 * scale).clamp(22, 34)),
                   boxShadow: const [
                     BoxShadow(
-                      color: _startButtonShadow,
+                      color: AppColors.setupStartButtonShadow,
                       blurRadius: 26,
                       offset: Offset(0, 14),
                     ),
@@ -484,7 +482,7 @@ class _ChildSetupWelcomeScreenState extends State<ChildSetupWelcomeScreen> {
                 child: Text(
                   'ب',
                   style: TextStyle(
-                    color: _letterLightBlue,
+                    color: AppColors.setupLetterLightBlue,
                     fontSize: letterSize,
                     fontWeight: FontWeight.w400,
                   ),

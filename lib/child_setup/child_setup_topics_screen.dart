@@ -1,20 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../common/child_setup_components.dart';
 import '../styles/app_theme.dart';
-import 'child_setup_avatar_screen.dart';
 import 'child_setup_complete_screen.dart';
-import 'link_device_screen.dart';
+import 'child_setup_models.dart';
 
-/// Represents one selectable reading topic card.
-class _ReadingTopic {
-  final String id;
-  final String label;
+/// Pairs a contract [ReadingTopicItem] with local UI styling.
+class _ReadingTopicCardData {
+  final ReadingTopicItem item;
   final IconData icon;
   final Color cardBg;
 
-  const _ReadingTopic({
-    required this.id,
-    required this.label,
+  const _ReadingTopicCardData({
+    required this.item,
     required this.icon,
     required this.cardBg,
   });
@@ -23,15 +21,26 @@ class _ReadingTopic {
 /// [ChildSetupTopicsScreen] combines Figma nodes `476:2070` (no topics selected)
 /// and `481:2473` (multiple topics selected) into one interactive multi-select
 /// screen ("ما الأشياء التي تحبها؟").
+///
+/// Contract alignment:
+/// - Accepts optional [topics] loaded from `GET /v1/topics` ([ReadingTopicItem]).
+/// - Saves selected topic **slugs** (`favouriteTopics`) matching `Topic.yaml`
+///   and `PUT /v1/children/{childId}/topics`.
 class ChildSetupTopicsScreen extends StatefulWidget {
   final ChildAvatar selectedAvatar;
-  final Set<String> initialSelectedTopics;
+  final String childAlias;
+  final StartingLevelUpdate startingLevelUpdate;
+  final List<ReadingTopicItem>? topics;
+  final Set<String> initialSelectedTopicSlugs;
   final ValueChanged<List<String>>? onSave;
 
   const ChildSetupTopicsScreen({
     super.key,
     this.selectedAvatar = ChildAvatar.boy,
-    this.initialSelectedTopics = const {},
+    this.childAlias = 'نورة',
+    this.startingLevelUpdate = StartingLevelUpdate.provisionalBeginner,
+    this.topics,
+    this.initialSelectedTopicSlugs = const {},
     this.onSave,
   });
 
@@ -40,90 +49,82 @@ class ChildSetupTopicsScreen extends StatefulWidget {
 }
 
 class _ChildSetupTopicsScreenState extends State<ChildSetupTopicsScreen> {
-  static const Color _bgGradStart = Color(0xFFEDF5FC);
-  static const Color _bgGradEnd = Color(0xFFE5F1FA);
-  static const Color _titleColor = Color(0xFF17324F);
-  static const Color _selectedBorder = Color(0xFF146CC5);
-  static const Color _unselectedBorder = Color(0xFFB7CADD);
-  static const Color _cardShadow = Color(0x1A1C5382);
-  static const Color _bubbleBorder = Color(0xFFFFF0AE);
-  static const Color _bubbleBg = Color(0xFFF5F9FD);
-  static const Color _bubbleAudioBg = Color(0x52F5C84B);
-  static const Color _bubbleAudioIcon = Color(0xFF634D0A);
-  static const Color _lavenderBlob = Color(0x1FB89FEE);
-  static const Color _btnGradTop = Color(0xFF239BE7);
-  static const Color _btnGradBottom = Color(0xFF146CC5);
-  static const Color _iconBadgeBg = Color(0xADF5F9FD);
-
   static const String _imageBase = 'assets/images/child_setup';
 
-  // Exact RTL 4×2 grid order matching Figma screenshots (right to left)
-  static const List<_ReadingTopic> _row1 = [
-    _ReadingTopic(
-      id: 'fantasy',
-      label: 'الخيال',
+  // Default catalog mirroring `GET /v1/topics` (exact RTL 4×2 Figma order)
+  static const List<_ReadingTopicCardData> _defaultTopics = [
+    _ReadingTopicCardData(
+      item: ReadingTopicItem(id: 'topic-fantasy', name: 'الخيال', slug: 'fantasy'),
       icon: Icons.castle_rounded,
-      cardBg: Color(0xFFF8DCEC),
+      cardBg: AppColors.setupTopicPink,
     ),
-    _ReadingTopic(
-      id: 'science',
-      label: 'التجارب',
+    _ReadingTopicCardData(
+      item: ReadingTopicItem(id: 'topic-science', name: 'التجارب', slug: 'science'),
       icon: Icons.science_rounded,
-      cardBg: Color(0xFFFBE9AD),
+      cardBg: AppColors.setupTopicAmber,
     ),
-    _ReadingTopic(
-      id: 'space',
-      label: 'الفضاء',
+    _ReadingTopicCardData(
+      item: ReadingTopicItem(id: 'topic-space', name: 'الفضاء', slug: 'space'),
       icon: Icons.rocket_launch_rounded,
-      cardBg: Color(0xFFD5E9FB),
+      cardBg: AppColors.setupIconCircle,
     ),
-    _ReadingTopic(
-      id: 'animals',
-      label: 'الحيوانات',
+    _ReadingTopicCardData(
+      item: ReadingTopicItem(id: 'topic-animals', name: 'الحيوانات', slug: 'animals'),
       icon: Icons.pets_rounded,
-      cardBg: Color(0xFFE7DEF9),
+      cardBg: AppColors.setupPurpleCardBg,
     ),
-  ];
-
-  static const List<_ReadingTopic> _row2 = [
-    _ReadingTopic(
-      id: 'art',
-      label: 'الفن',
+    _ReadingTopicCardData(
+      item: ReadingTopicItem(id: 'topic-art', name: 'الفن', slug: 'art'),
       icon: Icons.palette_rounded,
-      cardBg: Color(0xFFDCCFF7),
+      cardBg: AppColors.setupTopicArt,
     ),
-    _ReadingTopic(
-      id: 'music',
-      label: 'الموسيقى',
+    _ReadingTopicCardData(
+      item: ReadingTopicItem(id: 'topic-music', name: 'الموسيقى', slug: 'music'),
       icon: Icons.music_note_rounded,
-      cardBg: Color(0xFFFBE9B7),
+      cardBg: AppColors.setupTopicMusic,
     ),
-    _ReadingTopic(
-      id: 'nature',
-      label: 'الطبيعة',
+    _ReadingTopicCardData(
+      item: ReadingTopicItem(id: 'topic-nature', name: 'الطبيعة', slug: 'nature'),
       icon: Icons.forest_rounded,
-      cardBg: Color(0xFFDFF3EC),
+      cardBg: AppColors.setupTopicNature,
     ),
-    _ReadingTopic(
-      id: 'sports',
-      label: 'الرياضة',
+    _ReadingTopicCardData(
+      item: ReadingTopicItem(id: 'topic-sports', name: 'الرياضة', slug: 'sports'),
       icon: Icons.sports_soccer_rounded,
-      cardBg: Color(0xFFDCEFF9),
+      cardBg: AppColors.setupTopicSports,
     ),
   ];
 
-  late final Set<String> _selectedIds;
+  late final List<_ReadingTopicCardData> _topicCards;
+  late final Set<String> _selectedSlugs;
 
   bool get _isBoy => widget.selectedAvatar == ChildAvatar.boy;
 
   @override
   void initState() {
     super.initState();
-    _selectedIds = Set<String>.from(widget.initialSelectedTopics);
+    _topicCards = _resolveTopics(widget.topics);
+    _selectedSlugs = Set<String>.from(widget.initialSelectedTopicSlugs);
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
     ]);
+  }
+
+  List<_ReadingTopicCardData> _resolveTopics(List<ReadingTopicItem>? remote) {
+    if (remote == null || remote.isEmpty) return _defaultTopics;
+    return remote.asMap().entries.map((entry) {
+      final fallback = _defaultTopics[entry.key % _defaultTopics.length];
+      final match = _defaultTopics.firstWhere(
+        (d) => d.item.slug == entry.value.slug,
+        orElse: () => fallback,
+      );
+      return _ReadingTopicCardData(
+        item: entry.value,
+        icon: match.icon,
+        cardBg: match.cardBg,
+      );
+    }).toList();
   }
 
   @override
@@ -149,33 +150,33 @@ class _ChildSetupTopicsScreenState extends State<ChildSetupTopicsScreen> {
       );
   }
 
-  void _toggleTopic(_ReadingTopic topic) {
+  void _toggleTopic(_ReadingTopicCardData topic) {
+    final String slug = topic.item.slug;
     setState(() {
-      if (_selectedIds.contains(topic.id)) {
-        _selectedIds.remove(topic.id);
+      if (_selectedSlugs.contains(slug)) {
+        _selectedSlugs.remove(slug);
       } else {
-        _selectedIds.add(topic.id);
+        _selectedSlugs.add(slug);
       }
     });
-    _showMessage(topic.label);
+    _showMessage(topic.item.name);
   }
 
   void _handleSave() {
-    if (_selectedIds.isEmpty) {
+    if (_selectedSlugs.isEmpty) {
       _showMessage(
         _isBoy ? 'اختر موضوعًا واحدًا على الأقل' : 'اختاري موضوعًا واحدًا على الأقل',
       );
       return;
     }
 
-    final allTopics = [..._row1, ..._row2];
-    final labels = allTopics
-        .where((t) => _selectedIds.contains(t.id))
-        .map((t) => t.label)
-        .toList();
+    final selectedCards =
+        _topicCards.where((t) => _selectedSlugs.contains(t.item.slug)).toList();
+    final slugs = selectedCards.map((t) => t.item.slug).toList();
+    final labels = selectedCards.map((t) => t.item.name).toList();
 
     if (widget.onSave != null) {
-      widget.onSave!(labels);
+      widget.onSave!(slugs);
       return;
     }
 
@@ -184,6 +185,9 @@ class _ChildSetupTopicsScreenState extends State<ChildSetupTopicsScreen> {
       MaterialPageRoute(
         builder: (context) => ChildSetupCompleteScreen(
           selectedAvatar: widget.selectedAvatar,
+          childName: widget.childAlias,
+          startingLevelUpdate: widget.startingLevelUpdate,
+          selectedTopicSlugs: slugs,
           selectedTopics: labels,
         ),
       ),
@@ -192,17 +196,14 @@ class _ChildSetupTopicsScreenState extends State<ChildSetupTopicsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: _bgGradStart,
+    return ChildFontScope(
+      child: Scaffold(
+      backgroundColor: AppColors.containerLightBg,
       body: Container(
         width: double.infinity,
         height: double.infinity,
         decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [_bgGradStart, _bgGradEnd],
-          ),
+          gradient: AppColors.setupSoftBackgroundGradient,
         ),
         child: SafeArea(
           child: LayoutBuilder(
@@ -246,11 +247,12 @@ class _ChildSetupTopicsScreenState extends State<ChildSetupTopicsScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 
   Widget _buildCompanionSidebar(double scale) {
-    final bool hasSelection = _selectedIds.isNotEmpty;
+    final bool hasSelection = _selectedSlugs.isNotEmpty;
     final String bubbleText = hasSelection
         ? 'اختيارات جميلة! يمكنك اختيار أكثر من صورة.'
         : 'اضغط على أي صورة تعجبك، لأنطق اسمها لك.';
@@ -260,12 +262,11 @@ class _ChildSetupTopicsScreenState extends State<ChildSetupTopicsScreen> {
 
     return Container(
       decoration: const BoxDecoration(
-        color: Color(0xFFF3F0FC),
+        color: AppColors.setupPurpleSidebar,
       ),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          // Soft decorative lavender blobs
           Positioned(
             right: -120 * scale,
             top: -110 * scale,
@@ -273,7 +274,7 @@ class _ChildSetupTopicsScreenState extends State<ChildSetupTopicsScreen> {
               width: 320 * scale,
               height: 320 * scale,
               decoration: const BoxDecoration(
-                color: _lavenderBlob,
+                color: AppColors.setupPurpleBlob,
                 shape: BoxShape.circle,
               ),
             ),
@@ -285,82 +286,30 @@ class _ChildSetupTopicsScreenState extends State<ChildSetupTopicsScreen> {
               width: 192 * scale,
               height: 192 * scale,
               decoration: const BoxDecoration(
-                color: _lavenderBlob,
+                color: AppColors.setupPurpleBlob,
                 shape: BoxShape.circle,
               ),
             ),
           ),
-          // Back button added for navigation safety
           Positioned(
             left: (20 * scale).clamp(10, 24),
             top: (18 * scale).clamp(8, 20),
             child: ChildSetupBackButton(scale: scale * 0.85),
           ),
-          // Companion + speech bubble aligned at bottom
           Align(
             alignment: Alignment.bottomCenter,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  margin: EdgeInsets.symmetric(horizontal: (16 * scale).clamp(8, 18)),
-                  padding: EdgeInsets.symmetric(
-                    horizontal: (14 * scale).clamp(10, 16),
-                    vertical: (12 * scale).clamp(8, 14),
+                ChildSetupCompanionBubble(
+                  scale: scale,
+                  text: bubbleText,
+                  backgroundColor: AppColors.setupSurfaceLight,
+                  showAudioButton: hasSelection,
+                  margin: EdgeInsets.symmetric(
+                    horizontal: (16 * scale).clamp(8, 18),
                   ),
-                  decoration: BoxDecoration(
-                    color: _bubbleBg,
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(24),
-                      topRight: Radius.circular(24),
-                      bottomLeft: Radius.circular(24),
-                      bottomRight: Radius.circular(8),
-                    ),
-                    border: Border.all(color: _bubbleBorder, width: 1.4),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x1A17324F),
-                        blurRadius: 10,
-                        offset: Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      if (hasSelection) ...[
-                        Material(
-                          color: _bubbleAudioBg,
-                          shape: const CircleBorder(),
-                          child: InkWell(
-                            onTap: () => _showMessage(bubbleText),
-                            customBorder: const CircleBorder(),
-                            child: SizedBox(
-                              width: (36 * scale).clamp(26, 36),
-                              height: (36 * scale).clamp(26, 36),
-                              child: Icon(
-                                Icons.volume_up_rounded,
-                                color: _bubbleAudioIcon,
-                                size: (18 * scale).clamp(14, 18),
-                              ),
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: (8 * scale).clamp(5, 8)),
-                      ],
-                      Expanded(
-                        child: Text(
-                          bubbleText,
-                          textDirection: TextDirection.rtl,
-                          textAlign: TextAlign.right,
-                          style: TextStyle(
-                            color: _titleColor,
-                            fontSize: (15 * scale).clamp(10, 15),
-                            height: 1.4,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  onAudioTap: () => _showMessage(bubbleText),
                 ),
                 SizedBox(height: (6 * scale).clamp(4, 8)),
                 Image.asset(
@@ -377,8 +326,10 @@ class _ChildSetupTopicsScreenState extends State<ChildSetupTopicsScreen> {
   }
 
   Widget _buildTopicsArea(double scale, bool isCompact) {
-    final bool hasSelection = _selectedIds.isNotEmpty;
+    final bool hasSelection = _selectedSlugs.isNotEmpty;
     final double gap = (16 * scale).clamp(8, 16);
+    final row1 = _topicCards.take(4).toList();
+    final row2 = _topicCards.skip(4).take(4).toList();
 
     return SingleChildScrollView(
       padding: EdgeInsets.symmetric(
@@ -417,7 +368,7 @@ class _ChildSetupTopicsScreenState extends State<ChildSetupTopicsScreen> {
                 textDirection: TextDirection.rtl,
                 textAlign: TextAlign.right,
                 style: TextStyle(
-                  color: _titleColor,
+                  color: AppColors.setupTitleNavy,
                   fontSize: (38 * scale).clamp(20, 38),
                   fontWeight: FontWeight.w800,
                   height: 1.2,
@@ -438,30 +389,32 @@ class _ChildSetupTopicsScreenState extends State<ChildSetupTopicsScreen> {
           SizedBox(height: (24 * scale).clamp(12, 24)),
           // 4×2 Topic grid
           Row(
-            children: List.generate(_row1.length, (index) {
+            children: List.generate(row1.length, (index) {
               return Expanded(
                 child: Padding(
                   padding: EdgeInsets.only(
-                    right: index == _row1.length - 1 ? 0 : gap,
+                    right: index == row1.length - 1 ? 0 : gap,
                   ),
-                  child: _buildTopicCard(_row1[index], scale),
+                  child: _buildTopicCard(row1[index], scale),
                 ),
               );
             }),
           ),
-          SizedBox(height: gap),
-          Row(
-            children: List.generate(_row2.length, (index) {
-              return Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(
-                    right: index == _row2.length - 1 ? 0 : gap,
+          if (row2.isNotEmpty) ...[
+            SizedBox(height: gap),
+            Row(
+              children: List.generate(row2.length, (index) {
+                return Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      right: index == row2.length - 1 ? 0 : gap,
+                    ),
+                    child: _buildTopicCard(row2[index], scale),
                   ),
-                  child: _buildTopicCard(_row2[index], scale),
-                ),
-              );
-            }),
-          ),
+                );
+              }),
+            ),
+          ],
           SizedBox(height: (22 * scale).clamp(10, 22)),
           Divider(color: AppColors.borderCard.withValues(alpha: 0.7)),
           SizedBox(height: (14 * scale).clamp(8, 14)),
@@ -471,7 +424,7 @@ class _ChildSetupTopicsScreenState extends State<ChildSetupTopicsScreen> {
             children: [
               Text(
                 hasSelection
-                    ? 'اخترت ${_selectedIds.length} من المواضيع'
+                    ? 'اخترت ${_selectedSlugs.length} من المواضيع'
                     : (_isBoy
                         ? 'اختر موضوعًا واحدًا على الأقل'
                         : 'اختاري موضوعًا واحدًا على الأقل'),
@@ -485,15 +438,11 @@ class _ChildSetupTopicsScreenState extends State<ChildSetupTopicsScreen> {
                 opacity: hasSelection ? 1.0 : 0.46,
                 child: Container(
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [_btnGradTop, _btnGradBottom],
-                    ),
+                    gradient: AppColors.setupActionGradient,
                     borderRadius: BorderRadius.circular(999),
                     boxShadow: const [
                       BoxShadow(
-                        color: Color(0x3D146CC5),
+                        color: AppColors.setupSelectedShadow,
                         blurRadius: 16,
                         offset: Offset(0, 8),
                       ),
@@ -542,8 +491,8 @@ class _ChildSetupTopicsScreenState extends State<ChildSetupTopicsScreen> {
     );
   }
 
-  Widget _buildTopicCard(_ReadingTopic topic, double scale) {
-    final bool isSelected = _selectedIds.contains(topic.id);
+  Widget _buildTopicCard(_ReadingTopicCardData topic, double scale) {
+    final bool isSelected = _selectedSlugs.contains(topic.item.slug);
     final double cardHeight = (176 * scale).clamp(96, 176);
     final double iconBoxSize = (80 * scale).clamp(44, 80);
     final double iconSize = (38 * scale).clamp(22, 38);
@@ -556,12 +505,16 @@ class _ChildSetupTopicsScreenState extends State<ChildSetupTopicsScreen> {
         color: topic.cardBg,
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(
-          color: isSelected ? _selectedBorder : _unselectedBorder,
+          color: isSelected
+              ? AppColors.setupSelectedBlue
+              : AppColors.setupBorderMuted,
           width: isSelected ? 2.6 : 1.37,
         ),
         boxShadow: [
           BoxShadow(
-            color: isSelected ? const Color(0x33146CC5) : _cardShadow,
+            color: isSelected
+                ? AppColors.setupSelectedShadow
+                : AppColors.setupCardShadowSoft,
             blurRadius: isSelected ? 18 : 14,
             offset: const Offset(0, 8),
           ),
@@ -583,7 +536,7 @@ class _ChildSetupTopicsScreenState extends State<ChildSetupTopicsScreen> {
                   isSelected
                       ? Icons.check_circle_rounded
                       : Icons.add_circle_outline_rounded,
-                  color: _selectedBorder,
+                  color: AppColors.setupSelectedBlue,
                   size: (24 * scale).clamp(16, 24),
                 ),
               ),
@@ -607,20 +560,24 @@ class _ChildSetupTopicsScreenState extends State<ChildSetupTopicsScreen> {
                       height: iconBoxSize,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: isSelected ? _selectedBorder : _iconBadgeBg,
+                        color: isSelected
+                            ? AppColors.setupSelectedBlue
+                            : AppColors.setupTileIconBg,
                         borderRadius: BorderRadius.circular(
                           (24 * scale).clamp(14, 24),
                         ),
                       ),
                       child: Icon(
                         topic.icon,
-                        color: isSelected ? Colors.white : _selectedBorder,
+                        color: isSelected
+                            ? Colors.white
+                            : AppColors.setupSelectedBlue,
                         size: iconSize,
                       ),
                     ),
                     SizedBox(height: (10 * scale).clamp(5, 10)),
                     Text(
-                      topic.label,
+                      topic.item.name,
                       textDirection: TextDirection.rtl,
                       style: TextStyle(
                         color: isSelected ? AppColors.primaryNavy : AppColors.textSubdued,

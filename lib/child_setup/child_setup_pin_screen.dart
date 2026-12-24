@@ -1,9 +1,10 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../common/child_setup_components.dart';
 import '../styles/app_theme.dart';
 import 'child_setup_welcome_screen.dart';
-import 'link_device_screen.dart';
 
 /// [ChildSetupPinScreen] implements the tablet/landscape 6-digit PIN entry
 /// screen ("تجهيز ملفي" / "اكتب الرقم السري") from Figma node 976:1425.
@@ -15,12 +16,21 @@ class ChildSetupPinScreen extends StatefulWidget {
   /// prototype test code `'123456'`.
   final String expectedPin;
 
+  /// Maximum wrong attempts before triggering the temporary rate-limit lockout
+  /// (`429 Too Many Requests` / `DeviceLink.failedAttempts` + `lockedUntil`).
+  final int maxFailedAttempts;
+
+  /// Lockout duration once [maxFailedAttempts] is reached.
+  final Duration lockoutDuration;
+
   /// Optional callback invoked when the entered 6-digit PIN matches [expectedPin].
   final VoidCallback? onPinVerified;
 
   const ChildSetupPinScreen({
     super.key,
     this.expectedPin = '123456',
+    this.maxFailedAttempts = 5,
+    this.lockoutDuration = const Duration(seconds: 30),
     this.onPinVerified,
   });
 
@@ -29,17 +39,6 @@ class ChildSetupPinScreen extends StatefulWidget {
 }
 
 class _ChildSetupPinScreenState extends State<ChildSetupPinScreen> {
-  static const Color _bgGradientTop = Color(0xFFF4F8FB);
-  static const Color _bgGradientBottom = Color(0xFFE6F1FB);
-  static const Color _iconBadgeBg = Color(0xFFD5E9FB);
-  static const Color _dotBorder = Color(0xFFB7CADD);
-  static const Color _keyTextColor = Color(0xFF17324F);
-  static const Color _keyShadow = Color(0x171F5785);
-  static const Color _errorColor = Color(0xFFC62828);
-  static const Color _errorBg = Color(0xFFFFEBEE);
-  static const Color _successColor = Color(0xFF1B5E20);
-  static const Color _successBg = Color(0xFFDFF5EC);
-
   static const String _assetBase = 'assets/icons/link_device';
   static const int _pinLength = 6;
 
@@ -48,11 +47,17 @@ class _ChildSetupPinScreenState extends State<ChildSetupPinScreen> {
   ];
 
   final FocusNode _keyboardFocusNode = FocusNode();
+  Timer? _lockoutTimer;
   String _pin = '';
   String? _statusMessage;
   bool _isError = false;
   bool _isVerified = false;
   bool _isLocked = false;
+  int _failedAttempts = 0; // Mirrors DeviceLink.failedAttempts
+  DateTime? _lockedUntil; // Mirrors DeviceLink.lockedUntil (HTTP 429)
+
+  bool get _isRateLimited =>
+      _lockedUntil != null && DateTime.now().isBefore(_lockedUntil!);
 
   @override
   void initState() {
@@ -65,6 +70,7 @@ class _ChildSetupPinScreenState extends State<ChildSetupPinScreen> {
 
   @override
   void dispose() {
+    _lockoutTimer?.cancel();
     _keyboardFocusNode.dispose();
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
@@ -76,7 +82,7 @@ class _ChildSetupPinScreenState extends State<ChildSetupPinScreen> {
   }
 
   void _onDigitPressed(String digit) {
-    if (_isLocked || _pin.length >= _pinLength) return;
+    if (_isLocked || _isRateLimited || _pin.length >= _pinLength) return;
 
     setState(() {
       _pin += digit;
@@ -91,7 +97,7 @@ class _ChildSetupPinScreenState extends State<ChildSetupPinScreen> {
   }
 
   void _onBackspacePressed() {
-    if (_isLocked || _pin.isEmpty) return;
+    if (_isLocked || _isRateLimited || _pin.isEmpty) return;
 
     setState(() {
       _pin = _pin.substring(0, _pin.length - 1);
@@ -101,10 +107,53 @@ class _ChildSetupPinScreenState extends State<ChildSetupPinScreen> {
     });
   }
 
+  void _startRateLimitLockout() {
+    _lockoutTimer?.cancel();
+    _lockedUntil = DateTime.now().add(widget.lockoutDuration);
+    _updateLockoutMessage();
+    _lockoutTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (!_isRateLimited) {
+        timer.cancel();
+        setState(() {
+          _lockedUntil = null;
+          _failedAttempts = 0;
+          _pin = '';
+          _isError = false;
+          _isLocked = false;
+          _statusMessage = null;
+        });
+      } else {
+        _updateLockoutMessage();
+      }
+    });
+  }
+
+  void _updateLockoutMessage() {
+    final int remaining = _lockedUntil!
+        .difference(DateTime.now())
+        .inSeconds
+        .clamp(1, widget.lockoutDuration.inSeconds);
+    setState(() {
+      _isError = true;
+      _isVerified = false;
+      _isLocked = true;
+      _pin = '';
+      _statusMessage =
+          'محاولات خاطئة كثيرة. تم قفل الإدخال مؤقتًا، انتظر $remaining ثانية.';
+    });
+  }
+
   void _verifyPin() {
     final bool matched = _pin == widget.expectedPin;
     if (matched) {
+      _lockoutTimer?.cancel();
       setState(() {
+        _failedAttempts = 0;
+        _lockedUntil = null;
         _isVerified = true;
         _isError = false;
         _isLocked = true;
@@ -135,15 +184,23 @@ class _ChildSetupPinScreenState extends State<ChildSetupPinScreen> {
       return;
     }
 
+    _failedAttempts++;
+    if (_failedAttempts >= widget.maxFailedAttempts) {
+      _startRateLimitLockout();
+      return;
+    }
+
+    final int remainingAttempts = widget.maxFailedAttempts - _failedAttempts;
     setState(() {
       _isError = true;
       _isVerified = false;
       _isLocked = true;
-      _statusMessage = 'الرقم السري غير صحيح. جرّب ${widget.expectedPin} وحاول مرة أخرى.';
+      _statusMessage =
+          'الرقم السري غير صحيح. متبقي $remainingAttempts محاولات (التجريبي: ${widget.expectedPin}).';
     });
 
     Future.delayed(const Duration(milliseconds: 950), () {
-      if (!mounted) return;
+      if (!mounted || _isRateLimited) return;
       setState(() {
         _pin = '';
         _isError = false;
@@ -174,7 +231,8 @@ class _ChildSetupPinScreenState extends State<ChildSetupPinScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Focus(
+    return ChildFontScope(
+      child: Focus(
       focusNode: _keyboardFocusNode,
       autofocus: true,
       onKeyEvent: _handleKeyEvent,
@@ -184,11 +242,7 @@ class _ChildSetupPinScreenState extends State<ChildSetupPinScreen> {
           width: double.infinity,
           height: double.infinity,
           decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [_bgGradientTop, _bgGradientBottom],
-            ),
+            gradient: AppColors.setupBackgroundGradient,
           ),
           child: SafeArea(
             child: LayoutBuilder(
@@ -264,6 +318,7 @@ class _ChildSetupPinScreenState extends State<ChildSetupPinScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 
@@ -277,7 +332,7 @@ class _ChildSetupPinScreenState extends State<ChildSetupPinScreen> {
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: _iconBadgeBg,
+        color: AppColors.setupIconCircle,
         borderRadius: BorderRadius.circular(radius),
       ),
       child: SvgPicture.asset(
@@ -301,7 +356,7 @@ class _ChildSetupPinScreenState extends State<ChildSetupPinScreen> {
           children: List.generate(_pinLength, (index) {
             final bool filled = index < _pin.length;
             final Color fillColor = _isError
-                ? _errorColor
+                ? AppColors.setupErrorText
                 : (_isVerified ? AppColors.primaryBlue : AppColors.primaryNavy);
 
             return Padding(
@@ -315,8 +370,8 @@ class _ChildSetupPinScreenState extends State<ChildSetupPinScreen> {
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: _isError
-                        ? _errorColor
-                        : (filled ? fillColor : _dotBorder),
+                        ? AppColors.setupErrorText
+                        : (filled ? fillColor : AppColors.setupBorderMuted),
                     width: 2,
                   ),
                 ),
@@ -350,7 +405,9 @@ class _ChildSetupPinScreenState extends State<ChildSetupPinScreen> {
                     vertical: (6 * scale).clamp(4, 6),
                   ),
                   decoration: BoxDecoration(
-                    color: _isVerified ? _successBg : _errorBg,
+                    color: _isVerified
+                        ? AppColors.successBg
+                        : AppColors.setupErrorBg,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -358,7 +415,9 @@ class _ChildSetupPinScreenState extends State<ChildSetupPinScreen> {
                     textDirection: TextDirection.rtl,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: _isVerified ? _successColor : _errorColor,
+                      color: _isVerified
+                          ? AppColors.setupSuccessDark
+                          : AppColors.setupErrorText,
                       fontSize: (14 * scale).clamp(11, 14),
                       fontWeight: FontWeight.w500,
                     ),
@@ -431,7 +490,7 @@ class _ChildSetupPinScreenState extends State<ChildSetupPinScreen> {
         border: Border.all(color: AppColors.borderCard, width: 1),
         boxShadow: const [
           BoxShadow(
-            color: _keyShadow,
+            color: AppColors.setupKeyShadow,
             blurRadius: 22,
             offset: Offset(0, 7),
           ),
@@ -447,7 +506,7 @@ class _ChildSetupPinScreenState extends State<ChildSetupPinScreen> {
             child: Text(
               label,
               style: TextStyle(
-                color: _keyTextColor,
+                color: AppColors.setupTitleNavy,
                 fontSize: (34 * scale).clamp(20, 34),
                 fontWeight: FontWeight.w600,
                 height: 1.5,

@@ -1,18 +1,17 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../common/child_setup_components.dart';
 import '../styles/app_theme.dart';
 import 'child_setup_assessment_screen.dart';
-import 'child_setup_avatar_screen.dart';
+import 'child_setup_models.dart';
 import 'child_setup_topics_screen.dart';
-import 'link_device_screen.dart';
 
 /// [ChildSetupAssessmentIntroScreen] implements Figma node `557:2722`
 /// ("قبل أن نبدأ مغامرة القراءة") along with the blurred modal dialog
 /// [showPostponeAssessmentDialog] from Figma node `558:3952`.
 ///
-/// Includes a back button (added for navigation safety) and adapts Arabic
-/// phrasing naturally when [selectedAvatar] is [ChildAvatar.boy] vs [ChildAvatar.girl].
+/// Adapts Arabic phrasing naturally when [selectedAvatar] is [ChildAvatar.boy]
+/// vs [ChildAvatar.girl].
 class ChildSetupAssessmentIntroScreen extends StatefulWidget {
   final ChildAvatar selectedAvatar;
   final VoidCallback? onStartAssessment;
@@ -32,21 +31,6 @@ class ChildSetupAssessmentIntroScreen extends StatefulWidget {
 
 class _ChildSetupAssessmentIntroScreenState
     extends State<ChildSetupAssessmentIntroScreen> {
-  static const Color _pageBg = Color(0xFFF4F8FB);
-  static const Color _headerSpeakerBg = Color(0xFFF5F9FD);
-  static const Color _headerSpeakerColor = Color(0xFF146CC5);
-  static const Color _outerCardBorder = Color(0xFFDBE7F1);
-  static const Color _outerCardShadow = Color(0x14123665);
-  static const Color _stepCardGradStart = Color(0xFFFDFBFF);
-  static const Color _stepCardGradEnd = Color(0xFFF2EDFF);
-  static const Color _stepCardShadow = Color(0x1C1C5382);
-  static const Color _stepIconBg = Color(0xFFD8EDFC);
-  static const Color _stepTitleColor = Color(0xFF17324F);
-  static const Color _yellowStart = Color(0xFFFFFDF7);
-  static const Color _yellowEnd = Color(0xFFFFF8DC);
-  static const Color _heartBadgeBg = Color(0x4DF5C84B);
-  static const Color _primaryButtonBg = Color(0xFF176DA5);
-
   bool get _isBoy => widget.selectedAvatar == ChildAvatar.boy;
 
   @override
@@ -111,6 +95,7 @@ class _ChildSetupAssessmentIntroScreenState
           MaterialPageRoute(
             builder: (context) => ChildSetupTopicsScreen(
               selectedAvatar: widget.selectedAvatar,
+              startingLevelUpdate: StartingLevelUpdate.provisionalBeginner,
             ),
           ),
         );
@@ -122,8 +107,9 @@ class _ChildSetupAssessmentIntroScreenState
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: _pageBg,
+    return ChildFontScope(
+      child: Scaffold(
+      backgroundColor: AppColors.setupBgTop,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -184,7 +170,6 @@ class _ChildSetupAssessmentIntroScreenState
                           ),
                         ),
                       ),
-                      // Back button added for navigation safety
                       Positioned(
                         left: (36 * scale).clamp(14, 36),
                         top: (18 * scale).clamp(8, 18),
@@ -198,13 +183,14 @@ class _ChildSetupAssessmentIntroScreenState
           },
         ),
       ),
+    ),
     );
   }
 
   Widget _buildHeaderSpeakerButton(double scale) {
     final double size = (48 * scale).clamp(36, 48);
     return Material(
-      color: _headerSpeakerBg,
+      color: AppColors.setupSurfaceLight,
       shape: const CircleBorder(
         side: BorderSide(color: AppColors.borderCard, width: 1.27),
       ),
@@ -221,7 +207,7 @@ class _ChildSetupAssessmentIntroScreenState
             height: size,
             child: Icon(
               Icons.volume_up_rounded,
-              color: _headerSpeakerColor,
+              color: AppColors.setupSelectedBlue,
               size: (28 * scale).clamp(20, 28),
             ),
           ),
@@ -240,10 +226,10 @@ class _ChildSetupAssessmentIntroScreenState
       decoration: BoxDecoration(
         color: AppColors.containerLightBg,
         borderRadius: BorderRadius.circular((28 * scale).clamp(18, 28)),
-        border: Border.all(color: _outerCardBorder, width: 1.27),
+        border: Border.all(color: AppColors.setupOuterCardBorder, width: 1.27),
         boxShadow: const [
           BoxShadow(
-            color: _outerCardShadow,
+            color: AppColors.setupOuterCardShadow,
             blurRadius: 18,
             offset: Offset(0, 10),
           ),
@@ -252,7 +238,6 @@ class _ChildSetupAssessmentIntroScreenState
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // 3 numbered cards (RTL order matching screenshot: 3 left, 2 center, 1 right)
           ConstrainedBox(
             constraints: BoxConstraints(maxWidth: innerMaxWidth),
             child: Directionality(
@@ -302,7 +287,6 @@ class _ChildSetupAssessmentIntroScreenState
             ),
           ),
           SizedBox(height: (20 * scale).clamp(10, 20)),
-          // Warm yellow reassurance banner
           ConstrainedBox(
             constraints: BoxConstraints(maxWidth: innerMaxWidth),
             child: Container(
@@ -317,11 +301,11 @@ class _ChildSetupAssessmentIntroScreenState
                 gradient: const LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [_yellowStart, _yellowEnd],
+                  colors: [AppColors.setupYellowStart, AppColors.setupYellowEnd],
                 ),
                 boxShadow: const [
                   BoxShadow(
-                    color: _stepCardShadow,
+                    color: AppColors.setupCardShadowStrong,
                     blurRadius: 17,
                     offset: Offset(0, 12),
                   ),
@@ -353,7 +337,7 @@ class _ChildSetupAssessmentIntroScreenState
                       height: (36 * scale).clamp(26, 36),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: _heartBadgeBg,
+                        color: AppColors.setupHeartBadgeBg,
                         borderRadius: BorderRadius.circular((11 * scale).clamp(8, 11)),
                       ),
                       child: Icon(
@@ -368,7 +352,6 @@ class _ChildSetupAssessmentIntroScreenState
             ),
           ),
           SizedBox(height: (24 * scale).clamp(12, 24)),
-          // Bottom action buttons row (left: duration, center: postpone, right: start)
           ConstrainedBox(
             constraints: BoxConstraints(maxWidth: innerMaxWidth),
             child: Directionality(
@@ -438,11 +421,14 @@ class _ChildSetupAssessmentIntroScreenState
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [_stepCardGradStart, _stepCardGradEnd],
+          colors: [
+            AppColors.setupStepCardGradStart,
+            AppColors.setupStepCardGradEnd,
+          ],
         ),
         boxShadow: const [
           BoxShadow(
-            color: _stepCardShadow,
+            color: AppColors.setupCardShadowStrong,
             blurRadius: 17,
             offset: Offset(0, 12),
           ),
@@ -480,12 +466,12 @@ class _ChildSetupAssessmentIntroScreenState
                 height: (64 * scale).clamp(38, 64),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: _stepIconBg,
+                  color: AppColors.setupIconSoftBlue,
                   borderRadius: BorderRadius.circular((20 * scale).clamp(12, 20)),
                 ),
                 child: Icon(
                   icon,
-                  color: _headerSpeakerColor,
+                  color: AppColors.setupSelectedBlue,
                   size: (28 * scale).clamp(20, 28),
                 ),
               ),
@@ -495,7 +481,7 @@ class _ChildSetupAssessmentIntroScreenState
                 textDirection: TextDirection.rtl,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: _stepTitleColor,
+                  color: AppColors.setupTitleNavy,
                   fontSize: (26 * scale).clamp(14, 26),
                   fontWeight: FontWeight.w400,
                   height: 1.27,
@@ -528,7 +514,7 @@ class _ChildSetupAssessmentIntroScreenState
     required VoidCallback onTap,
   }) {
     return Material(
-      color: _primaryButtonBg,
+      color: AppColors.setupPrimaryAction,
       borderRadius: BorderRadius.circular(32),
       child: InkWell(
         onTap: onTap,
@@ -572,302 +558,38 @@ class _ChildSetupAssessmentIntroScreenState
 }
 
 /// Shows the blurred postpone-assessment confirmation modal dialog from Figma
-/// node `558:3952`.
-///
-/// Returns:
-/// - `true` when the child chooses "متابعة تجهيز الملَف" (postpone)
-/// - `false` when the child chooses "ابدئي التقييم الآن" (start now)
-/// - `null` when dismissed with `×` or tapping outside.
+/// node `558:3952` using the shared [showChildSetupConfirmDialog].
 Future<bool?> showPostponeAssessmentDialog(
   BuildContext context, {
   bool isBoy = false,
 }) {
-  return showGeneralDialog<bool>(
-    context: context,
-    barrierDismissible: true,
-    barrierLabel: 'إغلاق',
-    barrierColor: const Color(0x6B131D36),
-    transitionDuration: const Duration(milliseconds: 200),
-    pageBuilder: (dialogContext, animation, secondaryAnimation) {
-      return BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 3, sigmaY: 3),
-        child: Center(
-          child: _PostponeAssessmentDialogContent(isBoy: isBoy),
-        ),
-      );
-    },
-    transitionBuilder: (dialogContext, animation, secondaryAnimation, child) {
-      return FadeTransition(
-        opacity: animation,
-        child: ScaleTransition(
-          scale: Tween<double>(begin: 0.94, end: 1.0).animate(
-            CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+  return showChildSetupConfirmDialog(
+    context,
+    title: isBoy ? 'هل تريد تأجيل التقييم؟' : 'هل تريدين تأجيل التقييم؟',
+    subtitle: isBoy
+        ? 'إذا قمتَ بتأجيل الاختبار سنقوم بتذكيرك به في المرة القادمة'
+        : 'إذا قمتِ بتأجيل الاختبار سنقوم بتذكيرك به في المرة القادمة',
+    noteTitle: 'ملاحظة صغيرة',
+    noteBody: isBoy
+        ? 'إذا أكملتَ القراءةَ يُمكنكَ أن تُصبحَ في مستوى أعلى عند البداية'
+        : 'إذا أكملتِ القراءَة يُمكنكِ أن تُصبحي في مسَتوى أعلى عند البداية',
+    noteFooter: isBoy
+        ? 'يمكنكَ إكمال الاختبار في أي وقت'
+        : 'يمكنكِ إكمال الاختبار في أي وقت',
+    primaryButtonLabel: isBoy ? 'ابدأ التقييم الآن' : 'ابدئي التقييم الآن',
+    secondaryButtonLabel: 'متابعة تجهيز الملَف',
+    onNoteAudioTap: () {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text(
+              'إذا أكملت القراءة يمكنك أن تصبح في مستوى أعلى عند البداية.',
+              textAlign: TextAlign.right,
+            ),
+            backgroundColor: AppColors.primaryNavy,
           ),
-          child: child,
-        ),
-      );
+        );
     },
   );
-}
-
-class _PostponeAssessmentDialogContent extends StatelessWidget {
-  final bool isBoy;
-
-  const _PostponeAssessmentDialogContent({required this.isBoy});
-
-  static const Color _dialogBorder = Color(0xFFD8E3EC);
-  static const Color _dialogShadow = Color(0x3D123665);
-  static const Color _softBlueBox = Color(0xFFD2EAFF);
-  static const Color _alertIconColor = Color(0xFF322359);
-  static const Color _closeBg = Color(0xFFE4F0F9);
-  static const Color _closeIcon = Color(0xFF4F6580);
-  static const Color _speakerBg = Color(0xFF1769A4);
-  static const Color _primaryBtn = Color(0xFF176DA5);
-  static const Color _secondaryBtnBg = Color(0xFFDDEBF7);
-  static const Color _secondaryBtnBorder = Color(0xFFB4CDDF);
-
-  @override
-  Widget build(BuildContext context) {
-    final Size screen = MediaQuery.of(context).size;
-    final bool isCompact = screen.height < 600 || screen.width < 800;
-    final double scale = isCompact ? 0.72 : 1.0;
-
-    return Material(
-      color: Colors.transparent,
-      child: Container(
-        width: (650 * scale).clamp(320.0, screen.width - 40),
-        margin: const EdgeInsets.all(20),
-        padding: EdgeInsets.all((28 * scale).clamp(18, 28)),
-        decoration: BoxDecoration(
-          color: AppColors.containerLightBg,
-          borderRadius: BorderRadius.circular((28 * scale).clamp(20, 28)),
-          border: Border.all(color: _dialogBorder, width: 1.7),
-          boxShadow: const [
-            BoxShadow(
-              color: _dialogShadow,
-              blurRadius: 60,
-              offset: Offset(0, 22),
-            ),
-          ],
-        ),
-        child: Directionality(
-          textDirection: TextDirection.ltr,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Header: left `!` icon, center title, right `×` close
-              Row(
-                children: [
-                  Container(
-                    width: (58 * scale).clamp(40, 58),
-                    height: (58 * scale).clamp(40, 58),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: _softBlueBox,
-                      borderRadius: BorderRadius.circular((20 * scale).clamp(14, 20)),
-                    ),
-                    child: Icon(
-                      Icons.error_rounded,
-                      color: _alertIconColor,
-                      size: (28 * scale).clamp(20, 28),
-                    ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      isBoy ? 'هل تريد تأجيل التقييم؟' : 'هل تريدين تأجيل التقييم؟',
-                      textDirection: TextDirection.rtl,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: AppColors.textDark,
-                        fontSize: (34 * scale).clamp(20, 34),
-                        fontWeight: FontWeight.w400,
-                        height: 1.35,
-                      ),
-                    ),
-                  ),
-                  Material(
-                    color: _closeBg,
-                    shape: const CircleBorder(),
-                    child: InkWell(
-                      onTap: () => Navigator.pop(context),
-                      customBorder: const CircleBorder(),
-                      child: SizedBox(
-                        width: (44 * scale).clamp(34, 44),
-                        height: (44 * scale).clamp(34, 44),
-                        child: Icon(
-                          Icons.close_rounded,
-                          color: _closeIcon,
-                          size: (24 * scale).clamp(18, 24),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: (14 * scale).clamp(8, 14)),
-              Text(
-                isBoy
-                    ? 'إذا قمتَ بتأجيل الاختبار سنقوم بتذكيرك به في المرة القادمة'
-                    : 'إذا قمتِ بتأجيل الاختبار سنقوم بتذكيرك به في المرة القادمة',
-                textDirection: TextDirection.rtl,
-                textAlign: TextAlign.right,
-                style: TextStyle(
-                  color: AppColors.primaryNavy,
-                  fontSize: (21 * scale).clamp(14, 21),
-                  fontWeight: FontWeight.w400,
-                  height: 1.37,
-                ),
-              ),
-              SizedBox(height: (18 * scale).clamp(10, 18)),
-              // Soft blue note card
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: (20 * scale).clamp(14, 20),
-                  vertical: (18 * scale).clamp(12, 18),
-                ),
-                decoration: BoxDecoration(
-                  color: _softBlueBox,
-                  borderRadius: BorderRadius.circular((20 * scale).clamp(14, 20)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Material(
-                          color: _speakerBg,
-                          shape: const CircleBorder(),
-                          child: InkWell(
-                            onTap: () {
-                              ScaffoldMessenger.of(context)
-                                ..hideCurrentSnackBar()
-                                ..showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      'إذا أكملت القراءة يمكنك أن تصبح في مستوى أعلى عند البداية.',
-                                      textAlign: TextAlign.right,
-                                    ),
-                                    backgroundColor: AppColors.primaryNavy,
-                                  ),
-                                );
-                            },
-                            customBorder: const CircleBorder(),
-                            child: SizedBox(
-                              width: (34 * scale).clamp(28, 34),
-                              height: (34 * scale).clamp(28, 34),
-                              child: Icon(
-                                Icons.volume_up_rounded,
-                                color: Colors.white,
-                                size: (20 * scale).clamp(16, 20),
-                              ),
-                            ),
-                          ),
-                        ),
-                        Text(
-                          'ملاحظة صغيرة',
-                          textDirection: TextDirection.rtl,
-                          style: TextStyle(
-                            color: AppColors.primaryNavy,
-                            fontSize: (17.4 * scale).clamp(12, 17.4),
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: (8 * scale).clamp(4, 8)),
-                    Text(
-                      isBoy
-                          ? 'إذا أكملتَ القراءةَ يُمكنكَ أن تُصبحَ في مستوى أعلى عند البداية'
-                          : 'إذا أكملتِ القراءَة يُمكنكِ أن تُصبحي في مسَتوى أعلى عند البداية',
-                      textDirection: TextDirection.rtl,
-                      textAlign: TextAlign.right,
-                      style: TextStyle(
-                        color: AppColors.textDark,
-                        fontSize: (26.4 * scale).clamp(15, 26.4),
-                        fontWeight: FontWeight.w400,
-                        height: 1.55,
-                      ),
-                    ),
-                    SizedBox(height: (4 * scale).clamp(2, 4)),
-                    Text(
-                      isBoy
-                          ? 'يمكنكَ إكمال الاختبار في أي وقت'
-                          : 'يمكنكِ إكمال الاختبار في أي وقت',
-                      textDirection: TextDirection.rtl,
-                      textAlign: TextAlign.right,
-                      style: TextStyle(
-                        color: AppColors.primaryNavy,
-                        fontSize: (17.4 * scale).clamp(12, 17.4),
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: (22 * scale).clamp(14, 22)),
-              // Action buttons row (left: continue setup / postpone, right: start assessment now)
-              Row(
-                children: [
-                  Expanded(
-                    child: Material(
-                      color: _secondaryBtnBg,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(32),
-                        side: const BorderSide(color: _secondaryBtnBorder, width: 1),
-                      ),
-                      child: InkWell(
-                        onTap: () => Navigator.pop(context, true),
-                        borderRadius: BorderRadius.circular(32),
-                        child: Container(
-                          height: (52 * scale).clamp(42, 52),
-                          alignment: Alignment.center,
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: Text(
-                            'متابعة تجهيز الملَف',
-                            textDirection: TextDirection.rtl,
-                            style: TextStyle(
-                              color: AppColors.textDark,
-                              fontSize: (22 * scale).clamp(13, 22),
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: (12 * scale).clamp(8, 12)),
-                  Expanded(
-                    child: Material(
-                      color: _primaryBtn,
-                      borderRadius: BorderRadius.circular(32),
-                      child: InkWell(
-                        onTap: () => Navigator.pop(context, false),
-                        borderRadius: BorderRadius.circular(32),
-                        child: Container(
-                          height: (52 * scale).clamp(42, 52),
-                          alignment: Alignment.center,
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: Text(
-                            isBoy ? 'ابدأ التقييم الآن' : 'ابدئي التقييم الآن',
-                            textDirection: TextDirection.rtl,
-                            style: TextStyle(
-                              color: AppColors.containerLightBg,
-                              fontSize: (22 * scale).clamp(13, 22),
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

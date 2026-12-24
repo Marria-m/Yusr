@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../common/child_setup_components.dart';
 import '../styles/app_theme.dart';
 import 'child_setup_pin_screen.dart';
 import 'child_setup_welcome_screen.dart';
-import 'link_device_screen.dart';
 
 /// [ChildSetupQrScreen] implements the tablet/landscape QR scan screen
 /// ("تجهيز ملفي" / "امسح رمز QR") from Figma node 976:1280.
@@ -29,17 +29,8 @@ class ChildSetupQrScreen extends StatefulWidget {
 }
 
 class _ChildSetupQrScreenState extends State<ChildSetupQrScreen> {
-  static const Color _bgGradientTop = Color(0xFFF4F8FB);
-  static const Color _bgGradientBottom = Color(0xFFE6F1FB);
-  static const Color _primaryPillBg = Color(0xFF176DA5);
-  static const Color _primaryPillText = Color(0xFFF5F9FD);
-  static const Color _cameraSubtitle = Color(0xFFCBDFF5);
-  static const Color _cameraShadow = Color(0x331F5785);
-  static const Color _prototypeBorder = Color(0x40123665);
-
   static const String _assetBase = 'assets/icons/link_device';
 
-  bool _prototypeExpanded = false;
   bool _cameraUnavailable = true; // Matches Figma screenshot state
   bool _noInternet = false;
 
@@ -102,17 +93,14 @@ class _ChildSetupQrScreenState extends State<ChildSetupQrScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return ChildFontScope(
+      child: Scaffold(
       backgroundColor: AppColors.containerLightBg,
       body: Container(
         width: double.infinity,
         height: double.infinity,
         decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [_bgGradientTop, _bgGradientBottom],
-          ),
+          gradient: AppColors.setupBackgroundGradient,
         ),
         child: SafeArea(
           child: LayoutBuilder(
@@ -177,7 +165,27 @@ class _ChildSetupQrScreenState extends State<ChildSetupQrScreen> {
                           Positioned(
                             left: (24 * scale).clamp(12, 24),
                             bottom: (12 * scale).clamp(6, 12),
-                            child: _buildPrototypeDetails(),
+                            child: ChildSetupPrototypePanel(
+                              cameraUnavailable: _cameraUnavailable,
+                              noInternet: _noInternet,
+                              onCameraUnavailableChanged: (v) =>
+                                  setState(() => _cameraUnavailable = v),
+                              onNoInternetChanged: (v) =>
+                                  setState(() => _noInternet = v),
+                              extraActions: [
+                                _buildPrototypeLink(
+                                  label: 'محاكاة مسح رمز صحيح',
+                                  onTap: _handleSimulateValidScan,
+                                ),
+                                const SizedBox(height: 4),
+                                _buildPrototypeLink(
+                                  label: 'محاكاة رمز غير صحيح',
+                                  onTap: () => _showMessage(
+                                    'رمز QR غير صالح أو منتهي الصلاحية. اطلب رمزًا جديدًا من الأهل.',
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                       ],
                     ),
@@ -188,6 +196,7 @@ class _ChildSetupQrScreenState extends State<ChildSetupQrScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 
@@ -207,7 +216,7 @@ class _ChildSetupQrScreenState extends State<ChildSetupQrScreen> {
         borderRadius: BorderRadius.circular((32 * scale).clamp(20, 32)),
         boxShadow: const [
           BoxShadow(
-            color: _cameraShadow,
+            color: AppColors.setupCameraShadow,
             blurRadius: 28,
             offset: Offset(0, 15),
           ),
@@ -258,7 +267,7 @@ class _ChildSetupQrScreenState extends State<ChildSetupQrScreen> {
             textDirection: TextDirection.rtl,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: _cameraSubtitle,
+              color: AppColors.setupSubtitleOnDark,
               fontSize: (16 * scale).clamp(12, 16),
               fontWeight: FontWeight.w400,
               height: 1.5,
@@ -276,7 +285,7 @@ class _ChildSetupQrScreenState extends State<ChildSetupQrScreen> {
     return Directionality(
       textDirection: TextDirection.ltr,
       child: Material(
-        color: _primaryPillBg,
+        color: AppColors.setupPrimaryAction,
         borderRadius: BorderRadius.circular(32),
         child: InkWell(
           onTap: _handleUsePinTap,
@@ -298,7 +307,7 @@ class _ChildSetupQrScreenState extends State<ChildSetupQrScreen> {
                   'اكتب الرقم السري بدلًا من ذلك',
                   textDirection: TextDirection.rtl,
                   style: TextStyle(
-                    color: _primaryPillText,
+                    color: AppColors.setupSurfaceLight,
                     fontSize: (20 * scale).clamp(14, 20),
                     fontWeight: FontWeight.w700,
                     height: 1.5,
@@ -318,97 +327,6 @@ class _ChildSetupQrScreenState extends State<ChildSetupQrScreen> {
     );
   }
 
-  Widget _buildPrototypeDetails() {
-    return Directionality(
-      textDirection: TextDirection.ltr,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (_prototypeExpanded)
-            Container(
-              margin: const EdgeInsets.only(bottom: 4),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.94),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: _prototypeBorder, width: 1),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text(
-                    'رقم تجريبي: 123456',
-                    textDirection: TextDirection.rtl,
-                    style: TextStyle(
-                      color: AppColors.textSubdued,
-                      fontSize: 11,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  _buildPrototypeLink(
-                    label: 'محاكاة مسح رمز صحيح',
-                    onTap: _handleSimulateValidScan,
-                  ),
-                  const SizedBox(height: 4),
-                  _buildPrototypeLink(
-                    label: 'محاكاة رمز غير صحيح',
-                    onTap: () => _showMessage(
-                      'رمز QR غير صالح أو منتهي الصلاحية. اطلب رمزًا جديدًا من الأهل.',
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  _buildPrototypeCheckbox(
-                    label: 'الكاميرا غير متاحة',
-                    value: _cameraUnavailable,
-                    onChanged: (v) => setState(() => _cameraUnavailable = v),
-                  ),
-                  const SizedBox(height: 4),
-                  _buildPrototypeCheckbox(
-                    label: 'لا يوجد إنترنت',
-                    value: _noInternet,
-                    onChanged: (v) => setState(() => _noInternet = v),
-                  ),
-                ],
-              ),
-            ),
-          InkWell(
-            onTap: () => setState(() => _prototypeExpanded = !_prototypeExpanded),
-            borderRadius: BorderRadius.circular(6),
-            child: Opacity(
-              opacity: 0.6,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      _prototypeExpanded ? '▾' : '▸',
-                      style: const TextStyle(
-                        color: AppColors.textSubdued,
-                        fontSize: 11,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    const Text(
-                      'PROTOTYPE_ONLY',
-                      style: TextStyle(
-                        color: AppColors.textSubdued,
-                        fontSize: 11,
-                        height: 1.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildPrototypeLink({required String label, required VoidCallback onTap}) {
     return GestureDetector(
       onTap: onTap,
@@ -420,42 +338,6 @@ class _ChildSetupQrScreenState extends State<ChildSetupQrScreen> {
           fontSize: 11,
           decoration: TextDecoration.underline,
         ),
-      ),
-    );
-  }
-
-  Widget _buildPrototypeCheckbox({
-    required String label,
-    required bool value,
-    required ValueChanged<bool> onChanged,
-  }) {
-    return GestureDetector(
-      onTap: () => onChanged(!value),
-      behavior: HitTestBehavior.opaque,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            width: 16,
-            height: 16,
-            child: Checkbox(
-              value: value,
-              onChanged: (v) => onChanged(v ?? false),
-              visualDensity: VisualDensity.compact,
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              activeColor: AppColors.primaryNavy,
-            ),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            textDirection: TextDirection.rtl,
-            style: const TextStyle(
-              color: AppColors.textSubdued,
-              fontSize: 11,
-            ),
-          ),
-        ],
       ),
     );
   }
